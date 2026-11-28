@@ -96,6 +96,11 @@ class MultiBranchCloudLearner:
     def model(self):
         return self.inc200.model
 
+    @property
+    def epochs_per_round(self):
+        """按步数训练的多分支，逐 epoch 回调粒度固定为 1。"""
+        return 1
+
     # ------------------------------------------------------------------
     def update(self, features, labels, val_features=None, val_labels=None,
                round_idx=0, mode="incremental"):

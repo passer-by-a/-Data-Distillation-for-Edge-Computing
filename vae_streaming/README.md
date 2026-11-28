@@ -27,7 +27,6 @@ stream:
   initial_fraction: 0.20          # Initial Base = 约 20%
   num_rounds: 80                  # 每轮 490（C100 490/489 混合）
   scenario: iid
-  label_mode: supervised_stream   # supervised_stream / unlabeled_after_base
   class_balanced_initial: true
 ```
 
@@ -47,24 +46,7 @@ stream:
 - Covariate Shift：亮度 / 对比度 / 高斯模糊 / 颜色风格按轮次增强；测试域用同一确定性变换，
   但测试图像不参与任何更新。两种场景当前没有保留最新结果（见第 8 节）。
 
-### 2.1 标签协议（`stream.label_mode`）
-
-结果 JSON 的 `label_mode` 字段记录实际口径：
-
-- `supervised_stream`（默认，当前主口径）：Initial Base 与每轮流式数据都带真实标签，
-  在线 VAE 的分类项对当前窗口与 Base Replay 都生效。
-- `unlabeled_after_base`：只有 Initial Base 的约 9,800 张带真实标签。`CausalStream`
-  返回 `UnlabeledBatch`，该对象没有标签字段；流式标签只能来自
-  **固定 Initial Base Teacher** 的伪标签：
-  - Teacher 是 Initial Base VAE 的深拷贝，`eval()` + 冻结，version 恒为 0，全程不更新；
-  - 阈值 `pseudo_labels.threshold=0.9`，低于阈值的样本不进入分类损失；
-  - 伪标签来源固定为 `PSEUDO_SOURCE=initial_teacher_pseudo`；
-  - Replay 只保存 Initial Base 的真实有标签样本；
-  - `vae_losses(..., n_unlabeled)` 让 CE 只对伪标签部分求均值。
-- 协议审计：`tests/test_label_protocol.py` 覆盖标签密封、Teacher 冻结、
-  伪标签来源、无标签批次可运行与预算校验。
-
-### 2.2 冻结特征归一化
+### 2.1 冻结特征归一化
 
 逐通道 z-score 统计量只在 Initial Base Set 上拟合一次并冻结。
 边缘与云端共享同一个固定线性变换，编码器更新不会破坏两侧一致性，
@@ -84,7 +66,6 @@ stream:
 | D. Feature Alignment | `models/feature_alignment.py` | 对角仿射 `z_new ≈ a⊙z_old+b`，锚点拟合/留出检验 |
 | E. Representative Memory | `memory/representative_memory.py` | 固定预算 980，稳定 ID / 版本 / 轮次 |
 | F. Cloud Incremental | `cloud/incremental_trainer.py` | 保留模型与优化器状态；可切换每轮 scratch |
-| G. 伪标签 | `models/pseudo_labeler.py` | `FixedTeacher` + 阈值伪标签；仅 `unlabeled_after_base` 使用 |
 
 ### 3.2 Online VAE
 
@@ -151,7 +132,8 @@ GCR 实现说明：facility-location 增益初值从 0 开始（旧实现误用 
 ### 3.7 通信
 
 - INT8 使用第一阶段的非对称 uint8 协议（`vae_bdm.quant.Quantizer`）。
-- **Full Sync（主口径）**：每轮上传全部 980×1024 特征，80 轮累计约 80,498 KB。
+- **Full Sync（主口径）**：每轮上传全部 980×1024 特征，80 轮累计约 80,498 KiB
+  （约 82.4 MB）。
 - **Patch Sync**：每轮上传 `Q = round(fraction×M)` 个特征；
   10% 时 Q≈98，位置按类别均衡确定性轮换。主表未使用。
 - Patch 消息附带 1024 维 `scale` / `bias` 全局映射；云端先转换全部旧特征，再替换补丁。
@@ -163,7 +145,7 @@ GCR 实现说明：facility-location 增益初值从 0 开始（旧实现误用 
 ## 4. 运行
 
 ```bash
-# 单元测试（当前 63 passed, 1 skipped）
+# 单元测试（当前 58 passed）
 python -m pytest vae_streaming/tests -q
 
 # CIFAR-10：80 轮监督流式，9 方法 × 3 种子
@@ -227,7 +209,8 @@ python -m vae_streaming.experiments.run_offline_reference \
 > `results/pixel_vs_vae_per_seed.md`（由
 > `python -m vae_streaming.experiments.verify_pixel_vs_vae` 生成）。
 > pixel 结果与断点分别写入 `results/<dataset>/pixel/...` 与
-> `checkpoints/<dataset>/pixel/...`，VAE 保留旧路径。
+> `checkpoints/<dataset>/pixel/...`，VAE 保留旧路径。旧批次 `pix80v3`
+> 产生于该布局之前，仍在 `results/<dataset>/iid/`。
 
 ### 5.1 CIFAR-10，IID，80 轮，预算 980（最终 50:1），3 seeds
 
@@ -236,29 +219,29 @@ python -m vae_streaming.experiments.run_offline_reference \
 
 | 方法 | 种子 | 初始 | 最终 | 在线平均 | 最终 F1 | INT8 | 累计通信 | 方差比 | 对齐误差 |
 |---|---|---|---|---|---|---|---|---|---|
-| dm | 3 | 76.25±0.42 | 79.51±0.42 | 76.72±0.77 | 79.64±0.43 | 79.53±0.47 | 80498 KB | 2.164±0.156 | 0.152±0.006 |
-| dm_multi | 3 | 76.25±0.42 | 79.64±0.31 | 76.73±0.83 | 79.78±0.32 | 79.66±0.29 | 80498 KB | 4.111±0.240 | 0.152±0.006 |
-| online_kmeans | 3 | 76.25±0.42 | 78.55±0.40 | 75.94±0.16 | 78.27±0.49 | 78.32±0.37 | 80498 KB | 0.075±0.015 | 0.152±0.006 |
-| online_moment | 3 | 76.25±0.42 | 77.23±1.14 | 75.67±1.11 | 77.14±1.09 | 77.21±1.11 | 80498 KB | 1.000±0.000 | 0.152±0.006 |
-| online_reservoir | 3 | 76.25±0.42 | 78.81±0.13 | 76.56±0.43 | 78.67±0.19 | 78.76±0.10 | 80498 KB | 7.056±0.434 | 0.152±0.006 |
-| online_reservoir_latent | 3 | 76.25±0.42 | 79.66±0.98 | 76.86±0.49 | 79.53±1.08 | 79.66±0.99 | 80498 KB | 0.976±0.032 | 0.152±0.006 |
-| kip | 3 | 76.25±0.42 | 79.37±0.69 | 77.13±0.39 | 79.19±0.65 | 78.93±0.41 | 80498 KB | 0.201±0.002 | 0.152±0.006 |
-| exstream | 3 | 76.25±0.42 | **81.07±0.38** | **77.83±0.46** | **81.13±0.32** | **81.07±0.34** | 80498 KB | 6.932±0.228 | 0.152±0.006 |
-| gcr | 3 | 76.25±0.42 | 80.08±0.65 | 76.49±0.41 | 80.01±0.67 | 80.07±0.65 | 80498 KB | 2.518±0.169 | 0.152±0.006 |
+| dm | 3 | 76.25±0.42 | 79.51±0.42 | 76.72±0.77 | 79.64±0.43 | 79.53±0.47 | 80498 KiB | 2.164±0.156 | 0.152±0.006 |
+| dm_multi | 3 | 76.25±0.42 | 79.64±0.31 | 76.73±0.83 | 79.78±0.32 | 79.66±0.29 | 80498 KiB | 4.111±0.240 | 0.152±0.006 |
+| online_kmeans | 3 | 76.25±0.42 | 78.55±0.40 | 75.94±0.16 | 78.27±0.49 | 78.32±0.37 | 80498 KiB | 0.075±0.015 | 0.152±0.006 |
+| online_moment | 3 | 76.25±0.42 | 77.23±1.14 | 75.67±1.11 | 77.14±1.09 | 77.21±1.11 | 80498 KiB | 1.000±0.000 | 0.152±0.006 |
+| online_reservoir | 3 | 76.25±0.42 | 78.81±0.13 | 76.56±0.43 | 78.67±0.19 | 78.76±0.10 | 80498 KiB | 7.056±0.434 | 0.152±0.006 |
+| online_reservoir_latent | 3 | 76.25±0.42 | 79.66±0.98 | 76.86±0.49 | 79.53±1.08 | 79.66±0.99 | 80498 KiB | 0.976±0.032 | 0.152±0.006 |
+| kip | 3 | 76.25±0.42 | 79.37±0.69 | 77.13±0.39 | 79.19±0.65 | 78.93±0.41 | 80498 KiB | 0.201±0.002 | 0.152±0.006 |
+| exstream | 3 | 76.25±0.42 | **81.07±0.38** | **77.83±0.46** | **81.13±0.32** | **81.07±0.34** | 80498 KiB | 6.932±0.228 | 0.152±0.006 |
+| gcr | 3 | 76.25±0.42 | 80.08±0.65 | 76.49±0.41 | 80.01±0.67 | 80.07±0.65 | 80498 KiB | 2.518±0.169 | 0.152±0.006 |
 
 ### 5.2 CIFAR-100，IID，80 轮，预算 980（最终 50:1），3 seeds
 
 | 方法 | 种子 | 初始 | 最终 | 在线平均 | 最终 F1 | INT8 | 累计通信 | 方差比 | 对齐误差 |
 |---|---|---|---|---|---|---|---|---|---|
-| dm | 3 | 28.38±0.24 | 37.07±0.80 | 36.01±0.68 | 36.65±1.21 | 37.07±0.78 | 80498 KB | 2.478±0.068 | 0.220±0.015 |
-| dm_multi | 3 | 28.38±0.24 | 37.36±0.88 | 36.26±0.79 | 37.32±1.21 | 37.38±0.90 | 80498 KB | 4.791±0.140 | 0.220±0.015 |
-| online_kmeans | 3 | 28.38±0.24 | 32.08±0.60 | 33.03±0.56 | 31.29±0.83 | 31.43±0.20 | 80498 KB | 0.057±0.003 | 0.220±0.015 |
-| online_moment | 3 | 28.38±0.24 | 33.44±0.11 | 34.55±0.37 | 31.47±0.11 | 33.14±0.10 | 80498 KB | 1.000±0.000 | 0.220±0.015 |
-| online_reservoir | 3 | 28.38±0.24 | 32.73±0.59 | 32.62±0.66 | 32.14±0.53 | 32.69±0.59 | 80498 KB | 9.162±0.278 | 0.220±0.015 |
-| online_reservoir_latent | 3 | 28.38±0.24 | 29.52±0.85 | 30.47±0.65 | 28.09±0.80 | 29.54±0.81 | 80498 KB | 0.929±0.053 | 0.220±0.015 |
-| kip | 3 | 28.38±0.24 | 35.23±0.20 | 34.84±0.61 | 34.29±0.18 | 34.75±0.46 | 80498 KB | 0.418±0.038 | 0.220±0.015 |
-| exstream | 3 | 28.38±0.24 | **41.39±0.25** | **38.54±0.30** | **41.31±0.46** | **41.37±0.28** | 80498 KB | 7.882±0.206 | 0.220±0.015 |
-| gcr | 3 | 28.38±0.24 | 35.10±0.52 | 34.32±0.49 | 34.51±0.56 | 35.12±0.55 | 80498 KB | 2.626±0.032 | 0.220±0.015 |
+| dm | 3 | 28.38±0.24 | 37.07±0.80 | 36.01±0.68 | 36.65±1.21 | 37.07±0.78 | 80498 KiB | 2.478±0.068 | 0.220±0.015 |
+| dm_multi | 3 | 28.38±0.24 | 37.36±0.88 | 36.26±0.79 | 37.32±1.21 | 37.38±0.90 | 80498 KiB | 4.791±0.140 | 0.220±0.015 |
+| online_kmeans | 3 | 28.38±0.24 | 32.08±0.60 | 33.03±0.56 | 31.29±0.83 | 31.43±0.20 | 80498 KiB | 0.057±0.003 | 0.220±0.015 |
+| online_moment | 3 | 28.38±0.24 | 33.44±0.11 | 34.55±0.37 | 31.47±0.11 | 33.14±0.10 | 80498 KiB | 1.000±0.000 | 0.220±0.015 |
+| online_reservoir | 3 | 28.38±0.24 | 32.73±0.59 | 32.62±0.66 | 32.14±0.53 | 32.69±0.59 | 80498 KiB | 9.162±0.278 | 0.220±0.015 |
+| online_reservoir_latent | 3 | 28.38±0.24 | 29.52±0.85 | 30.47±0.65 | 28.09±0.80 | 29.54±0.81 | 80498 KiB | 0.929±0.053 | 0.220±0.015 |
+| kip | 3 | 28.38±0.24 | 35.23±0.20 | 34.84±0.61 | 34.29±0.18 | 34.75±0.46 | 80498 KiB | 0.418±0.038 | 0.220±0.015 |
+| exstream | 3 | 28.38±0.24 | **41.39±0.25** | **38.54±0.30** | **41.31±0.46** | **41.37±0.28** | 80498 KiB | 7.882±0.206 | 0.220±0.015 |
+| gcr | 3 | 28.38±0.24 | 35.10±0.52 | 34.32±0.49 | 34.51±0.56 | 35.12±0.55 | 80498 KiB | 2.626±0.032 | 0.220±0.015 |
 
 ### 5.3 观察
 
@@ -272,7 +255,7 @@ python -m vae_streaming.experiments.run_offline_reference \
    在两个数据集、两种表示上的末轮差最大 0.04 pp（逐 seed 最大 0.08 pp）；
    C10 KIP 0.44、C100 KIP 0.48、
    C100 K-means 0.65，不能概括为“所有方法 ≤0.3 点”。
-4. **通信完全一致**：主口径均为 full sync，80 轮累计 80,498 KB（约 78.6 MB），
+4. **通信完全一致**：主口径均为 full sync，80 轮累计 80,498 KiB（约 82.4 MB），
    因此方法间差异只来自代表集构建与蒸馏，不来自通信预算。
 5. **方差比呈方法特征**：Moment 恒为 1.000（解析校准）；K-means 强烈收缩
    （C10 0.075 / C100 0.057）；ExStream 与 Reservoir 明显扩张（约 7–9）；
@@ -284,7 +267,7 @@ python -m vae_streaming.experiments.run_offline_reference \
 
 ## 6. 测试覆盖
 
-当前测试：`python -m pytest vae_streaming/tests -q` → **63 passed, 1 skipped**。
+当前测试：`python -m pytest vae_streaming/tests -q` → **58 passed**。
 
 | # | 检查 | 测试 |
 |---|---|---|
@@ -313,22 +296,13 @@ python -m vae_streaming.experiments.run_offline_reference \
 | 23 | DM 目标集合统一为 replay+current | `test_dm_target_scope_unified` |
 | 24 | 更新预算与上传预算分离 | `test_update_upload_budget_separation` |
 
-标签协议（`tests/test_label_protocol.py`，`label_mode=unlabeled_after_base`）：
-
-| # | 检查 | 测试 |
-|---|---|---|
-| L1 | 流式真实标签不可访问（标签密封） | `test_1_stream_labels_inaccessible` |
-| L2 | 打乱流式真实标签不影响运行结果 | `test_2_stream_label_shuffle_invariance` |
-| L3 | 无真实标签也能跑完流水线 | `test_3_runs_without_stream_labels` |
-| L4 | 伪标签只来自固定 Initial Base Teacher | `test_4_pseudo_labels_come_from_fixed_teacher` |
-| L5 | 预算配置校验 | `test_5_budget_config` |
-| L6 | 完整运行的预算统计 | `test_5_budget_from_full_run` |
-
 ---
 
 ## 7. 审计修复记录
 
-> 历史审计记录保留在此；对应旧实验结果已删除，只保留当前 `sup80v2` 主口径结果。
+> 历史审计记录保留在此；旧批次（`ep80v1`/`loss80v1`/`ep80v2`/`sup80v3`/
+> `pix80v3` 等）的结果仍在 `results/` 下，供复现与作图使用；当前主表为
+> `sup80v2`（CIFAR-10 的 `dm_multi`/`gcr` 为 `sup80v3`）。
 
 ### 2026-11-16 第一轮审计
 
@@ -338,7 +312,7 @@ python -m vae_streaming.experiments.run_offline_reference \
 | P0-2 | `online_replay_dm` 不调用 `StreamingDM` | **真 bug** | 重编码后调用 `StreamingDM.update`；新增测试 23 |
 | P0-3 | Patch 同时限制优化位置和上传位置 | **变量混淆** | 新增 `distillation.update_fraction`，与 `patch_fraction` 独立 |
 | P0-4 | Base VAE 缓存键不完整 | **真风险** | 缓存签名包含数据集、划分种子、比例、架构与超参；新增测试 21 |
-| P1-5 | `reencode` 清空累计统计量 | **设计限制** | 记录 `stats_scope=replay_plus_current` |
+| P1-5 | `reencode` 清空累计统计量 | **已移除** | `reencode` 分支与预设已删除，现仅用 `diagonal_affine` 对齐 |
 | P1-6 | Encoder 变化后云端没有显式补偿 | **非 bug** | 每轮在新特征空间上重训即是补偿 |
 | P1-7 | 断点签名未覆盖主要参数 | **真风险** | 改为完整配置哈希；新增测试 22 |
 | P1-8 | Alignment 训练/测试误差未分离 | **部分成立** | 分别报告 fit 与 held-out 类中心误差 |
@@ -392,7 +366,7 @@ python -m vae_streaming.experiments.run_offline_reference \
 | B8 | `evaluate_vae` 用 sum 后除样本数、mu/z 口径不一致 | 改为确定性 `mu` 评估；rec/kl 按样本均值口径统计 |
 | B9 | `prev_encoder.module` 假设、单锚点顺序对半切 | 用 `getattr(prev_encoder, "module", prev_encoder)`；回退按类内交替 `[::2]` |
 | B10 | 每步 H2D、multi_branch 重复建模、state_dict 冗余 | 小同步集整体驻留 GPU；初始一致性校验只做一次；去掉重复的 `images/labels` 字段 |
-| B11 | reencode + patch 组合语义不清 | 显式拒绝该组合（`ValueError`），不再静默产生不一致状态 |
+| B11 | reencode + patch 组合语义不清 | 随 `reencode` 分支删除而消失；alignment 仅支持 `diagonal_affine` |
 
 ---
 
@@ -401,7 +375,7 @@ python -m vae_streaming.experiments.run_offline_reference \
 | 编号 | 问题 | 修复 |
 |---|---|---|
 | C1 | 同方法/seed 无 tag 时 Pixel 与 VAE 覆盖同一 JSON/断点 | 路径加入 representation；写前检查已有文件/断点表示，不一致直接报错 |
-| C2 | 旧监督断点缺 `allow_stream_ground_truth`，恢复后拒绝合法监督样本 | `from_state_dict` 用已校验 `label_mode` 补齐；公共 Replay 与独立 Reservoir 都处理 |
+| C2 | 旧监督断点缺 `allow_stream_ground_truth`，恢复后拒绝合法监督样本 | `from_state_dict` 缺字段时按 `True` 兼容；公共 Replay 与独立 Reservoir 都处理 |
 | C3 | 汇总把文件数当 seed 数，Pixel/VAE 被混在一起平均 | 按 (dataset, method, representation, seed) 唯一性校验并分表示汇总 |
 | C4 | 流指纹只哈希拼接索引，不同轮切分可由同一指纹 | 指纹纳入每轮长度并写 `stream_sha1_version=2`；旧断点/旧 JSON 按 legacy（v1）兼容校验，验证脚本只在同一代内比较 |
 | C5 | 无法逐 seed 复核 Pixel/VAE 配对 | 新增 `verify_pixel_vs_vae.py`，输出两侧 tag、末轮、在线平均与配对差 |
@@ -435,8 +409,8 @@ python -m vae_streaming.experiments.run_offline_reference \
     报告“每类 20%”时需注明实际取整。
 11. **Label Shift / Covariate Shift 无最新结果**：代码与分组修复已合入，
     但当前只保留 IID 主表；引用这两个场景前需重新运行。
-12. **reencode + patch 组合被显式拒绝**：两者对代表集语义冲突，
-    如需该组合必须先定义新的协议。
+12. **alignment 仅支持 `diagonal_affine`**：其它取值在 engine 入口直接报错，
+    `reencode` / `none` 分支与预设已删除。
 13. **旧结果/断点兼容**：VAE 继续读旧路径；旧断点没有 `representation`
     字段时按 `protocol_mean` 维度推断；旧断点/旧 JSON 的流指纹按 legacy（v1）
     兼容校验，新结果写 `stream_sha1_version=2`；验证脚本只在同一代内比较指纹。

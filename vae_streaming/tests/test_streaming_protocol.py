@@ -991,7 +991,7 @@ def test_method_preset_defaults_respect_explicit_config():
         "vae_streaming/configs/cifar10_supervised_multi80_u2.yaml")
     assert _apply_method_preset(cfg2, "kip")["distillation"]["method"] == "kip"
     assert _apply_method_preset(
-        cfg2, "dm_r392base")["alignment"]["method"] == "reencode"
+        cfg2, "dm_residual")["alignment"]["method"] == "diagonal_affine"
     assert _apply_method_preset(
         cfg2, "dm_freeze")["vae"]["online_update"] is False
     assert _apply_method_preset(

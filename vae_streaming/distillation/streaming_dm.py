@@ -106,11 +106,9 @@ class StreamingDM:
                target_counts=None, margin_head=None, margin_lambda_state=None):
         """原版 DM：目标为当前版本真实特征经固定随机网络后的逐类均值。
 
-        real_sources: 与 real_features 等长的来源标记（0=Initial Base 真实
-        有标签样本，1=Initial Base Teacher 伪标签样本），用于逐类记录来源
-        占比；缺省视为全部真实标签样本（监督协议）。
-        label_source: 伪标签来源标识（unlabeled_after_base 协议下为
-        "initial_teacher_pseudo"）。
+        real_sources: 与 real_features 等长的来源标记，用于逐类记录来源占比；
+        监督协议下全部为 0（真实标签样本）。
+        label_source: 标签来源标识（监督协议固定为 "ground_truth"）。
         real_mean_override: 可选 [C,Do] 或 [K,C,Do]，直接指定逐类目标均值
         （只替换 real_mean，其余优化/锚点/步数不变；诊断实验用）。
         target_counts: 与 real_mean_override 配套的逐类样本数 [C]，仅用于

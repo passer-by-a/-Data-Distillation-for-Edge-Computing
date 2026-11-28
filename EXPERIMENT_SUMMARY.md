@@ -3,7 +3,8 @@
 > 更新：2026-11-26。当前主结果只保留最新一轮 **80 轮、9 方法 × 3 种子**
 > 的 CIFAR-10 / CIFAR-100 IID 流式实验（主体批次 `sup80v2`，
 > CIFAR-10 的 `dm_multi`/`gcr` 为 `sup80v3`）；
-> 更早的 5 轮 / 40 轮 / 392 轮、u2 无标签、label-shift 旧分组等实验产物已删除。
+> 更早的 5 轮 / 40 轮 / 392 轮、u2 无标签、label-shift 旧分组等实验产物已删除；
+> 无标签协议（`unlabeled_after_base` / 伪标签 Teacher）的代码、配置与测试也已移除。
 
 ---
 
@@ -55,7 +56,7 @@
 - 在线 VAE 每 2 轮更新一次：40 次 × 150 步，batch 128，Replay 占 batch 25%。
 - 云端每次更新固定 5 epoch（980 代表约 20 步），不做逐轮验证集选优。
 - 代表预算 980（最终 49,000/980 ≈ 50:1）；通信主口径 `full_sync` + INT8，
-  每轮 993.8 KB，80 轮累计 **80,498 KB**（约 78.6 MB）。
+  每轮 993.8 KiB，80 轮累计 **80,498 KiB**（约 82.4 MB）。
 - 跨版本对齐：类内交替划分锚点的对角仿射 `z_new ≈ a⊙z_old+b`；
   held-out 相对误差 C10 0.152 / C100 0.220。
 - 测试集只做评估；不进入 VAE、统计记忆、代表集或蒸馏。
@@ -132,7 +133,7 @@
    最大 0.04 pp（逐 seed 最大 0.08 pp）；其余方法差异更大
    （C10 KIP 0.44、C100 KIP 0.48、
    C100 K-means 0.65），不能概括为“所有方法 ≤0.3 点”。
-4. **通信完全相同**：full sync 980×1024×INT8，80 轮累计 80,498 KB，
+4. **通信完全相同**：full sync 980×1024×INT8，80 轮累计 80,498 KiB（约 82.4 MB），
    方法比较不掺杂通信预算差异。
 5. **初始点已统一**：所有方法共享同一 Initial Base VAE，
    初始精度 C10 76.25±0.42、C100 28.38±0.24。
@@ -144,8 +145,10 @@
 ## 7. 产物与复现
 
 - 结果：`vae_streaming/results/{cifar10,cifar100}/iid/<method>_sup80v2_seed{42,43,44}.json`
+  （CIFAR-10 的 `dm_multi`/`gcr` 为 `sup80v3`；像素对照见第 9 节）
 - 汇总：`vae_streaming/results/{cifar10,cifar100}/main_table_multi_seed_v2.md`
 - checkpoint：`vae_streaming/checkpoints/<dataset>/iid/seed<seed>/<method>_sup80v2/`
+  （同样，CIFAR-10 的 `dm_multi`/`gcr` 为 `sup80v3`）
 - 复现命令：
 
 ```bash

@@ -37,7 +37,7 @@ memory:
   representative_init: kmeans       # random / kmeans
 
 alignment:
-  method: diagonal_affine           # none / reencode / diagonal_affine
+  method: diagonal_affine           # 仅支持 diagonal_affine
   anchor_count: 200
   max_scale: 3.0
 

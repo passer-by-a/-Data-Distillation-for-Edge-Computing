@@ -102,16 +102,19 @@ def estimate_feature_alignment(prev_encoder, current_encoder, anchor_images,
                                anchor_labels=None, version_from=0,
                                version_to=1, max_scale=3.0,
                                method="diagonal_affine", device="cuda",
-                               protocol=None):
+                               protocol=None, old_raw=None, new_raw=None):
     """用历史锚点估计旧→新的对角仿射映射。
 
     anchor_images 必须来自 Replay Memory（历史图像），不得包含未来数据。
     protocol 给出时，在**归一化特征空间**拟合；该空间与代表集/统计记忆一致。
+    old_raw/new_raw 已由调用方编码时可直接传入，避免重复前向。
     """
     # 兼容裸模型与 DataParallel/compile 包装
     prev_model = getattr(prev_encoder, "module", prev_encoder)
-    old_raw = encode_mu(prev_model, anchor_images, device=device)
-    new_raw = encode_mu(current_encoder, anchor_images, device=device)
+    if old_raw is None:
+        old_raw = encode_mu(prev_model, anchor_images, device=device)
+    if new_raw is None:
+        new_raw = encode_mu(current_encoder, anchor_images, device=device)
     if protocol is not None:
         z_old = protocol.normalize(old_raw).double()
         z_new = protocol.normalize(new_raw).double()

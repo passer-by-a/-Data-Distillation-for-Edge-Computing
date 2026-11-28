@@ -113,17 +113,24 @@ def measure_units():
 
 
 # ----------------------------------------------------------------------
+def _representation(d):
+    """表示字段在 summary/config 下，顶层没有该键。"""
+    return ((d.get("summary") or {}).get("representation")
+            or (d.get("config") or {}).get("representation") or "vae")
+
+
 def load_run(dataset, method, rep, tag, seed):
+    """像素结果既可能写在 results/<ds>/pixel/，也可能写在旧路径
+    results/<ds>/iid/（pix80v3），两处都尝试，并核对表示字段。"""
+    name = f"{method}_{tag}_seed{seed}.json"
     sub = "" if rep == "vae" else "pixel/"
-    p = RESULTS / dataset / sub / "iid" / f"{method}_{tag}_seed{seed}.json"
-    if not p.exists():
-        alt = RESULTS / dataset / "iid" / f"{method}_{tag}_seed{seed}.json"
-        if alt.exists():
-            d = json.load(open(alt))
-            if d.get("representation") == rep:
+    for p in (RESULTS / dataset / sub / "iid" / name,
+              RESULTS / dataset / "iid" / name):
+        if p.exists():
+            d = json.load(open(p))
+            if _representation(d) == rep:
                 return d
-        return None
-    return json.load(open(p))
+    return None
 
 
 def budget(d, rep, u, method):
@@ -135,7 +142,9 @@ def budget(d, rep, u, method):
     n_base = int(d["stream"]["n_base"])
     n_stream = int(sum(d["stream"]["round_sizes"]))
     n_upd = sum(1 for r in rounds if r.get("vae_updated"))
-    n_anchor = int(rounds[0]["alignment"].get("n_anchors", 0))
+    # 锚点只在更新轮编码；round 0 无对齐信息，需对所有轮取最大值
+    n_anchor = max(int((r.get("alignment") or {}).get("n_anchors") or 0)
+                   for r in rounds)
     cloud_init = 5 * 980              # 初始拟合: 5 epoch × 980 代表
     cloud_round = 5 * 980             # 每轮 5 epoch × 980 代表
     cloud_per_sample = u[f"cloud_fb_{c}"] if rep == "vae" \
@@ -148,7 +157,7 @@ def budget(d, rep, u, method):
         base = (30 * n_base * u["vae_fb"] + n_base * u["enc_fwd"]
                 + cloud_init * cloud_per_sample)
         online = (n_train_imgs * u["vae_fb"]
-                  + (n_stream + 2 * n_anchor * len(rounds)) * u["enc_fwd"])
+                  + (n_stream + 2 * n_anchor * n_upd) * u["enc_fwd"])
         extra_re = {"dm": 1000, "exstream": 0, "online_reservoir": 980}
     else:
         std = 2.0 * dim

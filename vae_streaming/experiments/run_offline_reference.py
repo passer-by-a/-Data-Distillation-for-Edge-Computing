@@ -4,9 +4,9 @@
 不可与在线方法当作同等数据可访问条件比较。
 
 python -m vae_streaming.experiments.run_offline_reference \
-    --config vae_streaming/configs/cifar100.yaml \
-    --vae-ckpt vae_streaming/checkpoints/cifar100/iid/seed42/dm/vae_v5.pt \
-    --protocol-from vae_streaming/results/cifar100/iid/dm_seed42.json \
+    --config vae_streaming/configs/cifar100_supervised_multi80_u2.yaml \
+    --vae-ckpt vae_streaming/checkpoints/cifar100/iid/seed42/dm_sup80v2/vae_final.pt \
+    --protocol-from vae_streaming/results/cifar100/iid/dm_sup80v2_seed42.json \
     --method bdm
 """
 import argparse
@@ -139,10 +139,10 @@ def main():
             "protocol_source": protocol_source,
             "n_train_used": int(len(tr)), "n_reps": int(len(reps)),
             "initial_acc": None, "final_acc": float(np.mean(accs)),
-            "final_acc_std": float(np.std(accs)),
+            "final_acc_std": float(np.std(accs, ddof=1)) if len(accs) > 1 else 0.0,
             "avg_online_acc": float(np.mean(accs)),
             "final_f1": float(np.mean(f1s)),
-            "final_f1_std": float(np.std(f1s)),
+            "final_f1_std": float(np.std(f1s, ddof=1)) if len(f1s) > 1 else 0.0,
             "avg_online_f1": float(np.mean(f1s)),
             "final_test_int8_acc": None,
             "initial_upload_bytes": None,

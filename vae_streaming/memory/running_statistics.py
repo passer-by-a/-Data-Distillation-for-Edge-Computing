@@ -61,8 +61,7 @@ class StreamingStatistics:
                label_source="ground_truth"):
         """合并当前轮新样本。features: [n,D]；labels: [n]
 
-        label_source 显式区分 ground_truth / initial_teacher_pseudo，
-        伪标签统计与真实标签统计分别计数，禁止混为一体。
+        label_source 记录标签来源（当前固定为 ground_truth）。
         """
         if int(version) != self.version:
             raise ValueError(

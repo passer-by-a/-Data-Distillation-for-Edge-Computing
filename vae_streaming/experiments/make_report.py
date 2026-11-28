@@ -37,7 +37,7 @@ def _ms(vals):
     vals = [v for v in vals if v is not None and np.isfinite(v)]
     if not vals:
         return None
-    # 与 summarize_rerun80 一致：多种子用样本标准差(ddof=1)
+    # 多种子聚合用样本标准差(ddof=1)
     ddof = 1 if len(vals) > 1 else 0
     return float(np.mean(vals)), float(np.std(vals, ddof=ddof))
 
@@ -124,9 +124,12 @@ def aggregate(objs, scenario, methods=None, append_extra=True):
 
 
 def write_markdown(objs, out_path, dataset="cifar100", rounds=5, note=None):
+    seeds = sorted({_seed_of(o) for o in objs
+                    if o["summary"].get("scenario") == "iid"})
+    seeds_txt = ", ".join(str(s) for s in seeds) if seeds else "—"
     lines = [f"# {dataset} Streaming 结果汇总", "",
              f"> {rounds} 轮，Initial Base 20%，代表预算 980（最终 50:1），INT8。"
-             " 数值为均值±标准差（种子 42/43/44）。", ""]
+             f" 数值为均值±标准差（种子 {seeds_txt}）。", ""]
     if note:
         lines += [f"> {note}", ""]
     iid = aggregate(objs, "iid", methods=ORDER, append_extra=False)

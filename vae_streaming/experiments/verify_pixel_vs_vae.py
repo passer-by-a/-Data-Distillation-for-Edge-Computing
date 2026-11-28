@@ -206,9 +206,14 @@ def main():
                         miss.append(f"Pixel[{args.pixel_tag}]")
                     errors.append(f"{ds}/{m}/seed{seed}: 缺少 {' + '.join(miss)}")
                     continue
-                # 配对两侧的数据流与预算必须一致
-                for field in ("stream_indices_sha1", "base_indices_sha1",
-                              "round_sizes"):
+                # 配对两侧的数据流与预算必须一致；流指纹分代，
+                # 跨代（v1/v2）算法不同，只比较同一代内的指纹
+                pv = int(pix["stream"].get("stream_sha1_version", 1) or 1)
+                vv = int(vae["stream"].get("stream_sha1_version", 1) or 1)
+                fields = ["base_indices_sha1", "round_sizes"]
+                if pv == vv:
+                    fields.insert(0, "stream_indices_sha1")
+                for field in fields:
                     if pix["stream"].get(field) != vae["stream"].get(field):
                         errors.append(
                             f"{ds}/{m}/seed{seed}: {field} 两侧不一致")

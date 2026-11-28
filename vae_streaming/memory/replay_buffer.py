@@ -9,14 +9,13 @@ import torch
 
 class ClassBalancedReservoir:
     def __init__(self, capacity, num_classes, class_balanced=True, seed=0,
-                 allow_stream_ground_truth=False):
+                 allow_stream_ground_truth=True):
         if capacity <= 0:
             raise ValueError("capacity 必须为正")
         self.capacity = int(capacity)
         self.num_classes = int(num_classes)
         self.class_balanced = bool(class_balanced)
-        # 有监督流协议下，流式样本自带真实标签，允许以 stream 来源写入；
-        # 无标签协议仍只允许伪标签，避免真实标签经 replay 泄漏
+        # 仅为兼容旧断点保留；当前只支持监督流协议（流式样本带真实标签）
         self.allow_stream_ground_truth = bool(allow_stream_ground_truth)
         self.rng = np.random.RandomState(seed)
         if class_balanced:
@@ -32,7 +31,7 @@ class ClassBalancedReservoir:
         self.total_replaced = 0
         # 来源审计：base=Initial Base 真实标签；stream=流式样本（仅允许伪标签）
         self.sources = {"base": 0, "stream": 0}
-        self.label_sources = {"ground_truth": 0, "initial_teacher_pseudo": 0}
+        self.label_sources = {"ground_truth": 0}
 
     # ------------------------------------------------------------------
     def _bucket(self, c):
@@ -45,14 +44,9 @@ class ClassBalancedReservoir:
         同时记录样本所属轮次，供 `get(exclude_rounds=...)` 排除仍留在
         VAE pending 中的轮次，避免同一批样本重复进入同一个训练 batch。
 
-        source: "base"（Initial Base 真实标签）或 "stream"（流式样本）。
-        无标签协议下流式样本只允许携带伪标签；有监督流协议
-        （allow_stream_ground_truth=True）允许真实标签。
+        source: "base"（Initial Base 样本）或 "stream"（流式样本），
+        两者都携带真实标签。
         """
-        if (source == "stream" and label_source == "ground_truth"
-                and not self.allow_stream_ground_truth):
-            raise RuntimeError(
-                "禁止把流式真实标签写入 Replay（必须使用 initial_teacher_pseudo）")
         if source not in self.sources:
             raise ValueError(f"未知来源: {source}")
         images = images.cpu()
@@ -138,18 +132,13 @@ class ClassBalancedReservoir:
 
     @classmethod
     def from_state_dict(cls, st, allow_stream_ground_truth=None):
-        """从断点恢复。
-
-        旧断点没有 allow_stream_ground_truth 字段，直接回退 False 会让
-        有监督协议在恢复后拒绝合法的流式真实标签。此时优先使用调用方
-        根据已校验 label_mode 推导出的值（allow_stream_ground_truth）。
-        """
+        """从断点恢复；旧断点缺 allow_stream_ground_truth 时按 True 兼容。"""
         if "allow_stream_ground_truth" in st:
             allow = bool(st["allow_stream_ground_truth"])
         elif allow_stream_ground_truth is not None:
             allow = bool(allow_stream_ground_truth)
         else:
-            allow = False
+            allow = True
         obj = cls(st["capacity"], st["num_classes"],
                   class_balanced=st["class_balanced"], seed=0,
                   allow_stream_ground_truth=allow)
@@ -161,8 +150,7 @@ class ClassBalancedReservoir:
         obj.sources = dict(st.get("sources", {"base": obj.total_added,
                                               "stream": 0}))
         obj.label_sources = dict(st.get("label_sources",
-                                        {"ground_truth": obj.total_added,
-                                         "initial_teacher_pseudo": 0}))
+                                        {"ground_truth": obj.total_added}))
         obj.buffers = []
         for b in st["per_class"]:
             # 兼容旧断点：早期条目只有 (image, label)，缺少轮次记为 -1

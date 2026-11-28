@@ -17,7 +17,6 @@ stream:
   num_rounds: 80                  # 每轮 490
   shuffle_seed: 42
   class_balanced_initial: true
-  # supervised_stream | unlabeled_after_base
   label_mode: supervised_stream
 
 vae:

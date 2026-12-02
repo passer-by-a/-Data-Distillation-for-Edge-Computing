@@ -40,7 +40,7 @@ vae:
 memory:
   replay_strategy: class_balanced
   raw_replay_capacity: 1000
-  representative_budget: 980
+  representative_budget: 490
   representative_init: kmeans
 
 alignment:
@@ -70,7 +70,7 @@ communication:
 cloud:
   head: mlp
   incremental_training: true
-  epochs_per_round: 5
+  epochs_per_round: 10
   lr: 0.001
   wd: 0.0001
   batch: 256

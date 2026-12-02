@@ -28,8 +28,15 @@ class IncrementalCloudLearner:
         self.steps_per_round = int(self.cfg.get("steps_per_round", 200))
         # >0 时按"每轮固定 epoch 数"训练，步数随当前同步集大小自动换算
         self.epochs_per_round = int(self.cfg.get("epochs_per_round", 0))
+        # per_round: 每轮重置余弦退火（VAE 主口径）
+        # global   : 整个流式过程共用一条余弦退火，不逐轮重置
+        self.lr_schedule = str(self.cfg.get("lr_schedule", "per_round"))
+        if self.lr_schedule not in ("per_round", "global"):
+            raise ValueError(f"未知学习率调度: {self.lr_schedule}")
+        self.total_steps = int(self.cfg.get("total_steps", 0))
         self.model = None
         self.opt = None
+        self.scheduler = None
         self.steps_done = 0
         self.total_train_sec = 0.0
         self.history = []
@@ -107,11 +114,24 @@ class IncrementalCloudLearner:
                 steps = len(batches)
             else:
                 steps = self.steps_per_round
-            # 重置学习率调度（余弦退火到 0），但保留模型与优化器状态
-            for pg in self.opt.param_groups:
-                pg["lr"] = self.lr
-            sch = torch.optim.lr_scheduler.CosineAnnealingLR(self.opt,
-                                                             max(1, steps))
+            # per_round: 重置学习率调度（余弦退火到 0），保留模型与优化器状态
+            # global   : 整条流共用一个调度，跨轮不重置（需提供 total_steps）
+            if self.lr_schedule == "global" and mode != "scratch":
+                if self.scheduler is None:
+                    horizon = self.total_steps - self.steps_done
+                    if horizon <= 0:
+                        raise ValueError("global 调度需要有效的 cloud.total_steps")
+                    for pg in self.opt.param_groups:
+                        pg["lr"] = self.lr
+                    self.scheduler = \
+                        torch.optim.lr_scheduler.CosineAnnealingLR(
+                            self.opt, max(1, horizon))
+                sch = self.scheduler
+            else:
+                for pg in self.opt.param_groups:
+                    pg["lr"] = self.lr
+                sch = torch.optim.lr_scheduler.CosineAnnealingLR(
+                    self.opt, max(1, steps))
             best_acc, best_state, best_step = -1.0, None, 0
             t0 = time.time()
             val_every = max(1, steps // 5)
@@ -226,6 +246,8 @@ class IncrementalCloudLearner:
                 if self.model is not None else None,
                 "optimizer": copy.deepcopy(self.opt.state_dict())
                 if self.opt is not None else None,
+                "scheduler": copy.deepcopy(self.scheduler.state_dict())
+                if self.scheduler is not None else None,
                 "steps_done": self.steps_done,
                 "total_train_sec": self.total_train_sec,
                 "history": copy.deepcopy(self.history),
@@ -241,4 +263,9 @@ class IncrementalCloudLearner:
         self.total_train_sec = float(st["total_train_sec"])
         self.history = copy.deepcopy(st["history"])
         self.round = int(st["round"])
+        self.scheduler = None
+        if st.get("scheduler") is not None:
+            self.scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+                self.opt, max(1, int(st["scheduler"]["T_max"])))
+            self.scheduler.load_state_dict(st["scheduler"])
         return self

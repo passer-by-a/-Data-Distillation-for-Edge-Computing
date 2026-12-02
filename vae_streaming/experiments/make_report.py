@@ -94,7 +94,8 @@ def aggregate(objs, scenario, methods=None, append_extra=True):
                 "method": m, "representation": rep, "seeds": len(seeds),
                 "seed_list": seeds,
                 "n_reps": runs[0]["summary"].get("n_reps"),
-                "initial": _ms([s["initial_acc"] for s in ss]),
+                "initial": _ms([s.get("initial_acc") for s in ss
+                                if s.get("initial_acc") is not None]),
                 "final": _ms([s["final_acc"] for s in ss]),
                 "online": _ms([s["avg_online_acc"] for s in ss]),
                 "f1": _ms([s["final_f1"] for s in ss]),
@@ -128,7 +129,7 @@ def write_markdown(objs, out_path, dataset="cifar100", rounds=5, note=None):
                     if o["summary"].get("scenario") == "iid"})
     seeds_txt = ", ".join(str(s) for s in seeds) if seeds else "—"
     lines = [f"# {dataset} Streaming 结果汇总", "",
-             f"> {rounds} 轮，Initial Base 20%，代表预算 980（最终 50:1），INT8。"
+             f"> {rounds} 轮，Initial Base 20%，代表预算 490（最终 20:1），INT8。"
              f" 数值为均值±标准差（种子 {seeds_txt}）。", ""]
     if note:
         lines += [f"> {note}", ""]

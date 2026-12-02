@@ -1,15 +1,15 @@
-"""Pixel 表示单元测试（CPU 可运行）
+"""Raw 表示单元测试（CPU 可运行）
 
-覆盖 PixelFeatureProtocol 的拟合/标准化/冻结语义，以及 Base 代表初始化的
+覆盖 RawFeatureProtocol 的拟合/标准化/冻结语义，以及 Base 代表初始化的
 确定性（同一输入跨调用逐位一致）。运行:
-  python -m pytest vae_streaming/tests/test_pixel_protocol.py -q
+  python -m pytest vae_streaming/tests/test_raw_protocol.py -q
 """
 import numpy as np
 import torch
 
 from vae_streaming.memory.representative_memory import \
     initialize_representatives
-from vae_streaming.models.pixel_protocol import PixelFeatureProtocol
+from vae_streaming.models.raw_protocol import RawFeatureProtocol
 
 
 def _images(n=64, seed=0):
@@ -19,7 +19,7 @@ def _images(n=64, seed=0):
 
 def test_fit_matches_manual_channel_stats():
     x = _images()
-    p = PixelFeatureProtocol.fit(x)
+    p = RawFeatureProtocol.fit(x)
     f = x.float().div(255.0)
     assert torch.allclose(p.mean.flatten(), f.mean(dim=(0, 2, 3)), atol=1e-6)
     assert torch.allclose(p.std.flatten(), f.std(dim=(0, 2, 3), unbiased=False),
@@ -28,7 +28,7 @@ def test_fit_matches_manual_channel_stats():
 
 def test_transform_shape_and_frozen_coordinates():
     base = _images(seed=0)
-    p = PixelFeatureProtocol.fit(base)
+    p = RawFeatureProtocol.fit(base)
     mean0, std0 = p.mean.clone(), p.std.clone()
     # 变换后为 3072 维；Base 上逐通道（跨样本与空间）均值≈0、标准差≈1
     z = p(base)
@@ -43,14 +43,14 @@ def test_transform_shape_and_frozen_coordinates():
 
 def test_reconstruct_from_saved_stats_is_identical():
     base = _images(seed=0)
-    p = PixelFeatureProtocol.fit(base)
-    q = PixelFeatureProtocol(p.mean.clone(), p.std.clone())
+    p = RawFeatureProtocol.fit(base)
+    q = RawFeatureProtocol(p.mean.clone(), p.std.clone())
     x = _images(seed=2)
     assert torch.equal(p(x), q(x))
 
 
 def test_meta_reports_layout_and_dim():
-    p = PixelFeatureProtocol.fit(_images())
+    p = RawFeatureProtocol.fit(_images())
     meta = p.meta()
     assert meta["dim"] == 3072
     assert meta["layout"] == "3x32x32_flat"

@@ -40,7 +40,7 @@ vae:
 memory:
   replay_strategy: class_balanced
   raw_replay_capacity: 1000
-  representative_budget: 980
+  representative_budget: 490
   representative_init: kmeans
 
 alignment:
@@ -72,7 +72,7 @@ cloud:
   short_steps: 20                # inc20 / scratch20
   # 与主配置保持同一键集合；本实验各分支使用固定步数，
   # multi_branch 会为该键为每个分支显式 pop，不影响分支步数。
-  epochs_per_round: 5
+  epochs_per_round: 10
   multi_branch: true
   branches:
     inc200_steps: 200

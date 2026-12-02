@@ -10,8 +10,7 @@ def build_parser(default_scenario, default_methods):
     ap.add_argument("--config", default="vae_streaming/configs/cifar100.yaml")
     ap.add_argument("--scenario", default=default_scenario)
     ap.add_argument("--methods", default=None,
-                    help="逗号分隔的方法名；未指定时 vae 用脚本默认方法，"
-                         "pixel 用 dm,exstream,online_reservoir")
+                    help="逗号分隔的方法名；未指定时用脚本默认方法")
     ap.add_argument("--seeds", default="42")
     ap.add_argument("--rounds", type=int, default=None)
     ap.add_argument("--budget", type=int, default=None)
@@ -27,9 +26,15 @@ def build_parser(default_scenario, default_methods):
     ap.add_argument("--history-mode", default=None, choices=["full", "replay"],
                     help="历史预算口径：full=累计全部历史；replay=固定预算 "
                          "replay+current（消融对齐用）")
+    ap.add_argument("--rep-history", default=None, choices=["full", "current"],
+                    help="代表集历史口径：current=每轮只用当前轮新特征重建")
     ap.add_argument("--initial-epochs", type=int, default=None)
     ap.add_argument("--vae-steps", type=int, default=None)
     ap.add_argument("--cloud-steps", type=int, default=None)
+    ap.add_argument("--cloud-epochs", type=int, default=None,
+                    help="云端每轮训练 epoch 数（覆盖配置，步数按 batch 推导）")
+    ap.add_argument("--no-init-fit", action="store_true",
+                    help="Base 阶段不训练云端也不上传数据，首轮才开始训练")
     ap.add_argument("--patch-fraction", type=float, default=None)
     ap.add_argument("--quant", default=None, choices=["fp32", "fp16", "int8"])
     ap.add_argument("--sync", default=None, choices=["full_sync", "patch"])
@@ -45,9 +50,6 @@ def build_parser(default_scenario, default_methods):
                          "A/B/C 核分类，不改变训练行为")
     ap.add_argument("--kip-cross-weight", type=float, default=None,
                     help="kip_cross_version 的跨版本项权重（默认取预设 1.0）")
-    ap.add_argument("--representation", default=None, choices=["vae", "pixel"],
-                    help="特征表示：vae=潜空间（默认）；pixel=Base 标准化的"
-                         "原始像素（3072 维）")
     ap.add_argument("--quiet", action="store_true")
     return ap
 
@@ -68,6 +70,8 @@ def run_cli(default_scenario, default_methods):
         cfg["vae"]["update_every_rounds"] = args.update_every
     if args.history_mode is not None:
         cfg["stream"]["history_mode"] = args.history_mode
+    if args.rep_history is not None:
+        cfg["stream"]["rep_history"] = args.rep_history
     if args.budget is not None:
         cfg["memory"]["representative_budget"] = args.budget
     if args.initial_epochs is not None:
@@ -79,6 +83,11 @@ def run_cli(default_scenario, default_methods):
         # 显式指定 --cloud-steps 时清除它，避免参数静默失效
         cfg["cloud"]["steps_per_round"] = args.cloud_steps
         cfg["cloud"]["epochs_per_round"] = 0
+    if args.cloud_epochs is not None:
+        cfg["cloud"]["epochs_per_round"] = args.cloud_epochs
+        cfg["cloud"]["lr_schedule"] = "per_round"
+    if args.no_init_fit:
+        cfg["cloud"]["init_fit"] = False
     if args.patch_fraction is not None:
         cfg["communication"]["patch_fraction"] = args.patch_fraction
     if args.quant is not None:
@@ -94,15 +103,8 @@ def run_cli(default_scenario, default_methods):
     if args.kip_cross_weight is not None:
         cfg.setdefault("distillation", {})["kip_cross_weight"] = float(
             args.kip_cross_weight)
-    if args.representation is not None:
-        cfg["representation"] = args.representation
-
     if args.methods is None:
-        # pixel 不支持 online_kmeans / online_moment / kip，默认只跑主对照
-        if str(cfg.get("representation", "vae")) == "pixel":
-            methods = ["dm", "exstream", "online_reservoir"]
-        else:
-            methods = list(default_methods)
+        methods = list(default_methods)
     else:
         methods = [m.strip() for m in args.methods.split(",") if m.strip()]
     seeds = [int(s) for s in args.seeds.split(",") if s.strip()]

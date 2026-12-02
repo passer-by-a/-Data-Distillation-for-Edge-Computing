@@ -5,8 +5,7 @@ python -m vae_streaming.experiments.run_iid \
     --methods dm,exstream,online_reservoir --seeds 42,43,44 \
     --rounds 80 --tag sup80v2
 
-不传 --methods 时，VAE 默认跑 online_kmeans,online_moment,dm；
-pixel 默认只跑 dm,exstream,online_reservoir。
+不传 --methods 时，VAE 默认跑 online_kmeans,online_moment,dm。
 """
 import os
 import sys

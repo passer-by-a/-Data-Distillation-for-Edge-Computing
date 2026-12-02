@@ -861,6 +861,24 @@ def test_empty_kmeans_cluster_keeps_zero_count():
 
 
 # ======================================================================
+# 30b-2. 空初始化首轮缺失类别：配额槽位留零，待该类首次出现时填充
+# ======================================================================
+def test_missing_class_init_leaves_zero_slots():
+    from vae_streaming.memory.representative_memory import \
+        initialize_representatives
+
+    torch.manual_seed(0)
+    feats = torch.randn(4, 3)
+    labels = torch.zeros(4, dtype=torch.long)   # 只有类别 0，类别 1 缺失
+    reps, rep_y, counts = initialize_representatives(
+        feats, labels, [2, 1], method="kmeans", seed=0)
+    assert reps.shape == (3, 3)
+    assert rep_y.tolist() == [0, 0, 1]
+    assert counts.tolist()[2] == 0
+    assert torch.all(reps[2] == 0)
+
+
+# ======================================================================
 # 30c. GCR：从真实潜特征池中按梯度覆盖选代表，且支持对齐/断点/部分更新
 # ======================================================================
 def test_gcr_selects_real_samples_and_roundtrips():
@@ -1148,11 +1166,11 @@ def _report_obj(method, seed, rep, acc):
 
 def test_report_keeps_representations_separate():
     from vae_streaming.experiments.make_report import aggregate
-    objs = [_report_obj("dm", 42, "pixel", 36.0),
+    objs = [_report_obj("dm", 42, "raw", 36.0),
             _report_obj("dm", 42, "vae", 80.0)]
     rows = aggregate(objs, "iid")
     assert len(rows) == 2
-    assert {r["representation"] for r in rows} == {"pixel", "vae"}
+    assert {r["representation"] for r in rows} == {"raw", "vae"}
     assert all(r["seeds"] == 1 for r in rows)
 
 
@@ -1162,27 +1180,6 @@ def test_report_rejects_duplicate_seed():
             _report_obj("dm", 42, "vae", 81.0)]
     with pytest.raises(ValueError):
         aggregate(objs, "iid")
-
-
-def test_representation_paths_and_conflict_guard(tmp_path):
-    from vae_streaming.experiments.engine import (
-        _check_result_representation, _repr_relpath)
-    assert _repr_relpath("cifar10/iid/dm_seed42.json", "vae") == \
-        "cifar10/iid/dm_seed42.json"
-    assert _repr_relpath("cifar10/iid/dm_seed42.json", "pixel") == \
-        "cifar10/pixel/iid/dm_seed42.json"
-    p = tmp_path / "result.json"
-    p.write_text(json.dumps({"summary": {"representation": "pixel"}}))
-    with pytest.raises(ValueError):
-        _check_result_representation(str(p), "vae")
-    _check_result_representation(str(p), "pixel")
-
-
-def test_state_representation_detection():
-    from vae_streaming.experiments.engine import _state_representation
-    assert _state_representation({"representation": "pixel"}) == "pixel"
-    assert _state_representation({"protocol_mean": torch.zeros(3)}) == "pixel"
-    assert _state_representation({"protocol_mean": torch.zeros(1024)}) == "vae"
 
 
 

@@ -42,7 +42,6 @@ from ..models.feature_alignment import (estimate_feature_alignment,
 from ..models.online_vae import (FeatureProtocol, build_vae, encode_mu,
                                  evaluate_vae, online_vae_update,
                                  snapshot_encoder, train_initial_vae)
-from ..models.pixel_protocol import PixelFeatureProtocol
 from ..config_utils import checkpoint_path, result_path
 
 
@@ -234,10 +233,8 @@ def _make_cloud_learner(cfg, dim, num_classes, device):
     return IncrementalCloudLearner(cfg, dim, num_classes, device=device)
 
 
-def _encode_images(images, pixel, protocol, vae, device):
-    """统一取特征：pixel 走固定像素变换，vae 走当前编码器 + 特征标准化。"""
-    if pixel:
-        return protocol(images)
+def _encode_images(images, protocol, vae, device):
+    """当前编码器 + 特征标准化。"""
     return protocol.normalize(encode_mu(vae.encoder, images, device=device))
 
 
@@ -414,12 +411,11 @@ def _save_run_state(path, *, vae, version, last_round, protocol, memory,
                     rounds_log, peak_gpu, signature, wall_sec=0.0,
                     pending_vae=None, pending_rounds=None, reservoir=None,
                     latent_reservoir=None,
-                    representation="vae", base_build_sec=0.0,
+                    base_build_sec=0.0,
                     margin_calib=None):
     torch.save({
         "signature": signature,
-        "representation": str(representation),
-        "vae": None if vae is None else vae.state_dict(),
+        "vae": vae.state_dict(),
         "version": int(version), "last_round": int(last_round),
         "pending_vae": pending_vae,
         "pending_rounds": list(pending_rounds or []),
@@ -586,60 +582,6 @@ def _kip_cross_teacher(old_features, old_labels, anchor_old, anchor_new,
             "sec": time.time() - t0}
 
 
-def _repr_relpath(rel, representation):
-    """把表示插入 {dataset}/{scenario}/ 之后。
-
-    VAE 保持历史路径以兼容已有结果与断点；pixel 使用独立子目录，
-    避免同方法/seed 在无 tag 时互相覆盖。
-    """
-    if representation == "vae":
-        return rel
-    parts = rel.split("/")
-    return "/".join([parts[0], representation] + parts[1:])
-
-
-def _state_representation(st):
-    """断点的表示：新状态读字段，旧状态按 protocol_mean 维度推断。"""
-    rep = st.get("representation")
-    if rep:
-        return str(rep)
-    pm = st.get("protocol_mean")
-    if pm is not None and int(pm.numel()) == 3:
-        return "pixel"
-    return "vae"
-
-
-def _check_result_representation(path, representation):
-    """写入前校验已有结果属于同一表示，禁止 Pixel/VAE 静默覆盖。"""
-    if not os.path.exists(path):
-        return
-    try:
-        with open(path) as f:
-            old = json.load(f)
-    except Exception as exc:
-        raise ValueError(
-            f"结果文件 {path} 已存在且无法解析，拒绝覆盖: {exc}")
-    old_rep = ((old.get("summary") or {}).get("representation")
-               or (old.get("config") or {}).get("representation")
-               or "vae")
-    if str(old_rep) != representation:
-        raise ValueError(
-            f"结果文件 {path} 属于表示 {old_rep}，当前运行是 {representation}；"
-            "请换 tag 或显式清理旧文件，禁止静默覆盖")
-
-
-def _check_state_representation(path, representation):
-    """写入前校验已有断点属于同一表示。"""
-    if not os.path.exists(path):
-        return
-    st = torch.load(path, map_location="cpu", weights_only=False)
-    old_rep = _state_representation(st)
-    if old_rep != representation:
-        raise ValueError(
-            f"断点 {path} 属于表示 {old_rep}，当前运行是 {representation}；"
-            "请换 tag 或显式清理旧断点，禁止静默覆盖")
-
-
 def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
                stop_after=None, stream=None, snapshot_rounds=None):
     if method is not None and method not in METHOD_OVERRIDES:
@@ -658,17 +600,7 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
     _seed_everything(int(seed))
     device = "cuda" if torch.cuda.is_available() else "cpu"
     C = int(cfg["num_classes"])
-    # 表示选项：vae=潜空间（默认）；pixel=Base 标准化的原始像素（3x32x32=3072）
-    representation = str(cfg.get("representation", "vae"))
-    if representation not in ("vae", "pixel"):
-        raise ValueError(
-            f"未知表示 {representation}；可选: vae / pixel")
-    pixel = representation == "pixel"
-    if pixel:
-        dim = PixelFeatureProtocol.dim
-        cfg["feature_dim"] = dim
-    else:
-        dim = int(cfg["feature_dim"])
+    dim = int(cfg["feature_dim"])
     budget = int(cfg["memory"]["representative_budget"])
     vcfg = cfg["vae"]
     align_mode = cfg["alignment"]["method"]
@@ -678,18 +610,11 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
     distill = cfg["distillation"]["method"]
     sync_mode = cfg["communication"]["mode"]
     quant_mode = cfg["communication"]["quantization"]
-    if pixel:
-        if distill not in ("dm", "exstream", "reservoir", "gcr"):
-            raise ValueError(
-                "pixel 表示目前只支持 dm（含 dm_multi）/ exstream / "
-                f"reservoir / gcr，实际 {distill}")
-        if (bool(cfg["distillation"].get("margin_auto_lambda", False))
-                or float(cfg["distillation"].get("margin_weight", 0.0)) > 0):
-            raise ValueError(
-                "pixel 表示没有编码器分类头，不支持分类间隔匹配"
-                "（margin_auto_lambda / margin_weight）")
     cloud_mode = "incremental" if cfg["cloud"].get(
         "incremental_training", True) else "scratch"
+    # Base 阶段是否用初始代表集预训练云端。False 时两侧（VAE 与原图直传）
+    # 的云端都从随机初始化开始，第一次训练发生在第 0 轮。
+    init_fit = bool(cfg["cloud"].get("init_fit", True))
     patch_fraction = float(cfg["communication"].get("patch_fraction", 0.10))
     update_fraction = cfg["distillation"].get("update_fraction")
     if update_fraction is None:
@@ -702,8 +627,7 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
     update_fraction = float(update_fraction)
     if not 0.0 < update_fraction <= 1.0:
         raise ValueError(f"update_fraction 必须在 (0,1]，实际 {update_fraction}")
-    # pixel 表示没有编码器，不存在在线 VAE 更新
-    vae_update = bool(vcfg.get("online_update", True)) and not pixel
+    vae_update = bool(vcfg.get("online_update", True))
     # 累积若干轮再做一次在线更新：小批量流式场景下避免反复看极少数样本
     update_every = max(1, int(vcfg.get("update_every_rounds", 1)))
     replay_enabled = bool(vcfg.get("replay_enabled", True))
@@ -713,6 +637,15 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
     history_mode = str(cfg["stream"].get("history_mode", "full"))
     if history_mode not in ("full", "replay"):
         raise ValueError(f"history_mode 只能是 full / replay，实际 {history_mode}")
+    # 代表集历史口径: full=跨轮保留；current=每轮只用当前轮新特征重建
+    rep_history = str(cfg["stream"].get("rep_history", "full"))
+    if rep_history not in ("full", "current"):
+        raise ValueError(
+            f"rep_history 只能是 full / current，实际 {rep_history}")
+    if rep_history == "current" and distill not in (
+            "dm", "exstream", "gcr", "kip"):
+        raise ValueError(
+            f"rep_history=current 仅支持 dm/exstream/gcr/kip，实际 {distill}")
     select_best_on_val = bool(cfg["cloud"].get("select_best_on_val", True))
     # 轮末评估与轮内选优解耦：验证特征每轮都编码，但只在训练结束后评估
     # 最终权重并写入 val_acc/val_f1，不参与任何模型选择或早停。
@@ -744,38 +677,30 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
             f"cfg.num_classes={C} 与数据集 {cfg['dataset']} 实际类别数 "
             f"{stream.num_classes} 不一致，拒绝运行")
     expected_dim = int(cfg["latent_dim"]) * 8 * 8
-    if not pixel and int(cfg["feature_dim"]) != expected_dim:
+    if int(cfg["feature_dim"]) != expected_dim:
         raise ValueError(
             f"cfg.feature_dim={cfg['feature_dim']} 与 EdgeVAE 潜空间展平维度 "
             f"{expected_dim} 不一致，拒绝运行")
     base_sig = _base_signature(cfg, seed, stream)
     ckpt0 = checkpoint_path(
-        cfg, _repr_relpath(
-            f"{cfg['dataset']}/{stream.scenario}/seed{seed}/{tag}/vae_v0.pt",
-            representation))
+        cfg, f"{cfg['dataset']}/{stream.scenario}/seed{seed}/{tag}/vae_v0.pt")
     if verbose:
         print(f"[{tag}] {cfg['dataset']} {stream.scenario} "
               f"base={len(stream.base_indices)} rounds={stream.num_rounds} "
-              f"repr={representation} dim={dim} "
+              f"dim={dim} "
               f"budget={budget} align={align_mode} distill={distill} "
               f"sync={sync_mode} quant={quant_mode} seed={seed}", flush=True)
 
     t_start = time.time()
     base = stream.base
     state_path = checkpoint_path(
-        cfg, _repr_relpath(
-            f"{cfg['dataset']}/{stream.scenario}/seed{seed}/{tag}/stream_state.pt",
-            representation))
+        cfg,
+        f"{cfg['dataset']}/{stream.scenario}/seed{seed}/{tag}/stream_state.pt")
     snapshot_set = set(int(r) for r in (snapshot_rounds or []))
     # 先探测断点：命中时跳过 base 训练、初始同步与初始云端训练
     st = None
     if resume and os.path.exists(state_path):
         st = torch.load(state_path, map_location="cpu", weights_only=False)
-        saved_repr = _state_representation(st)
-        if saved_repr != representation:
-            raise ValueError(
-                f"断点 {state_path} 属于表示 {saved_repr}，当前运行是 "
-                f"{representation}，拒绝续跑")
         if st["signature"] != signature:
             raise ValueError("断点状态与当前配置签名不一致，拒绝续跑")
         # 配置签名不含数据流实现：必须再核对首轮记录的数据流指纹，
@@ -794,77 +719,53 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
                     f"断点数据流指纹 {saved_stream_sha1} 与当前数据流 "
                     f"{current_stream_sha1} 不一致，拒绝续跑；请换新 tag 从 Base 重跑")
     resuming = st is not None
-    if not resuming and save:
-        # 全新运行即将写盘：旧路径上若已有另一种表示的断点则直接报错
-        _check_state_representation(state_path, representation)
     # 各方法在 r0 起才切换为自己的初始代表表示；初始同步与初始云端头
     # 一律使用公共 k-means 代表集，保证所有方法从同一初始点出发
     pending_init_features = None
+    # init_fit=False 时首轮流式数据已在此处预取，供 r0 初始化与正式处理共用
+    initial_batch = None
 
-    # 一次性 Base 构建耗时（VAE 训练/像素统计 + Base 特征 + 初始 K-Means）；
+    # 一次性 Base 构建耗时（VAE 训练 + Base 特征 + 初始 K-Means）；
     # 续跑时不再重建，从断点恢复首次构建的耗时。
     t_base_build = time.time()
     base_build_sec = 0.0
-    vae = None
-    if pixel:
-        # pixel 分支：不构建/训练 VAE，只用 Initial Base 拟合固定通道统计量
-        if resuming:
-            protocol = PixelFeatureProtocol(st["protocol_mean"],
-                                            st["protocol_std"])
-            base_log = copy.deepcopy(st["rounds_log"][0].get("base_vae_log", {}))
-        else:
-            protocol = PixelFeatureProtocol.fit(base.images)
-            base_log = {"representation": "pixel", "cached": False,
-                        "train_sec": 0.0, "n_base": int(len(base.labels)),
-                        "dim": int(dim), **protocol.meta()}
-            if verbose:
-                print(f"  [base pixel] mean="
-                      f"{[round(v, 4) for v in protocol.meta()['channel_mean']]} "
-                      f"std={[round(v, 4) for v in protocol.meta()['channel_std']]}",
-                      flush=True)
+    vae = build_vae(C, int(cfg["latent_dim"]), int(cfg["base_channels"]),
+                    seed=int(seed), device=device)
+    if resuming:
+        vae.load_state_dict(st["vae"])
+        base_log = copy.deepcopy(st["rounds_log"][0].get("base_vae_log", {}))
     else:
-        vae = build_vae(C, int(cfg["latent_dim"]), int(cfg["base_channels"]),
-                        seed=int(seed), device=device)
-        if resuming:
-            vae.load_state_dict(st["vae"])
-            base_log = copy.deepcopy(st["rounds_log"][0].get("base_vae_log", {}))
-        else:
-            base_hash = hashlib.sha1(
-                json.dumps(base_sig, sort_keys=True).encode()).hexdigest()[:16]
-            base_ckpt = os.path.join(cfg["checkpoints_dir"], cfg["dataset"],
-                                     "base_vae",
-                                     f"base_{cfg['dataset']}_{base_hash}.pt")
-            cached = False
-            if bool(vcfg.get("cache_base", True)) and os.path.exists(base_ckpt):
-                obj = torch.load(base_ckpt, map_location=device,
-                                 weights_only=True)
-                if obj.get("base_signature") == base_sig:
-                    vae.load_state_dict(obj["model_state_dict"])
-                    base_log = obj["base_log"]
-                    base_log["cached"] = True
-                    cached = True
-                    if verbose:
-                        print(f"  [base VAE] 复用缓存 "
-                              f"{os.path.relpath(base_ckpt, os.getcwd())}",
-                              flush=True)
-            if not cached:
-                base_log = train_initial_vae(vae, base.images, base.labels, cfg,
-                                             device, verbose=verbose)
-                os.makedirs(os.path.dirname(base_ckpt), exist_ok=True)
-                torch.save({"model_state_dict": vae.state_dict(),
-                            "base_log": base_log, "base_signature": base_sig,
-                            "seed": int(seed),
-                            "accessible": "initial_base_only"}, base_ckpt)
-        vae.eval()
+        base_hash = hashlib.sha1(
+            json.dumps(base_sig, sort_keys=True).encode()).hexdigest()[:16]
+        base_ckpt = os.path.join(cfg["checkpoints_dir"], cfg["dataset"],
+                                 "base_vae",
+                                 f"base_{cfg['dataset']}_{base_hash}.pt")
+        cached = False
+        if bool(vcfg.get("cache_base", True)) and os.path.exists(base_ckpt):
+            obj = torch.load(base_ckpt, map_location=device,
+                             weights_only=True)
+            if obj.get("base_signature") == base_sig:
+                vae.load_state_dict(obj["model_state_dict"])
+                base_log = obj["base_log"]
+                base_log["cached"] = True
+                cached = True
+                if verbose:
+                    print(f"  [base VAE] 复用缓存 "
+                          f"{os.path.relpath(base_ckpt, os.getcwd())}",
+                          flush=True)
+        if not cached:
+            base_log = train_initial_vae(vae, base.images, base.labels, cfg,
+                                         device, verbose=verbose)
+            os.makedirs(os.path.dirname(base_ckpt), exist_ok=True)
+            torch.save({"model_state_dict": vae.state_dict(),
+                        "base_log": base_log, "base_signature": base_sig,
+                        "seed": int(seed),
+                        "accessible": "initial_base_only"}, base_ckpt)
+    vae.eval()
 
-    quotas = allocate_quotas(base.labels.numpy(), budget, C)
     peak_gpu = 0.0
     if resuming:
-        protocol = (PixelFeatureProtocol(st["protocol_mean"],
-                                         st["protocol_std"])
-                    if pixel
-                    else FeatureProtocol(st["protocol_mean"],
-                                         st["protocol_std"]))
+        protocol = FeatureProtocol(st["protocol_mean"], st["protocol_std"])
         memory = RepresentativeMemory.from_state_dict(st["memory"])
         stats = StreamingStatistics.from_state_dict(st["statistics"])
         replay = ClassBalancedReservoir.from_state_dict(st["replay"])
@@ -921,22 +822,30 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
             print(f"  [resume] 从第 {start_round} 轮继续 "
                   f"(已完成 {start_round}/{stream.num_rounds})", flush=True)
     else:
-        if pixel:
-            base_feats = protocol(base.images)
+        # 初始化数据源：init_fit=True 用 Initial Base Set；False 时彻底空
+        # 初始化，Base 不参与代表/统计/回放，r0 由首轮流式数据重建。
+        if init_fit:
+            init_images, init_labels = base.images, base.labels
+            init_round = -1
         else:
-            base_raw = encode_mu(vae.encoder, base.images, device=device)
-            protocol = FeatureProtocol.fit(base_raw)
-            base_feats = protocol.normalize(base_raw)
+            initial_batch = stream.round(0)
+            init_images = initial_batch.images
+            init_labels = initial_batch.labels
+            init_round = 0
+        init_raw = encode_mu(vae.encoder, init_images, device=device)
+        protocol = FeatureProtocol.fit(init_raw)
+        init_feats = protocol.normalize(init_raw)
+        quotas = allocate_quotas(init_labels.numpy(), budget, C)
 
         memory = RepresentativeMemory(budget, C, quotas, dim)
         memory.initialize_from_features(
-            base_feats, base.labels,
+            init_feats, init_labels,
             method=cfg["memory"].get("representative_init", "kmeans"),
             version=0, seed=int(seed), device=device,
             cfg=cfg["distillation"])
 
         stats = StreamingStatistics(C, dim, version=0)
-        stats.update(base_feats, base.labels, 0, round_idx=-1)
+        stats.update(init_feats, init_labels, 0, round_idx=init_round)
         base_build_sec = time.time() - t_base_build
 
         replay = ClassBalancedReservoir(
@@ -944,27 +853,31 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
             class_balanced=cfg["memory"].get("replay_strategy",
                                              "class_balanced") == "class_balanced",
             seed=int(seed))
-        replay.add_batch(base.images, base.labels)
+        if init_fit:
+            replay.add_batch(base.images, base.labels)
+        # init_fit=False 时回放为空，r0 结束时才写入首轮样本（避免同一批
+        # 数据同时作为初始化内容和 replay）
 
         coreset = None
         if distill in ("kmeans", "exstream"):
-            # 每个质心独立计数；初始“已见样本数”继承 Base 聚类的实际簇大小
+            # 每个质心独立计数；初始“已见样本数”继承初始化聚类的实际簇大小
             # （memory.cluster_counts），而不是每类共用一个平均值。
             coreset = build_coreset(distill, memory.features, memory.labels,
                                     quotas, dim=dim, seed=int(seed),
                                     initial_counts=memory.cluster_counts)
         elif distill == "gcr":
-            # GCR 在 Base 真实特征上建立候选池，并选出真实样本作为初始代表
-            # （不使用 k-means 质心）；但该表示从 r0 起才生效，初始同步仍用
-            # 公共 k-means 代表集
+            # GCR 在真实特征上建立候选池，并选出真实样本作为初始代表
+            # （不使用 k-means 质心）；该表示从 r0 起才生效（init_fit=True
+            # 时初始同步仍用公共 k-means 代表集）
             coreset = GCRCoreset(
-                base_feats, base.labels, quotas, dim=dim, seed=int(seed),
+                init_feats, init_labels, quotas, dim=dim, seed=int(seed),
                 pool_mult=float(cfg["distillation"].get("gcr_pool_mult", 4.0)),
                 ridge=float(cfg["distillation"].get("gcr_ridge", 1.0)))
             pending_init_features = coreset.features.clone()
 
         # Online Reservoir 基线：与代表集同预算的类平衡原始样本缓冲，
-        # 初始内容取自 Initial Base Set，代表特征由当前 Encoder 精确重编码
+        # 初始内容取自初始化数据源（Base 或首轮流式数据），代表特征由
+        # 当前 Encoder 精确重编码
         reservoir = None
         latent_reservoir = None
         reservoir_slots = None
@@ -972,7 +885,7 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
             reservoir = ClassBalancedReservoir(
                 budget, C, class_balanced=True, seed=int(seed) + 13)
             reservoir.caps = [int(q) for q in quotas]
-            reservoir.add_batch(base.images, base.labels)
+            reservoir.add_batch(init_images, init_labels)
             r_imgs, r_labels = reservoir.get()
             if len(r_labels) != budget or not torch.equal(r_labels,
                                                           memory.labels):
@@ -981,7 +894,7 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
                     f"n={len(r_labels)} budget={budget}")
             if distill == "reservoir_latent":
                 # 初始潜变量选取完成后即可丢掉原始图像缓冲；该表示从 r0 起
-                # 才生效，初始同步仍用公共 k-means 代表集
+                # 才生效（init_fit=True 时初始同步仍用公共 k-means 代表集）
                 pending_init_features = protocol.normalize(
                     encode_mu(vae.encoder, r_imgs, device=device)).clone()
                 base_seen = reservoir.seen.copy()
@@ -989,92 +902,97 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
                 latent_reservoir = FeatureReservoir(
                     quotas, seed=int(seed) + 17, seen=base_seen)
                 reservoir_slots = FeatureReservoir.slots(memory.labels, C)
-            # 原始样本 Reservoir：初始同步沿用与其他方法相同的代表集初始化
-            # （memory.initialize_from_features），从首轮更新起才用缓冲重编码
-            # 覆盖，保证 r0 与其余方法逐位一致。
+            # 原始样本 Reservoir：从首轮更新起用缓冲重编码覆盖代表特征
 
         cloud = CloudState.empty(budget, dim)
         learner = _make_cloud_learner(cfg, dim, C, device)
         ledger = CommunicationLedger()
 
-        # ---------------- 初始完整同步 ----------------
-        msg, _ = build_sync_message("full_sync", -1, memory, None, quant_mode,
-                                    patch_fraction)
-        size = message_size(msg)
-        ledger.add("initial_sync", -1, size)
-        cloud.apply(msg)
-        header = json.loads(msg["meta"])
-        decoded = decode_features(msg["features"], header["quant"])
-        memory.set_submitted(np.arange(budget), decoded, 0)
-        init_verify = cloud.verify_consistent(memory)
-        if not init_verify["all_ok"]:
-            raise RuntimeError(f"初始同步不一致: {init_verify}")
-
-        if save and not pixel:
-            _save_vae_ckpt(ckpt0, vae, 0, tag, seed, -1,
-                           int(len(base.labels)), stream)
-
-        val_feats = (_encode_images(stream.val_images, pixel, protocol, vae,
-                                    device)
-                     if eval_val_each_round else None)
-        test_feats = _encode_images(stream.test_images, pixel, protocol, vae,
-                                    device)
-        # 初始拟合（base 代表集上的 epochs_per_round 个 epoch）也逐 epoch
-        # 只读评估，写入 initial_record，供 loss/accuracy 曲线使用
+        init_verify = None
         init_per_epoch = []
-
-        def _on_init_epoch_end(k, ep_loss):
-            em = learner.evaluate(test_feats, stream.test_labels)
-            init_per_epoch.append({"epoch": int(k) + 1,
-                                   "train_loss": float(ep_loss),
-                                   "test_loss": em.get("loss"),
-                                   "acc": em["acc"], "f1": em["f1"]})
-
-        cloud_init = learner.update(cloud.features, cloud.labels,
-                                    val_feats if select_best_on_val else None,
-                                    stream.val_labels if select_best_on_val
-                                    else None, round_idx=-1,
-                                    mode=cloud_mode,
-                                    on_epoch_end=_on_init_epoch_end)
-        init_metrics = learner.evaluate(test_feats, stream.test_labels)
-        init_val = (learner.evaluate(val_feats, stream.val_labels)
-                    if val_feats is not None else None)
+        cloud_init = None
+        init_metrics = None
+        init_val = None
         init_branches = None
-        if hasattr(learner, "evaluate_branches"):
-            init_branches = learner.evaluate_branches(
-                val_feats, stream.val_labels, test_feats,
-                stream.test_labels, None)
-        if device == "cuda":
-            peak_gpu = torch.cuda.max_memory_allocated() / 1e9
+        if init_fit:
+            # ---------------- 初始完整同步 ----------------
+            msg, _ = build_sync_message("full_sync", -1, memory, None,
+                                        quant_mode, patch_fraction)
+            size = message_size(msg)
+            ledger.add("initial_sync", -1, size)
+            cloud.apply(msg)
+            header = json.loads(msg["meta"])
+            decoded = decode_features(msg["features"], header["quant"])
+            memory.set_submitted(np.arange(budget), decoded, 0)
+            init_verify = cloud.verify_consistent(memory)
+            if not init_verify["all_ok"]:
+                raise RuntimeError(f"初始同步不一致: {init_verify}")
 
-        initial_record = {
-            "round": -1, "encoder_version": 0,
-            "representation": representation, "feature_dim": int(dim),
-            "base_vae_log": base_log,
-            "feat_norm_protocol": protocol.meta(),
-            "memory": memory.summary(stats),
-            "memory_sha1": _tensor_sha1(memory.features),
-            "statistics": stats.summary(),
-            "cloud": cloud_init,
-            "cloud_param_sha1": _module_sha1(learner.model),
-            "acc": init_metrics["acc"], "f1": init_metrics["f1"],
-            "test_loss": init_metrics.get("loss"),
-            "train_loss": cloud_init.get("train_loss"),
-            "per_epoch": init_per_epoch,
-            "val_acc": init_val["acc"] if init_val else None,
-            "val_f1": init_val["f1"] if init_val else None,
-            "val_loss": init_val.get("loss") if init_val else None,
-            "cloud_branches": init_branches,
-            "sync_bytes": size,
-            "sync_verify": init_verify,
-            "label_mode": "supervised_stream",
-            "pseudo_threshold": None,
-            "teacher_fingerprint": None,
-            "stream_sha1": stream.stream_indices_sha1(),
-            "encoder_sha1": ("pixel" if pixel
-                             else _encoder_sha1(vae.encoder)),
-        }
-        rounds_log = [initial_record]
+            if save:
+                _save_vae_ckpt(ckpt0, vae, 0, tag, seed, -1,
+                               int(len(base.labels)), stream)
+
+            val_feats = (_encode_images(stream.val_images, protocol, vae,
+                                        device)
+                         if eval_val_each_round else None)
+            test_feats = _encode_images(stream.test_images, protocol, vae,
+                                       device)
+            # 初始拟合（base 代表集上的 epochs_per_round 个 epoch）也逐 epoch
+            # 只读评估，写入 initial_record，供 loss/accuracy 曲线使用
+
+            def _on_init_epoch_end(k, ep_loss):
+                em = learner.evaluate(test_feats, stream.test_labels)
+                init_per_epoch.append({"epoch": int(k) + 1,
+                                       "train_loss": float(ep_loss),
+                                       "test_loss": em.get("loss"),
+                                       "acc": em["acc"], "f1": em["f1"]})
+
+            cloud_init = learner.update(
+                cloud.features, cloud.labels,
+                val_feats if select_best_on_val else None,
+                stream.val_labels if select_best_on_val else None,
+                round_idx=-1, mode=cloud_mode,
+                on_epoch_end=_on_init_epoch_end)
+            init_metrics = learner.evaluate(test_feats, stream.test_labels)
+            init_val = (learner.evaluate(val_feats, stream.val_labels)
+                        if val_feats is not None else None)
+            if hasattr(learner, "evaluate_branches"):
+                init_branches = learner.evaluate_branches(
+                    val_feats, stream.val_labels, test_feats,
+                    stream.test_labels, None)
+            if device == "cuda":
+                peak_gpu = torch.cuda.max_memory_allocated() / 1e9
+
+        if init_fit:
+            initial_record = {
+                "round": -1, "encoder_version": 0,
+                "feature_dim": int(dim),
+                "base_vae_log": base_log,
+                "feat_norm_protocol": protocol.meta(),
+                "memory": memory.summary(stats),
+                "memory_sha1": _tensor_sha1(memory.features),
+                "statistics": stats.summary(),
+                "cloud": cloud_init,
+                "cloud_param_sha1": _module_sha1(learner.model),
+                "acc": init_metrics["acc"], "f1": init_metrics["f1"],
+                "test_loss": init_metrics.get("loss"),
+                "train_loss": cloud_init.get("train_loss"),
+                "per_epoch": init_per_epoch,
+                "val_acc": init_val["acc"] if init_val else None,
+                "val_f1": init_val["f1"] if init_val else None,
+                "val_loss": init_val.get("loss") if init_val else None,
+                "cloud_branches": init_branches,
+                "sync_bytes": size,
+                "sync_verify": init_verify,
+                "label_mode": "supervised_stream",
+                "pseudo_threshold": None,
+                "teacher_fingerprint": None,
+                "stream_sha1": stream.stream_indices_sha1(),
+                "encoder_sha1": _encoder_sha1(vae.encoder),
+            }
+            rounds_log = [initial_record]
+        else:
+            rounds_log = []
         if pending_init_features is not None:
             # 初始记录（指标、云端头权重）基于公共代表集，此处再切换到该
             # 方法自己的初始代表表示，从 r0 起生效
@@ -1099,7 +1017,6 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
                             pending_rounds=pending_rounds,
                             reservoir=reservoir,
                             latent_reservoir=latent_reservoir,
-                            representation=representation,
                             base_build_sec=base_build_sec)
 
     # 统计来源（跨轮保持）：只有真正发生 reset 才降级，不因当前轮未更新而误标
@@ -1129,9 +1046,12 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
         if device == "cuda":
             torch.cuda.reset_peak_memory_stats()
         tr = time.time()
-        current = stream.round(t)
-        prev_encoder = (None if pixel
-                        else snapshot_encoder(vae, version))
+        # init_fit=False 时 r0 使用初始化阶段预取的同一批数据
+        current = (initial_batch
+                   if (initial_batch is not None and t == 0)
+                   else stream.round(t))
+        lazy_r0 = (not init_fit and not resuming and t == 0)
+        prev_encoder = snapshot_encoder(vae, version)
         cur_labels = current.labels
 
         # 累积本轮样本；每 update_every 轮做一次在线更新。
@@ -1184,8 +1104,7 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
             vae_sec = vlog["train_sec"]
             pending_vae = None
             pending_rounds = []
-        if not pixel:
-            vae.eval()
+        vae.eval()
         new_version = version + 1 if do_update else version
 
         # ---------------- Anchors / Drift / Alignment ----------------
@@ -1202,14 +1121,7 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
         anchors_img, anchors_y = anchors_img[sel], anchors_y[sel]
         n_a = len(sel)
         ta = time.time()
-        if pixel:
-            # 像素坐标固定：无编码器漂移，也不需要跨版本对齐
-            anchor_drift = {"mse": 0.0, "relative": 0.0,
-                            "relative_norm": 0.0, "cosine": 1.0,
-                            "n_anchors": int(n_a)}
-            alignment = identity_alignment(dim, version, new_version)
-            align_sec = time.time() - ta
-        elif n_a == 0:
+        if n_a == 0:
             anchor_drift = {"mse": 0.0, "relative": 0.0,
                             "relative_norm": 0.0, "cosine": 1.0,
                             "n_anchors": 0}
@@ -1244,7 +1156,7 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
 
         # ---------------- 当前轮特征 ----------------
         te = time.time()
-        cur_feats = _encode_images(current.images, pixel, protocol, vae, device)
+        cur_feats = _encode_images(current.images, protocol, vae, device)
         # 类别条件目标（统计 / K-means / DM / Reservoir 共用）
         cur_cls_f, cur_cls_y = cur_feats, cur_labels
         cur_cls_src = torch.zeros(int(len(cur_labels)), dtype=torch.long)
@@ -1255,11 +1167,10 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
         need_rep_now = dm_exact or kip_exact or history_mode == "replay"
         rep_feats_reenc = None
         if need_rep_now and len(rep_imgs) > 0:
-            rep_feats_reenc = _encode_images(rep_imgs, pixel, protocol, vae,
-                                             device)
+            rep_feats_reenc = _encode_images(rep_imgs, protocol, vae, device)
         encode_sec = time.time() - te
 
-        if t in snapshot_set and not pixel:
+        if t in snapshot_set:
             _save_diag_snapshot(
                 os.path.join(os.path.dirname(state_path),
                              f"diag_snapshot_r{t}.pt"),
@@ -1287,14 +1198,23 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
                          label_source=label_source)
             stats_origin = "replay_plus_current"
         elif not do_update:
-            if n_cur_cls > 0:
+            # r0 的统计量已在空初始化时由本轮特征建立，避免重复计数
+            if n_cur_cls > 0 and not lazy_r0:
                 stats.update(cur_cls_f, cur_cls_y, version, round_idx=t,
                              label_source=label_source)
         else:
-            stats.align_to(new_version, alignment)
-            if n_cur_cls > 0:
-                stats.update(cur_cls_f, cur_cls_y, new_version, round_idx=t,
-                             label_source=label_source)
+            if lazy_r0:
+                # 首轮即触发编码器更新：按新版本重建统计量，
+                # 避免旧版本初始化与 align_to 的版本错配
+                stats = StreamingStatistics(C, dim, version=new_version)
+                if n_cur_cls > 0:
+                    stats.update(cur_cls_f, cur_cls_y, new_version,
+                                 round_idx=t, label_source=label_source)
+            else:
+                stats.align_to(new_version, alignment)
+                if n_cur_cls > 0:
+                    stats.update(cur_cls_f, cur_cls_y, new_version,
+                                 round_idx=t, label_source=label_source)
         stats_sec = time.time() - ts
 
         # ---------------- 代表集更新 ----------------
@@ -1314,7 +1234,8 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
         td = time.time()
         kip_diag_ctx = None
         kip_cross_ctx = None
-        _prev_distill = (rounds_log[-1].get("distill") or {})
+        _prev_distill = (rounds_log[-1].get("distill") or {}) \
+            if rounds_log else {}
         _prev_sigma2 = _prev_distill.get("sigma2")
         _prev_ridge = float(_prev_distill.get(
             "ridge", cfg["distillation"].get("kip_ridge", 0.01)))
@@ -1334,13 +1255,115 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
             kip_cross_ctx = _kip_cross_teacher(
                 memory.features, memory.labels, n_old, n_new, anchors_y,
                 _prev_sigma2, _prev_ridge, C, device)
-        if new_version > version:
+        if new_version > version and rep_history != "current":
             memory.align(alignment)
         if kip_diag_ctx is not None:
             kip_diag_ctx["correct_B"] = _kip_transfer_predict(
                 kip_diag_ctx, memory.features, kip_diag_ctx["old_sigma2"],
                 kip_diag_ctx["old_ridge"], C)
-        if distill == "dm":
+        if rep_history == "current":
+            # 消融：代表集不保留历史，每轮只用当前轮新特征重建。
+            # 配额取本轮实际类分布（缺失类配额 0），总数固定为 budget；
+            # 本轮样本不足 budget 时在最大类上重复补齐（CIFAR-100 末轮 489）。
+            y_cpu = cur_cls_y.detach().cpu()
+            counts = np.bincount(y_cpu.numpy(),
+                                 minlength=C).astype(np.int64)
+            if int(counts.sum()) >= int(budget):
+                # 预算小于当轮样本数：按类比例压缩到 budget；
+                # 本轮缺失的类配额为 0（allocate_quotas 会强制每类 ≥1）
+                raw = int(budget) * counts / max(int(counts.sum()), 1)
+                quotas = np.minimum(np.floor(raw).astype(np.int64), counts)
+                rem = int(budget) - int(quotas.sum())
+                order = np.argsort(-(raw - quotas))
+                i = 0
+                while rem > 0:
+                    c = int(order[i % C])
+                    if quotas[c] < counts[c]:
+                        quotas[c] += 1
+                        rem -= 1
+                    i += 1
+                    if i > 100 * C:
+                        raise RuntimeError("配额分配失败")
+            else:
+                quotas = counts.copy()
+                quotas[int(np.argmax(quotas))] += \
+                    int(budget) - int(counts.sum())
+            gen = torch.Generator().manual_seed(int(seed) + 7919 * (t + 1))
+            feats, labs = [], []
+            for c, q in enumerate(quotas):
+                if q == 0:
+                    continue
+                idx = torch.where(y_cpu == c)[0]
+                if len(idx) >= q:
+                    pick = idx[torch.randperm(len(idx),
+                                               generator=gen)[:q]]
+                else:
+                    pick = idx[torch.randint(0, len(idx), (q,),
+                                             generator=gen)]
+                feats.append(cur_cls_f[pick.to(cur_cls_f.device)].cpu())
+                labs.append(torch.full((q,), c, dtype=torch.long))
+            feats = torch.cat(feats, 0)
+            labs = torch.cat(labs, 0)
+            memory = RepresentativeMemory(
+                int(budget), C, quotas=quotas, dim=dim)
+            memory.features = feats
+            memory.labels = labs
+            memory.versions.fill_(int(new_version))
+            memory.submitted_versions.fill_(int(new_version))
+            memory.last_round.fill_(int(t))
+            memory.initialized = True
+            if distill == "dm":
+                sdm = StreamingDM(feats, labs, quotas,
+                                  cfg["distillation"], seed=int(seed),
+                                  device=device)
+                out = sdm.update(
+                    allowed_idx=None, round_idx=t,
+                    real_features=cur_cls_f, real_labels=cur_cls_y,
+                    real_sources=cur_cls_src, label_source=label_source,
+                    **_margin_kwargs())
+                memory.features = out["features"]
+                distill_info = {**out["info"],
+                                "target_scope": "current_only",
+                                "n_target": int(len(cur_cls_y))}
+            elif distill == "kip":
+                kd = KIPDistiller(
+                    feats, labs, quotas, cfg["distillation"],
+                    seed=int(seed), device=device)
+                out = kd.update(
+                    allowed_idx=None, round_idx=t,
+                    real_features=cur_cls_f, real_labels=cur_cls_y,
+                    paired_features=None, target_scores=None,
+                    cross_weight=0.0)
+                memory.features = out["features"]
+                distill_info = {**out["info"],
+                                "target_scope": "current_only",
+                                "n_target": int(len(cur_cls_y))}
+            elif distill == "exstream":
+                quota_labels = torch.cat(
+                    [torch.full((int(q),), c, dtype=torch.long)
+                     for c, q in enumerate(quotas)])
+                core = build_coreset(
+                    "exstream", torch.zeros(int(budget), dim),
+                    quota_labels, quotas, dim=dim, seed=int(seed),
+                    initial_counts=np.zeros(int(budget), dtype=np.int64))
+                res = core.update(cur_cls_f.cpu(), cur_cls_y.cpu(),
+                                  round_idx=t)
+                memory.features = res["features"].clone()
+                distill_info = {**res["info"], "mode": "current_only",
+                                "n_target": int(len(cur_cls_y))}
+            elif distill == "gcr":
+                core = GCRCoreset(
+                    cur_cls_f.cpu(), cur_cls_y.cpu(), quotas, dim=dim,
+                    seed=int(seed),
+                    pool_mult=float(cfg["distillation"].get(
+                        "gcr_pool_mult", 4.0)),
+                    ridge=float(cfg["distillation"].get("gcr_ridge", 1.0)))
+                memory.features = core.features.clone()
+                distill_info = {"method": "gcr", "mode": "current_only",
+                                "round": int(t),
+                                "n_reps": int(len(memory.features)),
+                                "n_target": int(len(cur_cls_y))}
+        elif distill == "dm":
             if rep_feats_reenc is not None:
                 real_f = torch.cat([rep_feats_reenc, cur_cls_f], 0)
                 real_y = torch.cat([rep_labels, cur_cls_y], 0)
@@ -1453,8 +1476,8 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
             if len(r_labels) != budget:
                 raise RuntimeError(
                     f"Reservoir 内容不足: {len(r_labels)} < {budget}")
-            # 用当前 Encoder 精确重编码缓冲内容（pixel：固定标准化）；无质心/无梯度优化
-            memory.features = _encode_images(r_imgs, pixel, protocol, vae,
+            # 用当前 Encoder 精确重编码缓冲内容；无质心/无梯度优化
+            memory.features = _encode_images(r_imgs, protocol, vae,
                                              device).clone()
             distill_info = {"method": "reservoir",
                             "n_buffer": int(len(r_labels)),
@@ -1523,11 +1546,9 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
         # ---------------- 云端训练与评估 ----------------
         te = time.time()
         # 无标签协议关闭基于独立验证集的逐轮模型选择，只做固定步数训练
-        val_feats = (_encode_images(stream.val_images, pixel, protocol, vae,
-                                    device)
+        val_feats = (_encode_images(stream.val_images, protocol, vae, device)
                      if eval_val_each_round else None)
-        test_feats = _encode_images(stream.test_images, pixel, protocol, vae,
-                                    device)
+        test_feats = _encode_images(stream.test_images, protocol, vae, device)
         eval_encode_sec = time.time() - te
         # 逐 epoch 只读评估：累计每轮每个 epoch 结束时的训练 CE 与测试集指标，
         # 供 epoch 分辨率曲线使用（不参与训练、不改变 RNG 序列）
@@ -1535,7 +1556,8 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
         n_ep = int(getattr(learner, "epochs_per_round", 0) or 1)
         # 初始拟合已记录的 epoch 数占横轴前段（epoch 1..base_ep）；
         # 断点续跑时沿用断点里的初始记录，旧断点无 per_epoch 则为 0
-        base_ep = len(rounds_log[0].get("per_epoch") or []) if rounds_log else 0
+        base_ep = (len(rounds_log[0].get("per_epoch") or [])
+                   if init_fit and rounds_log else 0)
 
         def _on_epoch_end(k, ep_loss):
             em = learner.evaluate(test_feats, stream.test_labels)
@@ -1561,7 +1583,7 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
             level = stream.round_domain_level(t)
             dom_x, dom_y = stream.test_domain(level)
             te = time.time()
-            dom_f = _encode_images(dom_x, pixel, protocol, vae, device)
+            dom_f = _encode_images(dom_x, protocol, vae, device)
             eval_encode_sec += time.time() - te
             dm_met = learner.evaluate(dom_f, dom_y)
             group_metrics["current_domain"] = {"acc": dm_met["acc"],
@@ -1620,8 +1642,7 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
             "n_class_targets": n_cur_cls,
             "label_protocol": "supervised_stream",
             "pseudo": None,
-            "encoder_sha1": ("pixel" if pixel
-                             else _encoder_sha1(vae.encoder)),
+            "encoder_sha1": _encoder_sha1(vae.encoder),
             "memory_sha1": _tensor_sha1(memory.features),
             "cloud_param_sha1": _module_sha1(learner.model),
             "n_cumulative_seen": int(len(base.labels) + sum(
@@ -1664,11 +1685,11 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
         # 只在 Encoder 真正更新时写盘，避免轮次间用同一版本号反复覆盖
         n_seen_so_far = int(len(base.labels) + sum(
             len(stream.round_indices[r]) for r in range(t + 1)))
-        if save and do_update and not pixel:
+        if save and do_update:
             ck = checkpoint_path(
-                cfg, _repr_relpath(
-                    f"{cfg['dataset']}/{stream.scenario}/seed{seed}/{tag}/"
-                    f"vae_v{new_version}.pt", representation))
+                cfg,
+                f"{cfg['dataset']}/{stream.scenario}/seed{seed}/{tag}/"
+                f"vae_v{new_version}.pt")
             _save_vae_ckpt(ck, vae, new_version, tag, seed, t, n_seen_so_far,
                            stream)
 
@@ -1695,7 +1716,6 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
                             pending_rounds=pending_rounds,
                             reservoir=reservoir,
                             latent_reservoir=latent_reservoir,
-                            representation=representation,
                             base_build_sec=base_build_sec,
                             margin_calib=margin_calib)
         if stop_after is not None and t >= int(stop_after):
@@ -1709,20 +1729,20 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
         len(stream.round_indices[r]) for r in range(completed_rounds)))
     pending_leftover = int(len(pending_vae[0])) if pending_vae else 0
     ck = None
-    if save and not pixel:
+    if save:
         # 部分运行（stop_after / 中断）不得命名为 final，避免被当成完整结果
         ck_name = "vae_partial.pt" if partial else "vae_final.pt"
         ck = checkpoint_path(
-            cfg, _repr_relpath(
-                f"{cfg['dataset']}/{stream.scenario}/seed{seed}/{tag}/"
-                f"{ck_name}", representation))
+            cfg,
+            f"{cfg['dataset']}/{stream.scenario}/seed{seed}/{tag}/{ck_name}")
         _save_vae_ckpt(ck, vae, version, tag, seed, final_round, n_seen_final,
                        stream)
-    accs = [r["acc"] for r in rounds_log[1:]]
-    f1s = [r["f1"] for r in rounds_log[1:]]
+    first = 1 if init_fit else 0
+    accs = [r["acc"] for r in rounds_log[first:]]
+    f1s = [r["f1"] for r in rounds_log[first:]]
     final = rounds_log[-1]
     # 时间拆账：边缘计算 / 评估 / 云端训练 / 总墙钟互不混淆
-    rl = rounds_log[1:]
+    rl = rounds_log[first:]
     edge_vae_sec = float(sum(r.get("vae_sec", 0.0) or 0.0 for r in rl))
     edge_encode_sec = float(sum(r.get("encode_sec", 0.0) or 0.0 for r in rl))
     edge_align_sec = float(sum(r.get("align_sec", 0.0) or 0.0 for r in rl))
@@ -1731,7 +1751,8 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
     edge_sync_sec = float(sum((r.get("sync") or {}).get("sec", 0.0) for r in rl))
     eval_encode_sec = float(sum(r.get("eval_encode_sec", 0.0) or 0.0 for r in rl))
     int8_eval_sec = float(sum(r.get("test_int8_sec", 0.0) or 0.0 for r in rl))
-    base_log = rounds_log[0].get("base_vae_log", {}) or {}
+    base_log = ((rounds_log[0].get("base_vae_log") or {})
+                if init_fit and rounds_log else base_log)
     # 命中缓存的 Base VAE 本次并未训练，不计入边缘计算耗时
     base_train_sec = 0.0 if base_log.get("cached") else float(
         base_log.get("train_sec", 0.0))
@@ -1749,7 +1770,7 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
         "update_every_rounds": update_every,
         "history_mode": history_mode,
         "vae_steps_per_round": int(vcfg.get("steps_per_round", 0)),
-        "initial_acc": rounds_log[0]["acc"],
+        "initial_acc": rounds_log[0]["acc"] if init_fit else None,
         "final_acc": final["acc"], "final_f1": final["f1"],
         "avg_online_acc": float(np.mean(accs)) if accs else None,
         "avg_online_f1": float(np.mean(f1s)) if f1s else None,
@@ -1762,7 +1783,7 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
         "update_fraction": update_fraction,
         "patch_fraction": patch_fraction if sync_mode == "patch" else 1.0,
         "n_reps": budget, "dim": dim,
-        "representation": representation,
+        "representation": "vae",
         "label_mode": "supervised_stream",
         "pseudo_threshold": None,
         "teacher_fingerprint": None,
@@ -1833,7 +1854,7 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
         "final_local_unsynced_max": final.get("sync", {}).get(
             "local_unsynced", {}).get("max"),
         "test_int8_note": final.get("test_int8_note"),
-        "ckpt_initial": ckpt0 if not pixel else None,
+        "ckpt_initial": ckpt0,
     }
     result = {
         "summary": summary,
@@ -1844,10 +1865,9 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
         "cloud_history": learner.history,
     }
     if save and not partial:
-        p = result_path(cfg, _repr_relpath(
-            f"{cfg['dataset']}/{stream.scenario}/{tag}_seed{seed}.json",
-            representation))
-        _check_result_representation(p, representation)
+        p = result_path(
+            cfg,
+            f"{cfg['dataset']}/{stream.scenario}/{tag}_seed{seed}.json")
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p, "w") as f:
             json.dump(result, f, indent=2, ensure_ascii=False)

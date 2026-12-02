@@ -1,8 +1,10 @@
 # 第二阶段：Memory-aware Streaming Latent Dataset Distillation
 
 > 严格因果数据流下的 **Online VAE + 双层记忆 + 跨版本特征对齐 + 代表集蒸馏**。
-> 当前主口径：**80 轮、Initial Base 20%、9 种方法 × 3 种子**，
-> 在 CIFAR-10 / CIFAR-100 上各生成一张汇总表。
+> 当前主口径（唯一主线）：**80 轮、Base 只离线训练初始 VAE、边缘记忆彻底空初始化、
+> 代表预算 490（保留历史）、云端 MLP 每轮 10 epoch**；主线方法为
+> **DM-Multi / KIP / ExStream**，外加原图直传基线 **Raw upload**
+>（小 ResNet，每轮 10 epoch）。
 
 ---
 
@@ -34,9 +36,14 @@ stream:
   CIFAR-10 每类 977–983、合计 **9,800**，每轮 490（80 × 490 = 39,200）；
   CIFAR-100 每类 97–99、合计 **9,801**，每轮 490/489 混合（合计 39,199）。
   两数据集累计均覆盖 49,000 张训练图。论文若写“每类 20%”，需注明实际配额。
+- **Base 不参与流式初始化（`init_fit=False`，主口径）**：Base 仅用于离线训练
+  初始 VAE；代表集、统计记忆、Replay 均为空，第 0 轮用首轮流式数据（490 张）
+  重建特征协议、配额与代表集。云端第一次训练发生在 r0，Base 不产生同步、
+  不做初始拟合（`initial_acc=None`、`initial_upload_bytes=0`）。
+  原图直传基线同口径：像素标准化统计量取首轮，Base 不上传。
 - IID 流：剩余样本用固定种子整体打乱一次后等分各轮。
-- 云端每次更新固定 **5 个 epoch**（980 代表时约 20 步），
-  且 `select_best_on_val=false`（不做逐轮验证集选优）。
+- 云端每次更新固定 **10 个 epoch**（490 代表、batch 256 → 2 步/epoch，
+  共 **20 步/轮**），学习率按轮重置；且 `select_best_on_val=false`。
 - 在线 VAE 每 **2 轮**更新一次：40 次 × 150 步 = 6,000 步，batch 128。
 - `CausalStream.round(t)` 有访问守卫：访问 `t+1` 及以后直接抛错。
 - Base 与所有轮次索引互斥；`assert_no_leakage(t, idx)` 可审计。
@@ -48,7 +55,8 @@ stream:
 
 ### 2.1 冻结特征归一化
 
-逐通道 z-score 统计量只在 Initial Base Set 上拟合一次并冻结。
+逐通道 z-score 统计量只在初始化数据源上拟合一次并冻结（当前口径取 r0 首轮
+490 张，Base 不参与）。
 边缘与云端共享同一个固定线性变换，编码器更新不会破坏两侧一致性，
 也避免用未来数据重估归一化。所有版本的特征、统计量、代表集都在该空间内。
 
@@ -64,7 +72,7 @@ stream:
 | B. Raw Replay | `memory/replay_buffer.py` | 类平衡 Reservoir，容量 1,000；不上传 |
 | C. Streaming Stats | `memory/running_statistics.py` | 每类 count / mean / M2；版本锁定 |
 | D. Feature Alignment | `models/feature_alignment.py` | 对角仿射 `z_new ≈ a⊙z_old+b`，锚点拟合/留出检验 |
-| E. Representative Memory | `memory/representative_memory.py` | 固定预算 980，稳定 ID / 版本 / 轮次 |
+| E. Representative Memory | `memory/representative_memory.py` | 固定预算 490，稳定 ID / 版本 / 轮次 |
 | F. Cloud Incremental | `cloud/incremental_trainer.py` | 保留模型与优化器状态；可切换每轮 scratch |
 
 ### 3.2 Online VAE
@@ -111,31 +119,34 @@ L_SDM = ||mean(f(real_z)) − mean(f(syn_z))||² + λ_a·||S − S_aligned_prev|
 - 逐类独立 `nn.Parameter` + 独立 AdamW；每类固定 `updates_per_class=20`。
 - 主口径 `exact_target=True`：每轮都用当前 Encoder 精确重编码 Replay + 当前轮作为目标，
   更新轮与非更新轮的目标集合一致。
-- `feature_type=multi_mlp` 时用 3 个不同种子的冻结随机 MLP 对损失取平均（`dm_multi`）；
-  默认单 MLP 为 `dm`。两者共享其余全部预算与协议。
+- 主线使用 `feature_type=multi_mlp`（3 个不同种子的冻结随机 MLP 取平均，`dm_multi`）；
+  单 MLP 的 `dm` 仅作为早期对照。
 
 ### 3.6 其他代表集方法
 
+主线只使用 **KIP** 与 **ExStream**；下表其余实现为早期对照，代码保留但不再进入主表。
+
 | 方法 | 机制 |
 |---|---|
+| `exstream` | （主线）类缓冲满时合并类内最近的两个旧代表，新样本占独立槽位 |
+| `kip` | （主线）潜空间 RBF 核岭回归（闭式解 + 对 support 特征反传，20 步） |
 | `online_kmeans` | 固定预算的流式类内质心，跨版本经对角仿射继承 |
 | `online_moment` | 质心 + 解析式类均值/方差校准 |
 | `online_reservoir` | 类平衡原始图像缓冲，每轮用当前 Encoder 精确重编码 |
 | `online_reservoir_latent` | 只保存潜变量、不重编码的诊断变体 |
-| `kip` | 潜空间 RBF 核岭回归（闭式解 + 对 support 特征反传，20 步） |
-| `exstream` | 类缓冲满时合并类内最近的两个旧代表，新样本占独立槽位 |
 | `gcr` | 真实潜特征候选池（4× 预算）+ 梯度内积 facility-location 选择 |
 
 GCR 实现说明：facility-location 增益初值从 0 开始（旧实现误用 `-inf`，会让首点退化为
 行内积和）；候选池相似度矩阵按 1024 行分块计算，避免全池 n×n 矩阵显存溢出。
+GCR 已在早期批次中评估，主线改为 KIP。
 
 ### 3.7 通信
 
 - INT8 使用第一阶段的非对称 uint8 协议（`vae_bdm.quant.Quantizer`）。
-- **Full Sync（主口径）**：每轮上传全部 980×1024 特征，80 轮累计约 80,498 KiB
-  （约 82.4 MB）。
+- **Full Sync（主口径）**：每轮上传全部 490×1024 特征；无 Base 共 80 次同步，
+  累计 **39,200 KiB（C100 39,199 KiB）**，约为原图直传（114.8 MiB）的 33%。
 - **Patch Sync**：每轮上传 `Q = round(fraction×M)` 个特征；
-  10% 时 Q≈98，位置按类别均衡确定性轮换。主表未使用。
+  10% 时 Q≈49，位置按类别均衡确定性轮换。主表未使用。
 - Patch 消息附带 1024 维 `scale` / `bias` 全局映射；云端先转换全部旧特征，再替换补丁。
 - 消息含 `sync_id`，云端重复应用同一消息不会修改状态。
 - Patch 同步时逐槽版本号按消息实际版本写入，不再把全部槽位标成最新。
@@ -145,26 +156,30 @@ GCR 实现说明：facility-location 增益初值从 0 开始（旧实现误用 
 ## 4. 运行
 
 ```bash
-# 单元测试（当前 58 passed）
+# 单元测试（当前 57 passed）
 python -m pytest vae_streaming/tests -q
 
-# CIFAR-10：80 轮监督流式，9 方法 × 3 种子
+# 当前主表批次为 hist490ep10_noinit 与 raw_resnet_ep10_noinit（彻底空初始化）；
+# 旧的 hist490ep10 / raw_resnet_ep10 批次文件仍在磁盘上，不参与主表。
+
+# CIFAR-10：80 轮监督流式，主线三方法 × 3 种子
+# 配置已固定 representative_budget=490、epochs_per_round=10（学习率按轮重置）
 python -m vae_streaming.experiments.run_iid \
   --config vae_streaming/configs/cifar10_supervised_multi80_u2.yaml \
-  --methods dm,dm_multi,online_kmeans,online_moment,online_reservoir,online_reservoir_latent,kip,exstream,gcr \
-  --seeds 42,43,44 --rounds 80 --tag sup80v2
+  --methods dm_multi,kip,exstream \
+  --seeds 42,43,44 --rounds 80 --no-init-fit --tag hist490ep10_noinit
 
 # CIFAR-100：同协议，只换配置
 python -m vae_streaming.experiments.run_iid \
   --config vae_streaming/configs/cifar100_supervised_multi80_u2.yaml \
-  --methods dm,dm_multi,online_kmeans,online_moment,online_reservoir,online_reservoir_latent,kip,exstream,gcr \
-  --seeds 42,43,44 --rounds 80 --tag sup80v2
+  --methods dm_multi,kip,exstream \
+  --seeds 42,43,44 --rounds 80 --no-init-fit --tag hist490ep10_noinit
 
 # 生成汇总表（tag 会从方法名中去掉）
 python -m vae_streaming.experiments.make_report --dataset cifar10 \
-  --rounds 80 --tag _sup80v2 --out vae_streaming/results/cifar10/main_table_multi_seed_v2.md
+  --rounds 80 --tag _hist490ep10_noinit --out vae_streaming/results/cifar10/main_table_multi_seed.md
 python -m vae_streaming.experiments.make_report --dataset cifar100 \
-  --rounds 80 --tag _sup80v2 --out vae_streaming/results/cifar100/main_table_multi_seed_v2.md
+  --rounds 80 --tag _hist490ep10_noinit --out vae_streaming/results/cifar100/main_table_multi_seed.md
 
 # 分布变化场景（当前无保留结果）
 python -m vae_streaming.experiments.run_label_shift \
@@ -172,14 +187,12 @@ python -m vae_streaming.experiments.run_label_shift \
 python -m vae_streaming.experiments.run_covariate_shift \
   --config vae_streaming/configs/cifar100_supervised_multi80_u2.yaml --seeds 42
 
-# 原始像素表示（representation=pixel）：跳过 VAE，特征为 3×32×32=3072 维
-# 标准化像素，云端 MLP 为 3072→512→类别数。
-# 不传 --methods 时，pixel 默认只跑 dm,exstream,online_reservoir
-# （不支持 online_kmeans/online_moment/kip；显式传入会在启动时报错）。
-python -m vae_streaming.experiments.run_iid \
+# 原图直传基线：跳过 VAE 与代表选择/蒸馏，每轮上传该轮全部原图
+# （3×32×32=3072 维标准化像素），云端用小号 CIFAR ResNet（--head resnet）。
+# 云端每轮训练 10 个 epoch（--epochs-per-round 10，默认），每轮重置余弦退火。
+python -m vae_streaming.experiments.run_raw_upload \
   --config vae_streaming/configs/cifar10_supervised_multi80_u2.yaml \
-  --methods dm,dm_multi,exstream,gcr,online_reservoir \
-  --seeds 42,43,44 --rounds 80 --tag pix80v3 --representation pixel
+  --seeds 42,43,44 --rounds 80 --no-init-fit --tag raw_resnet_ep10_noinit
 
 # 断点续跑
 python -m vae_streaming.experiments.run_iid ... --stop-after 2
@@ -195,79 +208,58 @@ python -m vae_streaming.experiments.run_offline_reference \
 
 ## 5. 结果
 
-> 全部数字来自实际运行（80 轮，种子 42/43/44）。主体批次为 `sup80v2`；
-> CIFAR-10 的 `dm_multi`/`gcr` 只有 `sup80v3` 批次（像素对照同批次），
-> 已在主表逐行标注。
-> 主表由 `experiments/make_report.py` 生成：
-> `results/cifar100/main_table_multi_seed_v2.md`；
-> CIFAR-10 的 `main_table_multi_seed_v2.md` 以脚本输出为基础合并两个批次
-> （脚本每次只处理一个 tag），并逐行标注批次；
-> 逐种子明细在 `results/<dataset>/iid/*_sup80v{2,3}_seed*.json`。
-> 所有方法共享同一 Initial Base VAE、同一数据流与同一云端协议。
-> 潜空间 vs 原始像素的对照（`representation=pixel`）见
-> `results/pixel_vs_vae_comparison.md`，逐 seed 配对校验见
-> `results/pixel_vs_vae_per_seed.md`（由
-> `python -m vae_streaming.experiments.verify_pixel_vs_vae` 生成）。
-> pixel 结果与断点分别写入 `results/<dataset>/pixel/...` 与
-> `checkpoints/<dataset>/pixel/...`，VAE 保留旧路径。旧批次 `pix80v3`
-> 产生于该布局之前，仍在 `results/<dataset>/iid/`。
+> 主线批次：`hist490ep10_noinit`（代表预算 490、保留历史、云端 MLP 每轮
+> 10 epoch、学习率按轮重置、彻底空初始化）；原图直传为
+> `raw_resnet_ep10_noinit`（小 ResNet，每轮 10 epoch，同口径）。
+> 两条协议使用同一 CausalStream 与同一 Base，所有方法共享同一 Initial Base VAE；
+> 但 Base 只用于离线训练该 VAE，不进入代表集/统计/Replay，也不参与云端初始拟合。
+> 逐种子明细：`results/<dataset>/iid/*_hist490ep10_noinit_seed*.json`、
+> `results/<dataset>/raw/iid/raw_upload_raw_resnet_ep10_noinit_seed*.json`。
+> 旧批次（`sup80v*` / `nohist*` / `ep80v*` 等）的结果与 checkpoint 已删除；
+> 含 Base 初始化的旧批次 `hist490ep10` / `raw_resnet_ep10` 仍在磁盘上，
+> 不参与主表。
 
-### 5.1 CIFAR-10，IID，80 轮，预算 980（最终 50:1），3 seeds
+### 5.1 CIFAR-10，IID，80 轮，预算 490（最终 20:1）
 
-> 批次：`dm_multi`/`gcr` 为 `sup80v3`，其余为 `sup80v2`；Pixel 配对固定用
-> `sup80v3`（见 5.3）。同一方法在不同批次的数字不混用。
+| 方法 | 种子 | 初始 | 最终 | 在线平均 | 累计通信 |
+|---|---|---|---|---|---|
+| DM-Multi | 3 | — | 79.31±1.34 | 77.03±0.42 | 39,768 KiB |
+| KIP | 3 | — | 79.56±0.53 | **77.34±0.35** | 39,768 KiB |
+| ExStream | 3 | — | **80.33±0.27** | 76.87±0.33 | 39,768 KiB |
+| Raw upload | 3 | — | 70.29±1.51 | 61.47±0.03 | 115.4 MiB |
 
-| 方法 | 种子 | 初始 | 最终 | 在线平均 | 最终 F1 | INT8 | 累计通信 | 方差比 | 对齐误差 |
-|---|---|---|---|---|---|---|---|---|---|
-| dm | 3 | 76.25±0.42 | 79.51±0.42 | 76.72±0.77 | 79.64±0.43 | 79.53±0.47 | 80498 KiB | 2.164±0.156 | 0.152±0.006 |
-| dm_multi | 3 | 76.25±0.42 | 79.64±0.31 | 76.73±0.83 | 79.78±0.32 | 79.66±0.29 | 80498 KiB | 4.111±0.240 | 0.152±0.006 |
-| online_kmeans | 3 | 76.25±0.42 | 78.55±0.40 | 75.94±0.16 | 78.27±0.49 | 78.32±0.37 | 80498 KiB | 0.075±0.015 | 0.152±0.006 |
-| online_moment | 3 | 76.25±0.42 | 77.23±1.14 | 75.67±1.11 | 77.14±1.09 | 77.21±1.11 | 80498 KiB | 1.000±0.000 | 0.152±0.006 |
-| online_reservoir | 3 | 76.25±0.42 | 78.81±0.13 | 76.56±0.43 | 78.67±0.19 | 78.76±0.10 | 80498 KiB | 7.056±0.434 | 0.152±0.006 |
-| online_reservoir_latent | 3 | 76.25±0.42 | 79.66±0.98 | 76.86±0.49 | 79.53±1.08 | 79.66±0.99 | 80498 KiB | 0.976±0.032 | 0.152±0.006 |
-| kip | 3 | 76.25±0.42 | 79.37±0.69 | 77.13±0.39 | 79.19±0.65 | 78.93±0.41 | 80498 KiB | 0.201±0.002 | 0.152±0.006 |
-| exstream | 3 | 76.25±0.42 | **81.07±0.38** | **77.83±0.46** | **81.13±0.32** | **81.07±0.34** | 80498 KiB | 6.932±0.228 | 0.152±0.006 |
-| gcr | 3 | 76.25±0.42 | 80.08±0.65 | 76.49±0.41 | 80.01±0.67 | 80.07±0.65 | 80498 KiB | 2.518±0.169 | 0.152±0.006 |
+> 彻底空初始化：Base 不参与云端初始拟合，因此没有“初始精度”，横向从第 1 轮开始；
+> 所有数值均为 seed42/43/44 的均值±标准差。
 
-### 5.2 CIFAR-100，IID，80 轮，预算 980（最终 50:1），3 seeds
+### 5.2 CIFAR-100，IID，80 轮，预算 490（最终 20:1）
 
-| 方法 | 种子 | 初始 | 最终 | 在线平均 | 最终 F1 | INT8 | 累计通信 | 方差比 | 对齐误差 |
-|---|---|---|---|---|---|---|---|---|---|
-| dm | 3 | 28.38±0.24 | 37.07±0.80 | 36.01±0.68 | 36.65±1.21 | 37.07±0.78 | 80498 KiB | 2.478±0.068 | 0.220±0.015 |
-| dm_multi | 3 | 28.38±0.24 | 37.36±0.88 | 36.26±0.79 | 37.32±1.21 | 37.38±0.90 | 80498 KiB | 4.791±0.140 | 0.220±0.015 |
-| online_kmeans | 3 | 28.38±0.24 | 32.08±0.60 | 33.03±0.56 | 31.29±0.83 | 31.43±0.20 | 80498 KiB | 0.057±0.003 | 0.220±0.015 |
-| online_moment | 3 | 28.38±0.24 | 33.44±0.11 | 34.55±0.37 | 31.47±0.11 | 33.14±0.10 | 80498 KiB | 1.000±0.000 | 0.220±0.015 |
-| online_reservoir | 3 | 28.38±0.24 | 32.73±0.59 | 32.62±0.66 | 32.14±0.53 | 32.69±0.59 | 80498 KiB | 9.162±0.278 | 0.220±0.015 |
-| online_reservoir_latent | 3 | 28.38±0.24 | 29.52±0.85 | 30.47±0.65 | 28.09±0.80 | 29.54±0.81 | 80498 KiB | 0.929±0.053 | 0.220±0.015 |
-| kip | 3 | 28.38±0.24 | 35.23±0.20 | 34.84±0.61 | 34.29±0.18 | 34.75±0.46 | 80498 KiB | 0.418±0.038 | 0.220±0.015 |
-| exstream | 3 | 28.38±0.24 | **41.39±0.25** | **38.54±0.30** | **41.31±0.46** | **41.37±0.28** | 80498 KiB | 7.882±0.206 | 0.220±0.015 |
-| gcr | 3 | 28.38±0.24 | 35.10±0.52 | 34.32±0.49 | 34.51±0.56 | 35.12±0.55 | 80498 KiB | 2.626±0.032 | 0.220±0.015 |
+| 方法 | 种子 | 初始 | 最终 | 在线平均 | 累计通信 |
+|---|---|---|---|---|---|
+| DM-Multi | 3 | — | 37.27±1.05 | 33.83±0.36 | 39,768 KiB |
+| KIP | 3 | — | 34.00±0.55 | 31.48±0.04 | 39,768 KiB |
+| ExStream | 3 | — | **39.76±0.80** | **35.18±0.33** | 39,768 KiB |
+| Raw upload | 3 | — | 32.37±0.89 | 23.60±0.10 | 115.4 MiB |
+
+> 同 5.1，全部为 seed42/43/44 的均值±标准差；无 Base 拟合，初始列不适用。
 
 ### 5.3 观察
 
-1. **ExStream 在两个数据集上均为最优**：CIFAR-10 81.07、CIFAR-100 41.39，
-   比 Initial Base 分别高 4.8 / 13.0 点，也高于其余所有固定预算方法。
-2. **CIFAR-10 第二梯队密集**：gcr（80.08）、reservoir_latent（79.66）、
-   dm_multi（79.64）、dm（79.51）、kip（79.37）差距在 0.8 点内；
-   CIFAR-100 上 DM 系（37.36 / 37.07）明显强于质心类方法（32–33）。
-3. **INT8 列的口径**：云端模型在 INT8 回传特征上训练，INT8 列只把测试输入
-   再量化。按 seed 平均，三种核心方法（dm / exstream / online_reservoir）
-   在两个数据集、两种表示上的末轮差最大 0.04 pp（逐 seed 最大 0.08 pp）；
-   C10 KIP 0.44、C100 KIP 0.48、
-   C100 K-means 0.65，不能概括为“所有方法 ≤0.3 点”。
-4. **通信完全一致**：主口径均为 full sync，80 轮累计 80,498 KiB（约 82.4 MB），
-   因此方法间差异只来自代表集构建与蒸馏，不来自通信预算。
-5. **方差比呈方法特征**：Moment 恒为 1.000（解析校准）；K-means 强烈收缩
-   （C10 0.075 / C100 0.057）；ExStream 与 Reservoir 明显扩张（约 7–9）；
-   DM 系约 2.2–4.8；latent reservoir 接近 1。
-6. **对齐误差是共同误差源**：CIFAR-10 held-out 相对误差 0.152，
-   CIFAR-100 0.220；所有方法共享同一对角仿射近似。
+1. **ExStream 最终精度最好**：C10 80.33、C100 39.76；KIP 在 C10 接近
+   （79.56）且在线平均最高（77.34），但在 C100 明显偏弱（34.00）。
+2. **490 + 保留历史才使方法出现差异**：同一预算下 DM-Multi 在两个数据集都低于
+   ExStream（C10 −1.0、C100 −2.5）；若改为不回放历史，三方法几乎完全重合，
+   说明压缩历史是方法差异的来源。
+3. **Raw 基线不占优**：小 ResNet 每轮 10 epoch 在 C10 最终 70.29、C100 32.37；
+   累计完整消息约 121.0 MB（115.4 MiB），约为 VAE 主线（40.7 MB）的 3.0 倍。
+4. **通信完全一致**：VAE 主线 full sync 为每轮 490×1024 INT8，无 Base 共 80 次，
+   累计 **39,768 KiB**（完整消息约 40.7 MB；纯特征载荷 39,200 KiB），
+   因此方法差异不来自通信预算。
 
 ---
 
 ## 6. 测试覆盖
 
-当前测试：`python -m pytest vae_streaming/tests -q` → **58 passed**。
+当前测试：`python -m pytest vae_streaming/tests -q` → **57 passed**。
 
 | # | 检查 | 测试 |
 |---|---|---|
@@ -295,14 +287,15 @@ python -m vae_streaming.experiments.run_offline_reference \
 | 22 | 断点签名覆盖主要实验参数 | `test_resume_signature_covers_config` |
 | 23 | DM 目标集合统一为 replay+current | `test_dm_target_scope_unified` |
 | 24 | 更新预算与上传预算分离 | `test_update_upload_budget_separation` |
+| 25 | 空初始化时未出现类留零槽位 | `test_missing_class_init_leaves_zero_slots` |
 
 ---
 
 ## 7. 审计修复记录
 
 > 历史审计记录保留在此；旧批次（`ep80v1`/`loss80v1`/`ep80v2`/`sup80v3`/
-> `pix80v3` 等）的结果仍在 `results/` 下，供复现与作图使用；当前主表为
-> `sup80v2`（CIFAR-10 的 `dm_multi`/`gcr` 为 `sup80v3`）。
+> `pix80v3` 等）的结果与 checkpoint 已按主线收敛删除；当前唯一主表批次为
+> `hist490ep10_noinit`，原图基线为 `raw_resnet_ep10_noinit`。
 
 ### 2026-11-16 第一轮审计
 
@@ -374,15 +367,11 @@ python -m vae_streaming.experiments.run_offline_reference \
 
 | 编号 | 问题 | 修复 |
 |---|---|---|
-| C1 | 同方法/seed 无 tag 时 Pixel 与 VAE 覆盖同一 JSON/断点 | 路径加入 representation；写前检查已有文件/断点表示，不一致直接报错 |
-| C2 | 旧监督断点缺 `allow_stream_ground_truth`，恢复后拒绝合法监督样本 | `from_state_dict` 缺字段时按 `True` 兼容；公共 Replay 与独立 Reservoir 都处理 |
-| C3 | 汇总把文件数当 seed 数，Pixel/VAE 被混在一起平均 | 按 (dataset, method, representation, seed) 唯一性校验并分表示汇总 |
-| C4 | 流指纹只哈希拼接索引，不同轮切分可由同一指纹 | 指纹纳入每轮长度并写 `stream_sha1_version=2`；旧断点/旧 JSON 按 legacy（v1）兼容校验，验证脚本只在同一代内比较 |
-| C5 | 无法逐 seed 复核 Pixel/VAE 配对 | 新增 `verify_pixel_vs_vae.py`，输出两侧 tag、末轮、在线平均与配对差 |
-| C6 | INT8“所有方法 ≤0.3 点”与主表矛盾 | 改为核心三方法 seed 平均最大 0.04 pp（逐 seed 最大 0.08 pp） |
-| C7 | `edge_total_sec` 在 Base 命中缓存时不计 Base 训练 | 新增 `edge_base_build_sec`（续跑从断点恢复）与 `edge_online_sec`，论文分开报告 |
-| C8 | 验证 KL 沿通道求和，与训练差 16 倍 | 验证改为 `kl.mean()` |
-| C9 | `--representation pixel` 默认方法含不支持的 online_kmeans | pixel 默认 `dm,exstream,online_reservoir` |
+| C1 | 旧监督断点缺 `allow_stream_ground_truth`，恢复后拒绝合法监督样本 | `from_state_dict` 缺字段时按 `True` 兼容；公共 Replay 与独立 Reservoir 都处理 |
+| C2 | 流指纹只哈希拼接索引，不同轮切分可由同一指纹 | 指纹纳入每轮长度并写 `stream_sha1_version=2`；旧断点/旧 JSON 按 legacy（v1）兼容校验，验证脚本只在同一代内比较 |
+| C3 | INT8“所有方法 ≤0.3 点”与主表矛盾 | 改为核心三方法 seed 平均最大 0.04 pp（逐 seed 最大 0.08 pp） |
+| C4 | `edge_total_sec` 在 Base 命中缓存时不计 Base 训练 | 新增 `edge_base_build_sec`（续跑从断点恢复）与 `edge_online_sec`，论文分开报告 |
+| C5 | 验证 KL 沿通道求和，与训练差 16 倍 | 验证改为 `kl.mean()` |
 
 ---
 
@@ -390,20 +379,22 @@ python -m vae_streaming.experiments.run_offline_reference \
 
 1. **20% Base 是共同瓶颈**：初始 VAE 只见过约 9,800 张图，特征质量明显弱于
    第一阶段 49k 全量 VAE。增加轮数只能改善增量维护，不能补齐编码器上限。
-2. **初始代表集使用 Base 标签**：Base 的标签在因果协议内可访问；但这不是无监督方法。
-3. **对角仿射是近似**：held-out 相对误差 C10 0.152 / C100 0.220；
-   不能把对齐后的历史统计量宣称为真实历史图像在新 Encoder 下的精确分布。
+2. **初始代表集使用首轮流式数据的标签**：r0 的 490 张标签在因果协议内可访问，
+   Base 不参与；这仍不是无监督方法。
+3. **对角仿射是近似**：held-out 相对误差 C10 约 0.16 / C100 约 0.20
+   （3 seed 轮均）；不能把对齐后的历史统计量宣称为真实历史图像在
+   新 Encoder 下的精确分布。
 4. **主口径是 full sync**：patch 10% 仅保留实现，未进入主表；
    固定预算 patch 需要覆盖全部位置后才适合部署。
 5. **云端验证集**：使用 1,000 张真实验证图像特征，不参与 VAE/DM/Memory 更新，
    也不使用测试集调参。
-6. **归一化冻结在 Base**：编码器漂移后特征尺度会变化，但边缘与云端保持一致；
-   这是有意的因果选择。
+6. **归一化冻结在首轮**：统计量取自 r0 首轮 490 张后冻结，Base 不参与；
+   编码器漂移后特征尺度会变化，但边缘与云端保持一致；这是有意的因果选择。
 7. **离线参考非因果**：`run_offline_reference.py` 使用全量 49k，只能估计在线差距，
    不能当作同等数据可访问条件的可部署方法。
-8. **3 种子共享同一数据流与 Base 索引**：种子方差只覆盖 VAE 初始化、DM 随机特征
-   与云端训练；方法差距小于约 1 点时不能当作定论。
-9. **GCR 显存随候选池平方增长**：当前池为 4×980=3,920，分块计算后可用；
+8. **种子覆盖**：当前 IID 主表的 VAE 三方法与 Raw 基线均为 3 seed（42/43/44）；
+   但仍只有 3 个种子，小于约 1 点的差距不宜当作定论。
+9. **GCR 显存随候选池平方增长**：当前池为 4×490=1,960，分块计算后可用；
    若把预算扩到 9,800，全池矩阵需约 6.1GB，仍属扩展性瓶颈。
 10. **类平衡配额不严格相等**：C10 每类 977–983、C100 每类 97–99；
     报告“每类 20%”时需注明实际取整。

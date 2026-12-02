@@ -75,6 +75,14 @@ def initialize_representatives(x, y, quotas, method="kmeans", seed=42,
     reps, labels, counts = [], [], []
     for c, q in enumerate(quotas):
         z = x[y == c]
+        if len(z) == 0:
+            # 空初始化：该类在初始化数据（首个流式轮次）中尚未出现。
+            # 槽位先置零并记 0 个样本，待其首次出现时由蒸馏（DM / KIP）
+            # 或 coreset 的空槽机制填充。
+            reps.append(torch.zeros(q, x.size(1)))
+            counts.append(np.zeros(q, dtype=np.int64))
+            labels += [c] * q
+            continue
         rep, cnt = _select_class(z, q, method, seed + c, cfg)
         reps.append(rep)
         counts.append(cnt)

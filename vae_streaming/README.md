@@ -1,4 +1,4 @@
-# 第二阶段：Memory-aware Streaming Latent Dataset Distillation
+# Memory-aware Streaming Latent Dataset Distillation
 
 > 严格因果数据流下的 **Online VAE + 双层记忆 + 跨版本特征对齐 + 代表集蒸馏**。
 > 当前主口径（唯一主线）：**80 轮、Base 只离线训练初始 VAE、边缘记忆彻底空初始化、
@@ -8,15 +8,13 @@
 
 ---
 
-## 1. 范围与第一阶段的关系
+## 1. 范围
 
-第一阶段（`vae_bdm/`）在**冻结**的 49k 全量训练 VAE 上做静态潜空间蒸馏。
-本阶段（`vae_streaming/`）研究：当数据逐轮到达、VAE Encoder 持续更新时，
-如何维护一个可增量同步的 1024 维代表集，并保证历史特征不被错误地混用。
+本仓库研究：当数据逐轮到达、VAE Encoder 持续更新时，如何维护一个
+可增量同步的 1024 维代表集，并保证历史特征不被错误地混用。
 
-- 不覆盖 `vae_bdm/`、`checkpoints/`、`vae_bdm/results/` 的任何产物。
-- 本阶段所有产物写入 `vae_streaming/{results,checkpoints,figures}`。
-- 单图/组级特征仍为 `16×8×8 = 1024` 维。
+- 所有产物写入 `vae_streaming/{results,checkpoints,figures}`。
+- 单图/组级特征为 `16×8×8 = 1024` 维。
 
 ---
 
@@ -115,7 +113,7 @@ f = RandomMLP(1024 → 2048 → 1024)   # 固定随机初始化，参数冻结
 L_SDM = ||mean(f(real_z)) − mean(f(syn_z))||² + λ_a·||S − S_aligned_prev||²
 ```
 
-- 与第一阶段 `BatchDM` 使用同一个目标，只是真实特征来自**当前版本**的统计/回放数据。
+- 真实特征来自**当前版本**的统计/回放数据。
 - 逐类独立 `nn.Parameter` + 独立 AdamW；每类固定 `updates_per_class=20`。
 - 主口径 `exact_target=True`：每轮都用当前 Encoder 精确重编码 Replay + 当前轮作为目标，
   更新轮与非更新轮的目标集合一致。
@@ -142,7 +140,7 @@ GCR 已在早期批次中评估，主线改为 KIP。
 
 ### 3.7 通信
 
-- INT8 使用第一阶段的非对称 uint8 协议（`vae_bdm.quant.Quantizer`）。
+- INT8 使用非对称 uint8 协议（`communication/quantization.py` 的 `Quantizer`）。
 - **Full Sync（主口径）**：每轮上传全部 490×1024 特征；无 Base 共 80 次同步，
   累计 **39,200 KiB（C100 39,199 KiB）**，约为原图直传（114.8 MiB）的 33%。
 - **Patch Sync**：每轮上传 `Q = round(fraction×M)` 个特征；
@@ -197,11 +195,6 @@ python -m vae_streaming.experiments.run_raw_upload \
 # 断点续跑
 python -m vae_streaming.experiments.run_iid ... --stop-after 2
 python -m vae_streaming.experiments.run_iid ... --resume
-
-# 非因果离线参考
-python -m vae_streaming.experiments.run_offline_reference \
-  --config vae_streaming/configs/cifar100_supervised_multi80_u2.yaml \
-  --vae-ckpt <ckpt> --protocol-from <result.json> --method bdm
 ```
 
 ---
@@ -259,7 +252,7 @@ python -m vae_streaming.experiments.run_offline_reference \
 
 ## 6. 测试覆盖
 
-当前测试：`python -m pytest vae_streaming/tests -q` → **57 passed**。
+当前测试：`python -m pytest vae_streaming/tests -q` → **56 passed**。
 
 | # | 检查 | 测试 |
 |---|---|---|
@@ -281,13 +274,12 @@ python -m vae_streaming.experiments.run_offline_reference \
 | 16 | 保留云端模型/优化器状态 | `test_cloud_state_preserved` |
 | 17 | 测试集隔离 | `test_test_set_isolated` |
 | 18 | 完整训练 = 断点恢复 | `test_full_pipeline_resume` |
-| 19 | 第一阶段不受影响 | `test_stage1_intact` |
-| 20 | 对齐在 Normalized 空间拟合/应用 | `test_alignment_normalized_space` |
-| 21 | Base 缓存签名覆盖划分与架构 | `test_base_cache_signature_changes` |
-| 22 | 断点签名覆盖主要实验参数 | `test_resume_signature_covers_config` |
-| 23 | DM 目标集合统一为 replay+current | `test_dm_target_scope_unified` |
-| 24 | 更新预算与上传预算分离 | `test_update_upload_budget_separation` |
-| 25 | 空初始化时未出现类留零槽位 | `test_missing_class_init_leaves_zero_slots` |
+| 19 | 对齐在 Normalized 空间拟合/应用 | `test_alignment_normalized_space` |
+| 20 | Base 缓存签名覆盖划分与架构 | `test_base_cache_signature_changes` |
+| 21 | 断点签名覆盖主要实验参数 | `test_resume_signature_covers_config` |
+| 22 | DM 目标集合统一为 replay+current | `test_dm_target_scope_unified` |
+| 23 | 更新预算与上传预算分离 | `test_update_upload_budget_separation` |
+| 24 | 空初始化时未出现类留零槽位 | `test_missing_class_init_leaves_zero_slots` |
 
 ---
 
@@ -377,8 +369,8 @@ python -m vae_streaming.experiments.run_offline_reference \
 
 ## 8. 已知限制
 
-1. **20% Base 是共同瓶颈**：初始 VAE 只见过约 9,800 张图，特征质量明显弱于
-   第一阶段 49k 全量 VAE。增加轮数只能改善增量维护，不能补齐编码器上限。
+1. **20% Base 是共同瓶颈**：初始 VAE 只见过约 9,800 张图，编码器上限受
+   初始数据规模约束。增加轮数只能改善增量维护，不能补齐这一上限。
 2. **初始代表集使用首轮流式数据的标签**：r0 的 490 张标签在因果协议内可访问，
    Base 不参与；这仍不是无监督方法。
 3. **对角仿射是近似**：held-out 相对误差 C10 约 0.16 / C100 约 0.20
@@ -390,14 +382,12 @@ python -m vae_streaming.experiments.run_offline_reference \
    也不使用测试集调参。
 6. **归一化冻结在首轮**：统计量取自 r0 首轮 490 张后冻结，Base 不参与；
    编码器漂移后特征尺度会变化，但边缘与云端保持一致；这是有意的因果选择。
-7. **离线参考非因果**：`run_offline_reference.py` 使用全量 49k，只能估计在线差距，
-   不能当作同等数据可访问条件的可部署方法。
-8. **种子覆盖**：当前 IID 主表的 VAE 三方法与 Raw 基线均为 3 seed（42/43/44）；
+7. **种子覆盖**：当前 IID 主表的 VAE 三方法与 Raw 基线均为 3 seed（42/43/44）；
    但仍只有 3 个种子，小于约 1 点的差距不宜当作定论。
-9. **GCR 显存随候选池平方增长**：当前池为 4×490=1,960，分块计算后可用；
+8. **GCR 显存随候选池平方增长**：当前池为 4×490=1,960，分块计算后可用；
    若把预算扩到 9,800，全池矩阵需约 6.1GB，仍属扩展性瓶颈。
-10. **类平衡配额不严格相等**：C10 每类 977–983、C100 每类 97–99；
-    报告“每类 20%”时需注明实际取整。
+9. **类平衡配额不严格相等**：C10 每类 977–983、C100 每类 97–99；
+   报告“每类 20%”时需注明实际取整。
 11. **Label Shift / Covariate Shift 无最新结果**：代码与分组修复已合入，
     但当前只保留 IID 主表；引用这两个场景前需重新运行。
 12. **alignment 仅支持 `diagonal_affine`**：其它取值在 engine 入口直接报错，

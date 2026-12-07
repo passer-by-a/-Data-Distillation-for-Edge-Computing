@@ -11,8 +11,7 @@ import numpy as np
 import pytest
 import torch
 
-from vae import EdgeVAE
-from vae_bdm.baselines import allocate_quotas
+from vae_streaming.memory.quotas import allocate_quotas
 from vae_streaming.cloud.incremental_trainer import IncrementalCloudLearner
 from vae_streaming.cloud.state_sync import CloudState
 from vae_streaming.communication.payload_accounting import (CommunicationLedger,
@@ -432,25 +431,6 @@ def test_state_roundtrip():
 
 
 # ======================================================================
-# 19. 第一阶段代码与 checkpoint 仍可正常运行
-# ======================================================================
-def test_stage1_intact():
-    ck = "checkpoints/autoencoder_edge_s8_c16.pt"
-    if not os.path.exists(ck):
-        pytest.skip("第一阶段 checkpoint 不存在")
-    obj = torch.load(ck, map_location="cpu", weights_only=True)
-    ae = EdgeVAE(latent_dim=16, num_classes=10, base_channels=64)
-    ae.load_state_dict(obj["model_state_dict"])
-    mu = ae.encode_mu(torch.randn(2, 3, 32, 32))
-    assert mu.shape == (2, 16, 8, 8) and mu.numel() // 2 == 1024
-    old = "vae_bdm/results/cifar10_main_r10_summary.csv"
-    if os.path.exists(old):
-        assert os.path.getsize(old) > 0
-    from vae_bdm.evaluate import eval_reps  # noqa: F401
-    assert callable(eval_reps)
-
-
-# ======================================================================
 # 附加: 场景构造与域变换
 # ======================================================================
 def test_covariate_shift_deterministic():
@@ -485,6 +465,30 @@ def test_label_shift_stream():
     assert all(int(c.sum()) > 0 for c in counts)
     # 每类仍然出现在 base 中
     assert np.bincount(base.labels.numpy(), minlength=10).min() > 0
+
+
+def test_exstream_r0_not_double_counted(tmp_path):
+    """空初始化：r0 批次只用于建原型，不能再被常规插入一次。"""
+    from vae_streaming.config_utils import load_config
+    from vae_streaming.experiments.engine import run_method
+
+    cfg = load_config("vae_streaming/configs/cifar10.yaml")
+    cfg["stream"]["initial_fraction"] = 0.20
+    cfg["stream"]["num_rounds"] = 2
+    cfg["memory"]["representative_budget"] = 20
+    cfg["vae"]["initial_epochs"] = 1
+    cfg["vae"]["steps_per_round"] = 2
+    cfg["cloud"]["steps_per_round"] = 3
+    cfg["cloud"]["init_fit"] = False
+    cfg["checkpoints_dir"] = str(tmp_path / "ckpt")
+    cfg["results_dir"] = str(tmp_path / "res")
+    cfg["figures_dir"] = str(tmp_path / "fig")
+    res = run_method(cfg, "exstream", seed=7, verbose=False, save=False)
+    r0, r1 = res["rounds"][:2]
+    assert r0["distill"]["skipped"] == "init_batch_already_consumed"
+    assert int(r0["distill"]["counts_sum"]) == int(r0["n_current"])
+    assert int(r1["distill"]["counts_sum"]) == \
+        int(r0["n_current"]) + int(r1["n_current"])
 
 
 # ======================================================================
@@ -878,6 +882,28 @@ def test_missing_class_init_leaves_zero_slots():
     assert torch.all(reps[2] == 0)
 
 
+def test_oversampled_quota_and_init_are_deterministic():
+    from vae_streaming.memory.representative_memory import \
+        initialize_representatives
+
+    y = np.array([0, 0, 1, 1, 2, 2])
+    q = allocate_quotas(y, 12, 3)
+    assert q.tolist() == [4, 4, 4] and int(q.sum()) == 12
+
+    torch.manual_seed(0)
+    feats = torch.randn(6, 4)
+    labels = torch.as_tensor(y)
+    a = initialize_representatives(feats, labels, q, method="kmeans", seed=7)
+    b = initialize_representatives(feats, labels, q, method="kmeans", seed=7)
+    reps, rep_y, counts = a
+    assert reps.shape == (12, 4)
+    assert torch.equal(reps, b[0]) and torch.equal(rep_y, b[1])
+    # 重复槽位计数为 0（空槽语义），总计数仍等于初始化样本数
+    assert int(counts.sum()) == len(y)
+    assert int((counts == 0).sum()) == 6
+    assert int((counts > 0).sum()) == len(y)
+
+
 # ======================================================================
 # 30c. GCR：从真实潜特征池中按梯度覆盖选代表，且支持对齐/断点/部分更新
 # ======================================================================
@@ -1103,7 +1129,7 @@ def test_derived_configs_stay_in_sync():
 # 31. 100 类路径：配额、代表集与云端头不能假定 10 类
 # ======================================================================
 def test_cifar100_class_count_contracts():
-    from vae_bdm.cloud import build_cloud
+    from vae_streaming.cloud.heads import build_cloud
 
     y = np.repeat(np.arange(100), 98)
     quotas = allocate_quotas(y, 980, 100)

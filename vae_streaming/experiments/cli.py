@@ -35,6 +35,10 @@ def build_parser(default_scenario, default_methods):
                     help="云端每轮训练 epoch 数（覆盖配置，步数按 batch 推导）")
     ap.add_argument("--no-init-fit", action="store_true",
                     help="Base 阶段不训练云端也不上传数据，首轮才开始训练")
+    ap.add_argument("--freeze-vae", action="store_true",
+                    help="消融：Base 后冻结 VAE，不做在线更新")
+    ap.add_argument("--no-alignment", action="store_true",
+                    help="消融：跨版本恒等映射，旧代表不做特征变换")
     ap.add_argument("--patch-fraction", type=float, default=None)
     ap.add_argument("--quant", default=None, choices=["fp32", "fp16", "int8"])
     ap.add_argument("--sync", default=None, choices=["full_sync", "patch"])
@@ -88,6 +92,12 @@ def run_cli(default_scenario, default_methods):
         cfg["cloud"]["lr_schedule"] = "per_round"
     if args.no_init_fit:
         cfg["cloud"]["init_fit"] = False
+    if args.freeze_vae:
+        cfg.setdefault("_ablation_overrides", {}).setdefault(
+            "vae", {})["online_update"] = False
+    if args.no_alignment:
+        cfg.setdefault("_ablation_overrides", {}).setdefault(
+            "alignment", {})["method"] = "none"
     if args.patch_fraction is not None:
         cfg["communication"]["patch_fraction"] = args.patch_fraction
     if args.quant is not None:

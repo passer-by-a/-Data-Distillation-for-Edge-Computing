@@ -11,7 +11,7 @@ import time
 import torch
 import torch.nn.functional as F
 
-from vae_bdm.cloud import build_cloud, evaluate_cloud_classifier
+from .heads import build_cloud, evaluate_cloud_classifier
 
 
 class IncrementalCloudLearner:

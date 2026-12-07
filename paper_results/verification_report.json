@@ -1,0 +1,1527 @@
+{
+ "checks": [
+  {
+   "check": "stream_id_unique_cifar10",
+   "ok": true,
+   "detail": "['bc315d4daa0adf3a']"
+  },
+  {
+   "check": "stream_id_unique_cifar100",
+   "ok": true,
+   "detail": "['c6cf1f5a8d6026e5']"
+  },
+  {
+   "check": "complete_cifar10_dm_multi",
+   "ok": true,
+   "detail": "n=3"
+  },
+  {
+   "check": "bytes_recount_cifar10_dm_multi_42",
+   "ok": true,
+   "detail": "recount=40722379 summary=40722379"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_dm_multi_42",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_dm_multi_42",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_dm_multi_42",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar10_dm_multi_43",
+   "ok": true,
+   "detail": "recount=40722393 summary=40722393"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_dm_multi_43",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_dm_multi_43",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_dm_multi_43",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar10_dm_multi_44",
+   "ok": true,
+   "detail": "recount=40722391 summary=40722391"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_dm_multi_44",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_dm_multi_44",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_dm_multi_44",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "complete_cifar10_exstream",
+   "ok": true,
+   "detail": "n=3"
+  },
+  {
+   "check": "bytes_recount_cifar10_exstream_42",
+   "ok": true,
+   "detail": "recount=40722372 summary=40722372"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_exstream_42",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_exstream_42",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_exstream_42",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar10_exstream_43",
+   "ok": true,
+   "detail": "recount=40722373 summary=40722373"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_exstream_43",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_exstream_43",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_exstream_43",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar10_exstream_44",
+   "ok": true,
+   "detail": "recount=40722364 summary=40722364"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_exstream_44",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_exstream_44",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_exstream_44",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "complete_cifar10_kip",
+   "ok": true,
+   "detail": "n=3"
+  },
+  {
+   "check": "bytes_recount_cifar10_kip_42",
+   "ok": true,
+   "detail": "recount=40722480 summary=40722480"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_kip_42",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_kip_42",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_kip_42",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar10_kip_43",
+   "ok": true,
+   "detail": "recount=40722492 summary=40722492"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_kip_43",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_kip_43",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_kip_43",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar10_kip_44",
+   "ok": true,
+   "detail": "recount=40722491 summary=40722491"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_kip_44",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_kip_44",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_kip_44",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "complete_cifar10_direct_upload_no_base",
+   "ok": true,
+   "detail": "n=3"
+  },
+  {
+   "check": "bytes_recount_cifar10_direct_upload_no_base_42",
+   "ok": true,
+   "detail": "recount=121004222 summary=121004222"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_direct_upload_no_base_42",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "raw_val_logged_cifar10_direct_upload_no_base_42",
+   "ok": true,
+   "detail": "raw per-round val missing"
+  },
+  {
+   "check": "bytes_recount_cifar10_direct_upload_no_base_43",
+   "ok": true,
+   "detail": "recount=121004222 summary=121004222"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_direct_upload_no_base_43",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "raw_val_logged_cifar10_direct_upload_no_base_43",
+   "ok": true,
+   "detail": "raw per-round val missing"
+  },
+  {
+   "check": "bytes_recount_cifar10_direct_upload_no_base_44",
+   "ok": true,
+   "detail": "recount=121004222 summary=121004222"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_direct_upload_no_base_44",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "raw_val_logged_cifar10_direct_upload_no_base_44",
+   "ok": true,
+   "detail": "raw per-round val missing"
+  },
+  {
+   "check": "complete_cifar10_direct_upload_base",
+   "ok": true,
+   "detail": "n=3"
+  },
+  {
+   "check": "bytes_recount_cifar10_direct_upload_base_42",
+   "ok": true,
+   "detail": "recount=151247437 summary=151247437"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_direct_upload_base_42",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "raw_val_logged_cifar10_direct_upload_base_42",
+   "ok": true,
+   "detail": "raw per-round val missing"
+  },
+  {
+   "check": "bytes_recount_cifar10_direct_upload_base_43",
+   "ok": true,
+   "detail": "recount=151247437 summary=151247437"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_direct_upload_base_43",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "raw_val_logged_cifar10_direct_upload_base_43",
+   "ok": true,
+   "detail": "raw per-round val missing"
+  },
+  {
+   "check": "bytes_recount_cifar10_direct_upload_base_44",
+   "ok": true,
+   "detail": "recount=151247437 summary=151247437"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_direct_upload_base_44",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "raw_val_logged_cifar10_direct_upload_base_44",
+   "ok": true,
+   "detail": "raw per-round val missing"
+  },
+  {
+   "check": "complete_cifar10_frozen_encoder",
+   "ok": true,
+   "detail": "n=3"
+  },
+  {
+   "check": "bytes_recount_cifar10_frozen_encoder_42",
+   "ok": true,
+   "detail": "recount=40722332 summary=40722332"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_frozen_encoder_42",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_frozen_encoder_42",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_frozen_encoder_42",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar10_frozen_encoder_43",
+   "ok": true,
+   "detail": "recount=40722321 summary=40722321"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_frozen_encoder_43",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_frozen_encoder_43",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_frozen_encoder_43",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar10_frozen_encoder_44",
+   "ok": true,
+   "detail": "recount=40722303 summary=40722303"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_frozen_encoder_44",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_frozen_encoder_44",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_frozen_encoder_44",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "complete_cifar10_no_alignment",
+   "ok": true,
+   "detail": "n=3"
+  },
+  {
+   "check": "bytes_recount_cifar10_no_alignment_42",
+   "ok": true,
+   "detail": "recount=40722385 summary=40722385"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_no_alignment_42",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_no_alignment_42",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_no_alignment_42",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar10_no_alignment_43",
+   "ok": true,
+   "detail": "recount=40722393 summary=40722393"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_no_alignment_43",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_no_alignment_43",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_no_alignment_43",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar10_no_alignment_44",
+   "ok": true,
+   "detail": "recount=40722398 summary=40722398"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_no_alignment_44",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_no_alignment_44",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_no_alignment_44",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "complete_cifar10_current_only",
+   "ok": true,
+   "detail": "n=3"
+  },
+  {
+   "check": "bytes_recount_cifar10_current_only_42",
+   "ok": true,
+   "detail": "recount=40722400 summary=40722400"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_current_only_42",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_current_only_42",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_current_only_42",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar10_current_only_43",
+   "ok": true,
+   "detail": "recount=40722372 summary=40722372"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_current_only_43",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_current_only_43",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_current_only_43",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar10_current_only_44",
+   "ok": true,
+   "detail": "recount=40722380 summary=40722380"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_current_only_44",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_current_only_44",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_current_only_44",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "complete_cifar10_m245",
+   "ok": true,
+   "detail": "n=3"
+  },
+  {
+   "check": "bytes_recount_cifar10_m245_42",
+   "ok": true,
+   "detail": "recount=20377582 summary=20377582"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_m245_42",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_m245_42",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_m245_42",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar10_m245_43",
+   "ok": true,
+   "detail": "recount=20377579 summary=20377579"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_m245_43",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_m245_43",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_m245_43",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar10_m245_44",
+   "ok": true,
+   "detail": "recount=20377590 summary=20377590"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_m245_44",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_m245_44",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_m245_44",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "complete_cifar10_m980",
+   "ok": true,
+   "detail": "n=3"
+  },
+  {
+   "check": "bytes_recount_cifar10_m980_42",
+   "ok": true,
+   "detail": "recount=81412075 summary=81412075"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_m980_42",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_m980_42",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_m980_42",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar10_m980_43",
+   "ok": true,
+   "detail": "recount=81412056 summary=81412056"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_m980_43",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_m980_43",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_m980_43",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar10_m980_44",
+   "ok": true,
+   "detail": "recount=81412077 summary=81412077"
+  },
+  {
+   "check": "cloud_steps_tail_cifar10_m980_44",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar10_m980_44",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar10_m980_44",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "complete_cifar100_dm_multi",
+   "ok": true,
+   "detail": "n=3"
+  },
+  {
+   "check": "bytes_recount_cifar100_dm_multi_42",
+   "ok": true,
+   "detail": "recount=40722404 summary=40722404"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_dm_multi_42",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_dm_multi_42",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_dm_multi_42",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar100_dm_multi_43",
+   "ok": true,
+   "detail": "recount=40722387 summary=40722387"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_dm_multi_43",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_dm_multi_43",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_dm_multi_43",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar100_dm_multi_44",
+   "ok": true,
+   "detail": "recount=40722404 summary=40722404"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_dm_multi_44",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_dm_multi_44",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_dm_multi_44",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "complete_cifar100_exstream",
+   "ok": true,
+   "detail": "n=3"
+  },
+  {
+   "check": "bytes_recount_cifar100_exstream_42",
+   "ok": true,
+   "detail": "recount=40722381 summary=40722381"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_exstream_42",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_exstream_42",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_exstream_42",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar100_exstream_43",
+   "ok": true,
+   "detail": "recount=40722350 summary=40722350"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_exstream_43",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_exstream_43",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_exstream_43",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar100_exstream_44",
+   "ok": true,
+   "detail": "recount=40722380 summary=40722380"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_exstream_44",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_exstream_44",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_exstream_44",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "complete_cifar100_kip",
+   "ok": true,
+   "detail": "n=3"
+  },
+  {
+   "check": "bytes_recount_cifar100_kip_42",
+   "ok": true,
+   "detail": "recount=40722496 summary=40722496"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_kip_42",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_kip_42",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_kip_42",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar100_kip_43",
+   "ok": true,
+   "detail": "recount=40722478 summary=40722478"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_kip_43",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_kip_43",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_kip_43",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar100_kip_44",
+   "ok": true,
+   "detail": "recount=40722494 summary=40722494"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_kip_44",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_kip_44",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_kip_44",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "complete_cifar100_direct_upload_no_base",
+   "ok": true,
+   "detail": "n=3"
+  },
+  {
+   "check": "bytes_recount_cifar100_direct_upload_no_base_42",
+   "ok": true,
+   "detail": "recount=121001216 summary=121001216"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_direct_upload_no_base_42",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "raw_val_logged_cifar100_direct_upload_no_base_42",
+   "ok": true,
+   "detail": "raw per-round val missing"
+  },
+  {
+   "check": "bytes_recount_cifar100_direct_upload_no_base_43",
+   "ok": true,
+   "detail": "recount=121001216 summary=121001216"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_direct_upload_no_base_43",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "raw_val_logged_cifar100_direct_upload_no_base_43",
+   "ok": true,
+   "detail": "raw per-round val missing"
+  },
+  {
+   "check": "bytes_recount_cifar100_direct_upload_no_base_44",
+   "ok": true,
+   "detail": "recount=121001216 summary=121001216"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_direct_upload_no_base_44",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "raw_val_logged_cifar100_direct_upload_no_base_44",
+   "ok": true,
+   "detail": "raw per-round val missing"
+  },
+  {
+   "check": "complete_cifar100_direct_upload_base",
+   "ok": true,
+   "detail": "n=3"
+  },
+  {
+   "check": "bytes_recount_cifar100_direct_upload_base_42",
+   "ok": true,
+   "detail": "recount=151247275 summary=151247275"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_direct_upload_base_42",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "raw_val_logged_cifar100_direct_upload_base_42",
+   "ok": true,
+   "detail": "raw per-round val missing"
+  },
+  {
+   "check": "bytes_recount_cifar100_direct_upload_base_43",
+   "ok": true,
+   "detail": "recount=151247275 summary=151247275"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_direct_upload_base_43",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "raw_val_logged_cifar100_direct_upload_base_43",
+   "ok": true,
+   "detail": "raw per-round val missing"
+  },
+  {
+   "check": "bytes_recount_cifar100_direct_upload_base_44",
+   "ok": true,
+   "detail": "recount=151247275 summary=151247275"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_direct_upload_base_44",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "raw_val_logged_cifar100_direct_upload_base_44",
+   "ok": true,
+   "detail": "raw per-round val missing"
+  },
+  {
+   "check": "complete_cifar100_frozen_encoder",
+   "ok": true,
+   "detail": "n=3"
+  },
+  {
+   "check": "bytes_recount_cifar100_frozen_encoder_42",
+   "ok": true,
+   "detail": "recount=40722329 summary=40722329"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_frozen_encoder_42",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_frozen_encoder_42",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_frozen_encoder_42",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar100_frozen_encoder_43",
+   "ok": true,
+   "detail": "recount=40722335 summary=40722335"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_frozen_encoder_43",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_frozen_encoder_43",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_frozen_encoder_43",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar100_frozen_encoder_44",
+   "ok": true,
+   "detail": "recount=40722322 summary=40722322"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_frozen_encoder_44",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_frozen_encoder_44",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_frozen_encoder_44",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "complete_cifar100_no_alignment",
+   "ok": true,
+   "detail": "n=3"
+  },
+  {
+   "check": "bytes_recount_cifar100_no_alignment_42",
+   "ok": true,
+   "detail": "recount=40722384 summary=40722384"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_no_alignment_42",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_no_alignment_42",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_no_alignment_42",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar100_no_alignment_43",
+   "ok": true,
+   "detail": "recount=40722385 summary=40722385"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_no_alignment_43",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_no_alignment_43",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_no_alignment_43",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar100_no_alignment_44",
+   "ok": true,
+   "detail": "recount=40722393 summary=40722393"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_no_alignment_44",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_no_alignment_44",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_no_alignment_44",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "complete_cifar100_current_only",
+   "ok": true,
+   "detail": "n=3"
+  },
+  {
+   "check": "bytes_recount_cifar100_current_only_42",
+   "ok": true,
+   "detail": "recount=40722366 summary=40722366"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_current_only_42",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_current_only_42",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_current_only_42",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar100_current_only_43",
+   "ok": true,
+   "detail": "recount=40722378 summary=40722378"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_current_only_43",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_current_only_43",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_current_only_43",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar100_current_only_44",
+   "ok": true,
+   "detail": "recount=40722376 summary=40722376"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_current_only_44",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_current_only_44",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_current_only_44",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "complete_cifar100_m245",
+   "ok": true,
+   "detail": "n=3"
+  },
+  {
+   "check": "bytes_recount_cifar100_m245_42",
+   "ok": true,
+   "detail": "recount=20377630 summary=20377630"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_m245_42",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_m245_42",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_m245_42",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar100_m245_43",
+   "ok": true,
+   "detail": "recount=20377621 summary=20377621"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_m245_43",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_m245_43",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_m245_43",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar100_m245_44",
+   "ok": true,
+   "detail": "recount=20377622 summary=20377622"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_m245_44",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_m245_44",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_m245_44",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "complete_cifar100_m980",
+   "ok": true,
+   "detail": "n=3"
+  },
+  {
+   "check": "bytes_recount_cifar100_m980_42",
+   "ok": true,
+   "detail": "recount=81412075 summary=81412075"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_m980_42",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_m980_42",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_m980_42",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar100_m980_43",
+   "ok": true,
+   "detail": "recount=81412070 summary=81412070"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_m980_43",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_m980_43",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_m980_43",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "bytes_recount_cifar100_m980_44",
+   "ok": true,
+   "detail": "recount=81412067 summary=81412067"
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_m980_44",
+   "ok": true,
+   "detail": "bad rounds=[]"
+  },
+  {
+   "check": "no_base_cifar100_m980_44",
+   "ok": true,
+   "detail": "init_fit=False initial_acc=None"
+  },
+  {
+   "check": "no_val_selection_cifar100_m980_44",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "exstream_counts_cifar10_42",
+   "ok": true,
+   "detail": "counts_sum=39200 seen=39200"
+  },
+  {
+   "check": "exstream_r0_skip_cifar10_42",
+   "ok": true,
+   "detail": "r0={'method': 'exstream', 'skipped': 'init_batch_already_consumed', 'counts_sum': 490, 'n_slots': 490, 'label_source': 'ground_truth'}"
+  },
+  {
+   "check": "exstream_counts_cifar10_43",
+   "ok": true,
+   "detail": "counts_sum=39200 seen=39200"
+  },
+  {
+   "check": "exstream_r0_skip_cifar10_43",
+   "ok": true,
+   "detail": "r0={'method': 'exstream', 'skipped': 'init_batch_already_consumed', 'counts_sum': 490, 'n_slots': 490, 'label_source': 'ground_truth'}"
+  },
+  {
+   "check": "exstream_counts_cifar10_44",
+   "ok": true,
+   "detail": "counts_sum=39200 seen=39200"
+  },
+  {
+   "check": "exstream_r0_skip_cifar10_44",
+   "ok": true,
+   "detail": "r0={'method': 'exstream', 'skipped': 'init_batch_already_consumed', 'counts_sum': 490, 'n_slots': 490, 'label_source': 'ground_truth'}"
+  },
+  {
+   "check": "exstream_counts_cifar100_42",
+   "ok": true,
+   "detail": "counts_sum=39199 seen=39199"
+  },
+  {
+   "check": "exstream_r0_skip_cifar100_42",
+   "ok": true,
+   "detail": "r0={'method': 'exstream', 'skipped': 'init_batch_already_consumed', 'counts_sum': 490, 'n_slots': 490, 'label_source': 'ground_truth'}"
+  },
+  {
+   "check": "exstream_counts_cifar100_43",
+   "ok": true,
+   "detail": "counts_sum=39199 seen=39199"
+  },
+  {
+   "check": "exstream_r0_skip_cifar100_43",
+   "ok": true,
+   "detail": "r0={'method': 'exstream', 'skipped': 'init_batch_already_consumed', 'counts_sum': 490, 'n_slots': 490, 'label_source': 'ground_truth'}"
+  },
+  {
+   "check": "exstream_counts_cifar100_44",
+   "ok": true,
+   "detail": "counts_sum=39199 seen=39199"
+  },
+  {
+   "check": "exstream_r0_skip_cifar100_44",
+   "ok": true,
+   "detail": "r0={'method': 'exstream', 'skipped': 'init_batch_already_consumed', 'counts_sum': 490, 'n_slots': 490, 'label_source': 'ground_truth'}"
+  },
+  {
+   "check": "shared_encoder_cifar10_no_alignment_42",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "shared_encoder_cifar10_current_only_42",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "shared_encoder_cifar10_m245_42",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "shared_encoder_cifar10_m980_42",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "frozen_encoder_constant_cifar10_42",
+   "ok": true,
+   "detail": "n_unique=1"
+  },
+  {
+   "check": "shared_encoder_cifar10_no_alignment_43",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "shared_encoder_cifar10_current_only_43",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "shared_encoder_cifar10_m245_43",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "shared_encoder_cifar10_m980_43",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "frozen_encoder_constant_cifar10_43",
+   "ok": true,
+   "detail": "n_unique=1"
+  },
+  {
+   "check": "shared_encoder_cifar10_no_alignment_44",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "shared_encoder_cifar10_current_only_44",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "shared_encoder_cifar10_m245_44",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "shared_encoder_cifar10_m980_44",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "frozen_encoder_constant_cifar10_44",
+   "ok": true,
+   "detail": "n_unique=1"
+  },
+  {
+   "check": "shared_encoder_cifar100_no_alignment_42",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "shared_encoder_cifar100_current_only_42",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "shared_encoder_cifar100_m245_42",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "shared_encoder_cifar100_m980_42",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "frozen_encoder_constant_cifar100_42",
+   "ok": true,
+   "detail": "n_unique=1"
+  },
+  {
+   "check": "shared_encoder_cifar100_no_alignment_43",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "shared_encoder_cifar100_current_only_43",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "shared_encoder_cifar100_m245_43",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "shared_encoder_cifar100_m980_43",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "frozen_encoder_constant_cifar100_43",
+   "ok": true,
+   "detail": "n_unique=1"
+  },
+  {
+   "check": "shared_encoder_cifar100_no_alignment_44",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "shared_encoder_cifar100_current_only_44",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "shared_encoder_cifar100_m245_44",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "shared_encoder_cifar100_m980_44",
+   "ok": true,
+   "detail": "mismatch rounds=[] (0)"
+  },
+  {
+   "check": "frozen_encoder_constant_cifar100_44",
+   "ok": true,
+   "detail": "n_unique=1"
+  },
+  {
+   "check": "raw_no_base_cifar10_42",
+   "ok": true,
+   "detail": "no-base must not upload/train Base"
+  },
+  {
+   "check": "raw_base_cifar10_42",
+   "ok": true,
+   "detail": "base_epochs=30 bytes=30243215"
+  },
+  {
+   "check": "raw_no_base_cifar10_43",
+   "ok": true,
+   "detail": "no-base must not upload/train Base"
+  },
+  {
+   "check": "raw_base_cifar10_43",
+   "ok": true,
+   "detail": "base_epochs=30 bytes=30243215"
+  },
+  {
+   "check": "raw_no_base_cifar10_44",
+   "ok": true,
+   "detail": "no-base must not upload/train Base"
+  },
+  {
+   "check": "raw_base_cifar10_44",
+   "ok": true,
+   "detail": "base_epochs=30 bytes=30243215"
+  },
+  {
+   "check": "raw_no_base_cifar100_42",
+   "ok": true,
+   "detail": "no-base must not upload/train Base"
+  },
+  {
+   "check": "raw_base_cifar100_42",
+   "ok": true,
+   "detail": "base_epochs=30 bytes=30246299"
+  },
+  {
+   "check": "raw_no_base_cifar100_43",
+   "ok": true,
+   "detail": "no-base must not upload/train Base"
+  },
+  {
+   "check": "raw_base_cifar100_43",
+   "ok": true,
+   "detail": "base_epochs=30 bytes=30246299"
+  },
+  {
+   "check": "raw_no_base_cifar100_44",
+   "ok": true,
+   "detail": "no-base must not upload/train Base"
+  },
+  {
+   "check": "raw_base_cifar100_44",
+   "ok": true,
+   "detail": "base_epochs=30 bytes=30246299"
+  }
+ ],
+ "failures": [],
+ "n_checks": 304,
+ "n_failures": 0
+}

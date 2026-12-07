@@ -26,5 +26,8 @@ Thumbs.db
 *.bak
 
 # ===== 生成缓存（不入库）=====
-vae_bdm/cache/
 .trae_tmp/
+
+# ===== 论文导出图需要入库（其余 figures/ 仍忽略）=====
+!paper_results/figures/
+!paper_results/figures/**

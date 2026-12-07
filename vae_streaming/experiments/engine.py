@@ -15,8 +15,8 @@ import time
 import numpy as np
 import torch
 
-from vae_bdm.baselines import allocate_quotas
-from vae_bdm.quant import Quantizer
+from ..memory.quotas import allocate_quotas
+from ..communication.quantization import Quantizer
 
 from ..cloud.incremental_trainer import IncrementalCloudLearner
 from ..cloud.multi_branch import MultiBranchCloudLearner
@@ -592,6 +592,10 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
     else:
         cfg = copy.deepcopy(cfg)
         tag = str(cfg.get("_run_name", "custom"))
+    # 消融开关必须在方法预设之后应用，否则会被 dm_multi 等预设覆盖
+    ablation = cfg.pop("_ablation_overrides", None)
+    if ablation:
+        cfg = deep_merge(cfg, ablation)
     if seed is None:
         seed = int(cfg["vae"].get("seed", 42))
     if cfg.get("_run_tag"):
@@ -604,9 +608,10 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
     budget = int(cfg["memory"]["representative_budget"])
     vcfg = cfg["vae"]
     align_mode = cfg["alignment"]["method"]
-    if align_mode != "diagonal_affine":
+    if align_mode not in ("diagonal_affine", "none"):
         raise ValueError(
-            f"alignment.method 只支持 diagonal_affine，实际 {align_mode}")
+            "alignment.method 只支持 diagonal_affine / none，"
+            f"实际 {align_mode}")
     distill = cfg["distillation"]["method"]
     sync_mode = cfg["communication"]["mode"]
     quant_mode = cfg["communication"]["quantization"]
@@ -1148,7 +1153,7 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
                     prev_encoder, vae.encoder, anchors_img, anchors_y,
                     version_from=version, version_to=new_version,
                     max_scale=float(cfg["alignment"].get("max_scale", 3.0)),
-                    method="diagonal_affine", device=device, protocol=protocol,
+                    method=align_mode, device=device, protocol=protocol,
                     old_raw=raw_old, new_raw=raw_new)
             else:
                 alignment = identity_alignment(dim, version, new_version)
@@ -1429,7 +1434,18 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
         elif distill in ("kmeans", "exstream"):
             if new_version > version:
                 coreset.align(alignment)
-            if n_cur_cls > 0:
+            if lazy_r0:
+                # 空初始化：r0 批次已经用于建立原型与计数，不能再走一次
+                # 常规插入（否则 ExStream 的 counts_sum 会在首轮翻倍）。
+                # 从 r1 起执行正常合并与插入。
+                memory.features = memory.features.clone()
+                memory.cluster_counts = coreset.counts.copy()
+                distill_info = {"method": distill,
+                                "skipped": "init_batch_already_consumed",
+                                "counts_sum": int(coreset.counts.sum()),
+                                "n_slots": int(len(coreset.features)),
+                                "label_source": label_source}
+            elif n_cur_cls > 0:
                 res = coreset.update(cur_cls_f, cur_cls_y, round_idx=t,
                                      allowed_idx=opt_idx)
                 memory.features = res["features"].clone()

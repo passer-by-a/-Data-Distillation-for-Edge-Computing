@@ -1,11 +1,50 @@
-"""代表特征量化: 与第一阶段 VAE-BDM 相同的非对称 uint8 协议
-
-复用 vae_bdm.quant.Quantizer，不引入新的量化口径。
-"""
+"""代表特征量化: 非对称 uint8 / fp16 / fp32"""
 import numpy as np
 import torch
 
-from vae_bdm.quant import Quantizer
+
+class Quantizer:
+    def __init__(self, mode="fp32"):
+        self.mode = mode
+        self.scale = None
+        self.zero_point = None
+        self.vmin = None
+        self.vmax = None
+        self.calib_n = 0
+
+    def fit(self, x):
+        x = x.detach().float()
+        self.calib_n = x.numel()
+        if self.mode == "int8":
+            self.vmin, self.vmax = float(x.min()), float(x.max())
+            self.scale = max((self.vmax - self.vmin) / 255.0, 1e-8)
+            self.zero_point = int(round(-self.vmin / self.scale))
+        return self
+
+    def quantize(self, x):
+        x = x.detach().float()
+        if self.mode == "fp32":
+            return x
+        if self.mode == "fp16":
+            return x.half()
+        q = torch.round(x / self.scale) + self.zero_point
+        return q.clamp(0, 255).to(torch.uint8)
+
+    def dequantize(self, q):
+        if self.mode in ("fp32", "fp16"):
+            return q.float()
+        return (q.float() - self.zero_point) * self.scale
+
+    def bits(self):
+        return {"fp32": 32, "fp16": 16, "int8": 8}[self.mode]
+
+    def meta(self):
+        return {"mode": self.mode,
+                "scheme": "asymmetric_uint8" if self.mode == "int8" else self.mode,
+                "scale": self.scale, "zero_point": self.zero_point,
+                "vmin": self.vmin, "vmax": self.vmax,
+                "calib_numel": self.calib_n,
+                "calibration": "distilled train representatives only"}
 
 
 def encode_features(features, mode="int8"):

@@ -17,8 +17,8 @@ from pathlib import Path
 import torch
 from torch.utils.flop_counter import FlopCounterMode
 
-from vae import EdgeVAE
-from vae_bdm.cloud import build_cloud
+from vae_streaming.models.edge_vae import EdgeVAE
+from vae_streaming.cloud.heads import build_cloud
 from random_feature import RandomMLP
 
 RESULTS = Path("vae_streaming/results")

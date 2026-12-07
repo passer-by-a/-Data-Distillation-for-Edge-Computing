@@ -10,7 +10,7 @@ import torch
 from sklearn.cluster import KMeans
 from threadpoolctl import threadpool_limits
 
-from vae_bdm.baselines import allocate_quotas
+from .quotas import allocate_quotas
 
 
 def _select_class(z, q, method, seed, cfg):
@@ -51,27 +51,6 @@ def initialize_representatives(x, y, quotas, method="kmeans", seed=42,
     y = torch.as_tensor(y).long().cpu()
     quotas = [int(q) for q in quotas]
 
-    if method == "bdm":
-        from vae_bdm.bdm import BatchDM
-        dcfg = dict(cfg or {})
-        dcfg.setdefault("feature_dim", x.size(1))
-        dcfg.setdefault("updates_per_class", 20)
-        dcfg.setdefault("lr", 0.01)
-        dcfg.setdefault("weight_decay", 0.0)
-        dcfg.setdefault("lambda_mean", 1.0)
-        dcfg.setdefault("selection", "final")
-        dcfg.setdefault("log_every", 1000)
-        dcfg.setdefault("eval_every", 1000)
-        dcfg.setdefault("kmeans_seed", seed)
-        dm = BatchDM(x, y, quotas, len(quotas), dcfg, seed=seed,
-                     init="kmeans", device=device)
-        out = dm.fit(verbose=False)
-        reps, labels = out["features"], out["labels"]
-        order = torch.argsort(labels, stable=True)
-        # BDM 初始化的簇大小未知，按每个代表 1 个样本计
-        return (reps[order].float().cpu(), labels[order].long(),
-                np.ones(len(reps), dtype=np.int64))
-
     reps, labels, counts = [], [], []
     for c, q in enumerate(quotas):
         z = x[y == c]
@@ -81,6 +60,23 @@ def initialize_representatives(x, y, quotas, method="kmeans", seed=42,
             # 或 coreset 的空槽机制填充。
             reps.append(torch.zeros(q, x.size(1)))
             counts.append(np.zeros(q, dtype=np.int64))
+            labels += [c] * q
+            continue
+        if q >= len(z):
+            # 预算大于初始化批次可用样本：不调用 n_clusters > 样本数的
+            # K-means。先用全部样本（随机顺序），再按固定种子确定性重复
+            # 补齐；重复槽位计数为 0，语义上仍是空槽，ExStream 会在后续
+            # 轮次优先用真实新样本替换。
+            g = torch.Generator().manual_seed(int(seed) + c)
+            perm = torch.randperm(len(z), generator=g)
+            n_pad = q - len(z)
+            idx = torch.cat([perm, torch.randint(0, len(z), (n_pad,),
+                                                 generator=g)]) \
+                if n_pad > 0 else perm
+            reps.append(z[idx])
+            cnt = np.ones(q, dtype=np.int64)
+            cnt[len(z):] = 0
+            counts.append(cnt)
             labels += [c] * q
             continue
         rep, cnt = _select_class(z, q, method, seed + c, cfg)

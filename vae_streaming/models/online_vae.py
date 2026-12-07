@@ -1,6 +1,6 @@
 """Online VAE: 只在 Initial Base Set 初始化，之后按轮更新
 
-损失与第一阶段一致:
+损失:
     L = MSE(recon, x) + beta * KL + lambda_c * CE
 在线阶段可选:
     + lambda_s * || E_t(x_replay) - sg(E_{t-1}(x_replay)) ||^2
@@ -13,7 +13,7 @@ import time
 import torch
 import torch.nn.functional as F
 
-from vae import EdgeVAE
+from .edge_vae import EdgeVAE
 
 
 def to_float(images_u8, device):
@@ -120,7 +120,7 @@ def encode_features(encoder, images_u8, protocol, batch=256, device="cuda"):
 
 
 # ======================================================================
-# 数据增强（与第一阶段一致的 flip + crop，仅训练时）
+# 数据增强（flip + crop，仅训练时）
 # ======================================================================
 def _augment(x):
     from torchvision.transforms import v2

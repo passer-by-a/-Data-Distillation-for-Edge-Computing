@@ -73,13 +73,19 @@ def run_one(cfg, seed, tag, quiet=False):
     # Base 阶段是否预训练云端（False 时与 VAE 侧一致，首轮才开始训练）
     init_fit = bool(cfg["cloud"].get("init_fit", True))
     n_ep = int(cfg["cloud"].get("epochs_per_round", 10))
+    # Base 预训练 epoch 数固定为 VAE Base 的训练 epoch（默认 30）；
+    # no-init 时 Base 不训练，该值不生效。
+    n_base_ep = int(cfg["cloud"].get(
+        "base_epochs", cfg["vae"].get("initial_epochs", 30))) \
+        if init_fit else 0
     # global 调度需要整条流的总优化步数（Base + 80 轮）
     bsz = int(cfg["cloud"].get("batch", 256))
     summ = stream.summary()
     sizes = ([int(summ["n_base"])] if init_fit else []) + \
         [int(v) for v in summ["round_sizes"]]
+    ep_for = ([n_base_ep] if init_fit else []) + [n_ep] * len(summ["round_sizes"])
     cfg["cloud"]["total_steps"] = int(
-        sum((n + bsz - 1) // bsz * n_ep for n in sizes))
+        sum((n + bsz - 1) // bsz * e for n, e in zip(sizes, ep_for)))
 
     base = stream.base
     # init_fit=False 时 Base 不参与初始化，像素标准化统计量取自首轮流式数据
@@ -92,8 +98,10 @@ def run_one(cfg, seed, tag, quiet=False):
     base_feats = protocol(base.images) if init_fit else None
     test_feats = protocol(stream.test_images)
     test_labels = stream.test_labels
-    val_feats = protocol(stream.val_images) if select_best_on_val else None
-    val_labels = stream.val_labels if select_best_on_val else None
+    # 逐轮 val 指标是必存字段；但不参与任何模型选择（select_best_on_val
+    # 仍为 False，learner.update 不接收 val）。
+    val_feats = protocol(stream.val_images)
+    val_labels = stream.val_labels
 
     learner = IncrementalCloudLearner(cfg, dim, num_classes, device=device)
     ledger = CommunicationLedger()
@@ -104,6 +112,7 @@ def run_one(cfg, seed, tag, quiet=False):
     t_start = time.time()
     base_record = None
     base_ep = 0
+    base_train_sec = 0.0
     if init_fit:
         dec, size = _sync(ledger, base_feats, base.labels, base.indices, -1,
                           quant)
@@ -116,10 +125,17 @@ def run_one(cfg, seed, tag, quiet=False):
                               "test_loss": em.get("loss"),
                               "acc": em["acc"], "f1": em["f1"]})
 
-        info = learner.update(dec, base.labels, val_feats, val_labels,
+        # Base 阶段按 VAE Base 的 epoch 数训练，随后恢复每轮 10 epoch
+        learner.epochs_per_round = int(n_base_ep)
+        info = learner.update(dec, base.labels,
+                              val_feats if select_best_on_val else None,
+                              val_labels if select_best_on_val else None,
                               round_idx=-1, mode=cloud_mode,
                               on_epoch_end=_on_base_epoch_end)
+        learner.epochs_per_round = int(n_ep)
+        base_train_sec = float(info["train_sec"])
         met = evaluate(test_feats, test_labels)
+        val_met = evaluate(val_feats, val_labels)
         base_record = {
             "round": -1, "encoder_version": 0,
             "representation": "raw", "feature_dim": dim,
@@ -129,6 +145,8 @@ def run_one(cfg, seed, tag, quiet=False):
                                              minlength=num_classes).tolist()},
             "sync_bytes": int(size["theoretical_bytes"]),
             "acc": met["acc"], "f1": met["f1"], "test_loss": met.get("loss"),
+            "val_acc": val_met["acc"], "val_f1": val_met["f1"],
+            "val_loss": val_met.get("loss"),
             "train_loss": info["train_loss"], "per_epoch": per_epoch,
             "cloud": info,
         }
@@ -149,10 +167,13 @@ def run_one(cfg, seed, tag, quiet=False):
                               "test_loss": em.get("loss"),
                               "acc": em["acc"], "f1": em["f1"]})
 
-        info = learner.update(dec, batch.labels, val_feats, val_labels,
+        info = learner.update(dec, batch.labels,
+                              val_feats if select_best_on_val else None,
+                              val_labels if select_best_on_val else None,
                               round_idx=t, mode=cloud_mode,
                               on_epoch_end=_on_epoch_end)
         met = evaluate(test_feats, test_labels)
+        val_met = evaluate(val_feats, val_labels)
         rounds.append({
             "round": t, "encoder_version": 0,
             "representation": "raw", "feature_dim": dim,
@@ -162,6 +183,8 @@ def run_one(cfg, seed, tag, quiet=False):
             "sync_bytes": int(size["theoretical_bytes"]),
             "acc": met["acc"], "f1": met["f1"],
             "test_loss": met.get("loss"),
+            "val_acc": val_met["acc"], "val_f1": val_met["f1"],
+            "val_loss": val_met.get("loss"),
             "train_loss": info["train_loss"], "per_epoch": per_epoch,
             "cloud": info,
         })
@@ -190,7 +213,13 @@ def run_one(cfg, seed, tag, quiet=False):
             "dim": dim,
             "n_vae_updates": 0,
             "tag": tag,
+            "base_epochs": int(n_base_ep),
+            "base_train_sec": float(base_train_sec),
+            "online_train_sec": float(sum(
+                r["cloud"]["train_sec"] for r in rounds)),
             "wall_sec": float(time.time() - t_start),
+            "peak_gpu_gb": float(torch.cuda.max_memory_allocated() / 1e9)
+            if torch.cuda.is_available() else 0.0,
             "initial_upload_bytes": int(ledger.init_bytes),
             "cumulative_upload_bytes": int(ledger.cumulative_bytes),
             "cumulative_file_bytes": int(ledger.cumulative_file_bytes),
@@ -213,6 +242,8 @@ def main():
                     help="云端分类头: resnet（图像先验）或 mlp")
     ap.add_argument("--epochs-per-round", type=int, default=10,
                     help="云端每轮 epoch 数（默认 10）")
+    ap.add_argument("--base-epochs", type=int, default=None,
+                    help="Base 预训练 epoch 数（默认取 vae.initial_epochs）")
     ap.add_argument("--lr-schedule", choices=("per_round", "global"),
                     default="per_round",
                     help="学习率调度: per_round（每轮重置，默认）或 global（全程一条）")
@@ -231,6 +262,11 @@ def main():
     cfg["cloud"]["head"] = str(args.head)
     if args.epochs_per_round is not None:
         cfg["cloud"]["epochs_per_round"] = int(args.epochs_per_round)
+    if args.base_epochs is not None:
+        cfg["cloud"]["base_epochs"] = int(args.base_epochs)
+    elif "base_epochs" not in cfg["cloud"]:
+        cfg["cloud"]["base_epochs"] = int(
+            cfg["vae"].get("initial_epochs", 30))
     if args.lr_schedule is not None:
         cfg["cloud"]["lr_schedule"] = str(args.lr_schedule)
     if args.no_init_fit:

@@ -1,0 +1,85 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Main results (mean $\pm$ sample std over 3 seeds). NLL is the final-round test cross-entropy.}
+\label{tab:main}
+\begin{tabular}{lcccccccc}
+\toprule
+Dataset & Route & Seeds & Initial acc. & Online acc. & Final acc. & Final macro-F1 & Final NLL & Upload (MB) \\
+\midrule
+CIFAR-10 & VAE + DM-Multi & 3 & — & $77.03_{\pm 0.42}$ & $79.31_{\pm 1.34}$ & $79.34_{\pm 1.37}$ & $1.42_{\pm 0.18}$ & $40.7_{\pm 0.0}$ \\
+CIFAR-10 & VAE + ExStream & 3 & — & $76.86_{\pm 0.29}$ & $80.22_{\pm 0.15}$ & $80.25_{\pm 0.12}$ & $1.03_{\pm 0.04}$ & $40.7_{\pm 0.0}$ \\
+CIFAR-10 & VAE + KIP & 3 & — & $77.34_{\pm 0.35}$ & $79.56_{\pm 0.53}$ & $79.40_{\pm 0.55}$ & $2.33_{\pm 0.20}$ & $40.7_{\pm 0.0}$ \\
+CIFAR-10 & Direct upload (no Base) & 3 & — & $61.47_{\pm 0.03}$ & $70.29_{\pm 1.51}$ & $70.37_{\pm 1.40}$ & $1.01_{\pm 0.07}$ & $121.0_{\pm 0.0}$ \\
+CIFAR-10 & Direct upload + Base & 3 & $74.73_{\pm 0.41}$ & $70.38_{\pm 0.11}$ & $74.25_{\pm 1.59}$ & $74.26_{\pm 1.60}$ & $0.92_{\pm 0.07}$ & $151.2_{\pm 0.0}$ \\
+CIFAR-100 & VAE + DM-Multi & 3 & — & $33.83_{\pm 0.36}$ & $37.27_{\pm 1.05}$ & $37.01_{\pm 1.13}$ & $5.48_{\pm 0.19}$ & $40.7_{\pm 0.0}$ \\
+CIFAR-100 & VAE + ExStream & 3 & — & $35.22_{\pm 0.28}$ & $39.62_{\pm 0.82}$ & $39.07_{\pm 0.87}$ & $4.37_{\pm 0.12}$ & $40.7_{\pm 0.0}$ \\
+CIFAR-100 & VAE + KIP & 3 & — & $31.48_{\pm 0.04}$ & $34.00_{\pm 0.55}$ & $32.79_{\pm 0.74}$ & $7.37_{\pm 0.25}$ & $40.7_{\pm 0.0}$ \\
+CIFAR-100 & Direct upload (no Base) & 3 & — & $23.60_{\pm 0.10}$ & $32.37_{\pm 0.89}$ & $31.53_{\pm 0.73}$ & $2.80_{\pm 0.07}$ & $121.0_{\pm 0.0}$ \\
+CIFAR-100 & Direct upload + Base & 3 & $42.31_{\pm 1.00}$ & $33.60_{\pm 0.19}$ & $38.82_{\pm 0.77}$ & $38.22_{\pm 0.62}$ & $2.54_{\pm 0.07}$ & $151.2_{\pm 0.0}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Mechanism ablations for VAE + DM-Multi. Deltas are seed-paired differences against full.}
+\label{tab:ablation}
+\begin{tabular}{lcccccc}
+\toprule
+Dataset & Group & Seeds & Online acc. & Final acc. & $\Delta$ online & $\Delta$ final \\
+\midrule
+CIFAR-10 & full & 3 & $77.03_{\pm 0.42}$ & $79.31_{\pm 1.34}$ & $0.00_{\pm 0.00}$ & $0.00_{\pm 0.00}$ \\
+CIFAR-10 & frozen_encoder & 3 & $75.42_{\pm 0.16}$ & $75.66_{\pm 0.08}$ & $-1.61_{\pm 0.43}$ & $-3.66_{\pm 1.35}$ \\
+CIFAR-10 & no_alignment & 3 & $76.22_{\pm 0.60}$ & $78.68_{\pm 1.83}$ & $-0.82_{\pm 0.20}$ & $-0.64_{\pm 0.59}$ \\
+CIFAR-10 & current_only & 3 & $78.26_{\pm 0.26}$ & $80.95_{\pm 0.71}$ & $1.23_{\pm 0.16}$ & $1.63_{\pm 0.67}$ \\
+CIFAR-100 & full & 3 & $33.83_{\pm 0.36}$ & $37.27_{\pm 1.05}$ & $0.00_{\pm 0.00}$ & $0.00_{\pm 0.00}$ \\
+CIFAR-100 & frozen_encoder & 3 & $30.81_{\pm 0.99}$ & $32.64_{\pm 0.96}$ & $-3.02_{\pm 0.64}$ & $-4.63_{\pm 0.91}$ \\
+CIFAR-100 & no_alignment & 3 & $31.48_{\pm 0.45}$ & $34.61_{\pm 0.50}$ & $-2.36_{\pm 0.10}$ & $-2.66_{\pm 0.60}$ \\
+CIFAR-100 & current_only & 3 & $36.92_{\pm 0.21}$ & $41.63_{\pm 0.24}$ & $3.09_{\pm 0.22}$ & $4.36_{\pm 1.29}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Representative budget trade-off (VAE + DM-Multi, fixed epochs).}
+\label{tab:budget}
+\begin{tabular}{lccccc}
+\toprule
+Dataset & $M$ & Online acc. & Final acc. & Upload (MB) & Total TFLOPs \\
+\midrule
+CIFAR-10 & 245 & $76.83_{\pm 0.43}$ & $79.12_{\pm 1.13}$ & $20.4_{\pm 0.0}$ & $1863.5_{\pm 0.0}$ \\
+CIFAR-10 & 490 & $77.03_{\pm 0.42}$ & $79.31_{\pm 1.34}$ & $40.7_{\pm 0.0}$ & $1893.5_{\pm 0.0}$ \\
+CIFAR-10 & 980 & $76.98_{\pm 0.52}$ & $79.16_{\pm 1.48}$ & $81.4_{\pm 0.0}$ & $1953.5_{\pm 0.0}$ \\
+CIFAR-100 & 245 & $32.93_{\pm 0.41}$ & $35.95_{\pm 0.86}$ & $20.4_{\pm 0.0}$ & $1863.5_{\pm 0.0}$ \\
+CIFAR-100 & 490 & $33.83_{\pm 0.36}$ & $37.27_{\pm 1.05}$ & $40.7_{\pm 0.0}$ & $1893.6_{\pm 0.0}$ \\
+CIFAR-100 & 980 & $33.81_{\pm 0.46}$ & $36.90_{\pm 0.80}$ & $81.4_{\pm 0.0}$ & $1953.7_{\pm 0.0}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Initialization vs online cost (measured wall-clock on one RTX 4090 D; new ablation/budget runs shared the GPU and are indicative). Base/Edge/Cloud are stage seconds from the run logs; Base=0 means the initial VAE cache was reused (FLOPs still counts the 30-epoch Base training).}
+\label{tab:resource}
+\begin{tabular}{lcccccccccc}
+\toprule
+Dataset & Route & Init TFLOPs & Online TFLOPs & Init MB & Online MB & Base s & Edge s & Cloud s & Wall s & Peak GB \\
+\midrule
+CIFAR-10 & VAE + DM-Multi & $499_{\pm 0}$ & $1394.6_{\pm 0.0}$ & $0.0_{\pm 0.0}$ & $40.7_{\pm 0.0}$ & $0_{\pm 0}$ & $190_{\pm 6}$ & $25_{\pm 1}$ & $252_{\pm 6}$ & $1.19_{\pm 0.01}$ \\
+CIFAR-10 & VAE + ExStream & $499_{\pm 0}$ & $1322.4_{\pm 0.0}$ & $0.0_{\pm 0.0}$ & $40.7_{\pm 0.0}$ & $0_{\pm 0}$ & $232_{\pm 4}$ & $138_{\pm 1}$ & $455_{\pm 2}$ & $1.15_{\pm 0.01}$ \\
+CIFAR-10 & VAE + KIP & $499_{\pm 0}$ & $1342.5_{\pm 0.0}$ & $0.0_{\pm 0.0}$ & $40.7_{\pm 0.0}$ & $0_{\pm 0}$ & $198_{\pm 9}$ & $27_{\pm 4}$ & $266_{\pm 17}$ & $1.15_{\pm 0.01}$ \\
+CIFAR-10 & Direct upload (no Base) & $0_{\pm 0}$ & $989.3_{\pm 0.0}$ & $0.0_{\pm 0.0}$ & $121.0_{\pm 0.0}$ & $0_{\pm 0}$ & $0_{\pm 0}$ & $794_{\pm 45}$ & $875_{\pm 51}$ & $1.29_{\pm 0.00}$ \\
+CIFAR-10 & Direct upload + Base & $742_{\pm 0}$ & $989.3_{\pm 0.0}$ & $30.2_{\pm 0.0}$ & $121.0_{\pm 0.0}$ & $78_{\pm 0}$ & $0_{\pm 0}$ & $847_{\pm 13}$ & $1006_{\pm 0}$ & $1.41_{\pm 0.00}$ \\
+CIFAR-100 & VAE + DM-Multi & $499_{\pm 0}$ & $1394.7_{\pm 0.0}$ & $0.0_{\pm 0.0}$ & $40.7_{\pm 0.0}$ & $0_{\pm 0}$ & $193_{\pm 6}$ & $27_{\pm 1}$ & $269_{\pm 5}$ & $1.18_{\pm 0.01}$ \\
+CIFAR-100 & VAE + ExStream & $499_{\pm 0}$ & $1322.3_{\pm 0.0}$ & $0.0_{\pm 0.0}$ & $40.7_{\pm 0.0}$ & $0_{\pm 0}$ & $221_{\pm 1}$ & $138_{\pm 5}$ & $445_{\pm 6}$ & $1.15_{\pm 0.00}$ \\
+CIFAR-100 & VAE + KIP & $499_{\pm 0}$ & $1343.2_{\pm 0.0}$ & $0.0_{\pm 0.0}$ & $40.7_{\pm 0.0}$ & $0_{\pm 0}$ & $196_{\pm 3}$ & $27_{\pm 1}$ & $266_{\pm 4}$ & $1.17_{\pm 0.01}$ \\
+CIFAR-100 & Direct upload (no Base) & $0_{\pm 0}$ & $989.3_{\pm 0.0}$ & $0.0_{\pm 0.0}$ & $121.0_{\pm 0.0}$ & $0_{\pm 0}$ & $0_{\pm 0}$ & $841_{\pm 2}$ & $926_{\pm 2}$ & $1.29_{\pm 0.00}$ \\
+CIFAR-100 & Direct upload + Base & $742_{\pm 0}$ & $989.3_{\pm 0.0}$ & $30.2_{\pm 0.0}$ & $121.0_{\pm 0.0}$ & $74_{\pm 9}$ & $0_{\pm 0}$ & $790_{\pm 48}$ & $946_{\pm 58}$ & $1.41_{\pm 0.00}$ \\
+\bottomrule
+\end{tabular}
+\end{table}

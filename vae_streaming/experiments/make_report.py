@@ -24,7 +24,7 @@ def load_all(results_dir):
             continue
         if "summary" not in o:
             continue
-        if "rounds" not in o and o["summary"].get("scenario") != "offline_non_causal":
+        if "rounds" not in o:
             continue
         if o["summary"].get("partial"):
             continue
@@ -185,17 +185,6 @@ def write_markdown(objs, out_path, dataset="cifar100", rounds=5, note=None):
                      f"{_fmt(r.get('shifted'))} | {r['comm_kb']:.0f} KB |")
     if not cs:
         lines.append("| （无结果，待重跑） | — | — | — | — |")
-    off = [o for o in objs if o["summary"].get("scenario") == "offline_non_causal"]
-    if off:
-        lines += ["", "## 4. 非因果离线参考（全量 49k 一次性基线）", "",
-                  "| 参考 | 方法 | 编码器可访问数据 | 归一化 | 最终 |",
-                  "|---|---|---|---|---|"]
-        for o in sorted(off, key=lambda x: x["summary"].get(
-                "tag", x["summary"]["method"])):
-            s = o["summary"]
-            lines.append(f"| {s.get('tag', s['method'])} | {s['method']} | "
-                         f"{s.get('vae_accessible')} | "
-                         f"{s.get('protocol_source')} | {s['final_acc']:.2f} |")
     with open(out_path, "w") as f:
         f.write("\n".join(lines) + "\n")
     return out_path
@@ -216,8 +205,7 @@ def main():
     objs = load_all(os.path.join(ROOT, args.results))
     objs = [o for o in objs
             if o["summary"].get("dataset") == args.dataset
-            and (o["summary"].get("scenario") == "offline_non_causal"
-                 or o["summary"].get("num_rounds") == args.rounds)]
+            and o["summary"].get("num_rounds") == args.rounds]
     if args.tag:
         objs = [o for o in objs
                 if o["summary"]["method"].endswith(args.tag)]

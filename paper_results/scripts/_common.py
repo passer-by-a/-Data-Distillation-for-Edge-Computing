@@ -1,4 +1,5 @@
 """论文结果导出的共享配置：结果路径、运行标签与逐 run 指标。"""
+import gzip
 import json
 import os
 from statistics import mean
@@ -7,8 +8,8 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
-RESULTS = os.path.join(ROOT, "vae_streaming", "results")
 OUT = os.path.join(ROOT, "paper_results")
+RUNS = os.path.join(OUT, "raw_runs")
 DATASETS = ("cifar10", "cifar100")
 SEEDS = (42, 43, 44)
 NUM_ROUNDS = 80
@@ -46,18 +47,21 @@ LABELS = {
 
 
 def vae_path(ds, method, tag, seed):
-    return os.path.join(RESULTS, ds, "iid",
-                        f"{method}_{tag}_seed{seed}.json")
+    return os.path.join(RUNS, ds, "iid",
+                        f"{method}_{tag}_seed{seed}.json.gz")
 
 
 def raw_path(ds, tag, seed):
-    return os.path.join(RESULTS, ds, "raw", "iid",
-                        f"raw_upload_{tag}_seed{seed}.json")
+    return os.path.join(RUNS, ds, "raw", "iid",
+                        f"raw_upload_{tag}_seed{seed}.json.gz")
 
 
 def load_json(path):
     if not os.path.exists(path):
         return None
+    if path.endswith(".gz"):
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            return json.load(f)
     with open(path, encoding="utf-8") as f:
         return json.load(f)
 
@@ -95,6 +99,50 @@ def _round_bytes(r):
     return int(r.get("sync_bytes", 0))
 
 
+def _comm_totals(o):
+    """从通信账本重算三种口径；缺字段直接抛错。
+
+    theoretical：应用消息内容字节（论文主口径）
+    features：仅特征 payload
+    file：实际 NPZ 序列化文件字节（仅作归档对照）
+    """
+    ent = (o.get("communication") or {}).get("entries")
+    if not ent:
+        raise KeyError("缺少 communication.entries")
+    th = ft = fb = 0
+    init_th = init_ft = init_fb = 0
+    for e in ent:
+        t = int(e["theoretical_bytes"])
+        bd = e.get("breakdown") or {}
+        f = int(bd.get("features", 0))
+        b = int(e.get("file_bytes", 0))
+        th += t
+        ft += f
+        fb += b
+        if int(e["round"]) < 0:
+            init_th += t
+            init_ft += f
+            init_fb += b
+    s = o["summary"]
+    if init_th != int(s.get("initial_upload_bytes", 0) or 0):
+        raise ValueError(
+            f"初始化 theor. 字节不一致: 账本 {init_th} != summary "
+            f"{s.get('initial_upload_bytes')}")
+    if th != int(s["cumulative_upload_bytes"]):
+        raise ValueError(
+            f"累计 theor. 字节不一致: 账本 {th} != summary "
+            f"{s['cumulative_upload_bytes']}")
+    return {
+        "comm_total_bytes": th,
+        "comm_initial_bytes": init_th,
+        "comm_online_bytes": th - init_th,
+        "comm_features_bytes": ft,
+        "comm_initial_features_bytes": init_ft,
+        "comm_file_bytes": fb,
+        "comm_initial_file_bytes": init_fb,
+    }
+
+
 def run_metrics(o):
     """逐 seed 指标；timing 为各 run 自身实测（并发运行会受资源竞争影响）。"""
     s = o["summary"]
@@ -120,8 +168,7 @@ def run_metrics(o):
             (r.get("cloud") or {}).get("train_sec", 0.0) for r in rs))
     else:
         cloud_sec = s.get("cloud_total_sec")
-    initial_bytes = int(s.get("initial_upload_bytes", 0) or 0)
-    total_bytes = int(s.get("cumulative_upload_bytes", 0) or 0)
+    comm = _comm_totals(o)
     return {
         "dataset": s.get("dataset"),
         "route": s.get("method"),
@@ -142,10 +189,10 @@ def run_metrics(o):
         "f1_curve": [float(r["f1"]) for r in rs],
         "nll_curve": [r.get("test_loss") for r in rs],
         "val_curve": [r.get("val_acc") for r in rs],
-        "comm_total_bytes": total_bytes,
-        "comm_initial_bytes": initial_bytes,
-        "comm_online_bytes": total_bytes - initial_bytes,
-        "comm_round_bytes": [_round_bytes(r) for r in rs],
+        **comm,
+        "comm_round_bytes": [
+            int(r["sync"]["bytes"]["theoretical_bytes"])
+            if "sync" in r else int(r.get("sync_bytes", 0)) for r in rs],
         "total_steps": int(sum((r.get("cloud") or {}).get("steps", 0)
                                for r in rs)),
         "total_cloud_samples": int(sum(
@@ -190,9 +237,11 @@ def paired_diff(a, b):
 
 
 def curve_matrix(runs):
-    """返回 [N_runs, R] 的曲线矩阵；要求所有 run 轮数一致。"""
+    """返回 [N_runs, R] 的曲线矩阵；所有 run 必须等长且轮次完整。"""
     curves = [run_metrics(o)["acc_curve"] for _, o in runs]
     if not curves:
         return None
-    n = min(len(c) for c in curves)
-    return np.asarray([c[:n] for c in curves], dtype=float)
+    lengths = {len(c) for c in curves}
+    if lengths != {NUM_ROUNDS}:
+        raise ValueError(f"曲线长度不一致/不完整: {sorted(lengths)}")
+    return np.asarray(curves, dtype=float)

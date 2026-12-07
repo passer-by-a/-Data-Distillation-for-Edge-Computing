@@ -1,4 +1,10 @@
-"""生成论文 Figure 1–6：矢量 PDF + PNG 预览。"""
+"""生成论文 Figure 1–6：矢量 PDF + 300 dpi PNG。
+
+所有曲线只从 ``paper_results/raw_runs`` 的原始 run JSON 重建，不读取
+checkpoint，也不需要 GPU。缺少 run/seed/轮次时直接抛错；不截断曲线、
+不挑选 seed、不删除不利结果。阴影与误差条均为 3 个 seed 的样本标准差
+（ddof=1）。
+"""
 import os
 
 import matplotlib
@@ -7,15 +13,16 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 import _common as C
+import _audit
 import _flops as F
 
 plt.rcParams.update({
-    "font.size": 8.5,
+    "font.size": 9,
     "axes.titlesize": 9.5,
     "axes.labelsize": 9,
-    "legend.fontsize": 7.5,
-    "xtick.labelsize": 7.5,
-    "ytick.labelsize": 7.5,
+    "legend.fontsize": 8,
+    "xtick.labelsize": 8,
+    "ytick.labelsize": 8,
     "axes.grid": True,
     "grid.alpha": 0.22,
     "grid.linewidth": 0.5,
@@ -24,45 +31,58 @@ plt.rcParams.update({
     "figure.facecolor": "white",
     "axes.facecolor": "white",
     "savefig.facecolor": "white",
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
 })
 
-COLORS = {
-    "dm_multi": "#0072B2",
-    "exstream": "#009E73",
-    "kip": "#D55E00",
-    "direct_upload_no_base": "#4D4D4D",
-    "direct_upload_base": "#000000",
-    "full": "#0072B2",
-    "frozen_encoder": "#E69F00",
-    "no_alignment": "#009E73",
-    "current_only": "#CC79A7",
+# 色盲友好配色 + 线型 + 稀疏 marker；同一路线在所有图中保持一致。
+STYLE = {
+    "dm_multi": dict(color="#0072B2", ls="-", marker="o"),
+    "exstream": dict(color="#009E73", ls="--", marker="s"),
+    "kip": dict(color="#D55E00", ls="-.", marker="^"),
+    "direct_upload_no_base": dict(color="#4D4D4D", ls=":", marker="v"),
+    "direct_upload_base": dict(color="#000000", ls=(0, (5, 1)), marker="D"),
+    "full": dict(color="#0072B2", ls="-", marker="o"),
+    "frozen_encoder": dict(color="#E69F00", ls="--", marker="s"),
+    "no_alignment": dict(color="#009E73", ls="-.", marker="^"),
+    "current_only": dict(color="#CC79A7", ls=":", marker="v"),
 }
-STYLES = {
-    "dm_multi": "-", "exstream": "-", "kip": "-",
-    "direct_upload_no_base": "--", "direct_upload_base": "-.",
-    "full": "-", "frozen_encoder": "--",
-    "no_alignment": "-.", "current_only": ":",
+LABEL = {
+    "dm_multi": "VAE + DM-Multi",
+    "exstream": "VAE + ExStream",
+    "kip": "VAE + KIP",
+    "direct_upload_no_base": "Direct upload, no Base",
+    "direct_upload_base": "Direct upload + Base",
+    "full": "Full (DM-Multi)",
+    "frozen_encoder": "Frozen encoder",
+    "no_alignment": "Without alignment",
+    "current_only": "Current-batch representatives",
 }
-MARKERS = {"dm_multi": "o", "exstream": "s", "kip": "^",
-           "direct_upload_no_base": "v", "direct_upload_base": "D",
-           "full": "o", "frozen_encoder": "s",
-           "no_alignment": "^", "current_only": "v"}
+MARK_EVERY = 10
+
+
+def _runs(ds, route):
+    runs = C.load_route(ds, route)
+    seeds = sorted(s for s, _ in runs)
+    if seeds != list(C.SEEDS):
+        raise ValueError(f"{ds}/{route}: 需要 seeds {C.SEEDS}，实际 {seeds}")
+    for seed, o in runs:
+        _audit.validate_run(o, ds, route, seed)
+    return runs
 
 
 def _curves(ds, route, key="acc"):
-    runs = C.load_route(ds, route)
+    runs = _runs(ds, route)
     out = []
     for _, o in runs:
         m = C.run_metrics(o)
-        arr = m["acc_curve"] if key == "acc" else (
-            m["nll_curve"] if key == "nll" else m["f1_curve"])
-        if arr:
-            out.append([np.nan if v is None else float(v) for v in arr])
-    if not out:
-        return None, None, 0
-    n = min(len(a) for a in out)
-    a = np.asarray([x[:n] for x in out], dtype=float)
-    return a.mean(0), a.std(0, ddof=1) if len(a) > 1 else np.zeros(n), len(a)
+        arr = {"acc": m["acc_curve"], "nll": m["nll_curve"],
+               "f1": m["f1_curve"]}[key]
+        if len(arr) != C.NUM_ROUNDS:
+            raise ValueError(f"{ds}/{route}: 曲线长度 {len(arr)} != 80")
+        out.append(np.asarray(arr, dtype=float))
+    a = np.asarray(out)
+    return a.mean(0), a.std(0, ddof=1), a
 
 
 def _save(fig, name):
@@ -74,278 +94,388 @@ def _save(fig, name):
     print("figure", base)
 
 
+def _ylim(ax, lo, hi, floor_zero=False):
+    lo, hi = float(lo), float(hi)
+    pad = max(1e-6, 0.05 * (hi - lo))
+    lo, hi = lo - pad, hi + pad
+    if floor_zero:
+        lo = min(0.0, lo)
+    ax.set_ylim(lo, hi)
+
+
+def _plot_curve(ax, x, m, s, route, label=None, lw=1.35):
+    st = STYLE[route]
+    ax.plot(x, m, color=st["color"], ls=st["ls"], lw=lw,
+            marker=st["marker"], markevery=MARK_EVERY, ms=3.0,
+            label=label or LABEL[route])
+    ax.fill_between(x, m - s, m + s, color=st["color"], alpha=0.15,
+                    linewidth=0)
+
+
 def fig_main():
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9), sharey=False)
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.0), sharey=False)
+    routes = ["dm_multi", "exstream", "kip", "direct_upload_base"]
     for j, ds in enumerate(C.DATASETS):
         ax = axes[j]
-        for route in ["dm_multi", "exstream", "kip",
-                      "direct_upload_base"]:
-            m, s, n = _curves(ds, route)
-            if m is None:
-                continue
-            x = np.arange(1, len(m) + 1)
-            ax.plot(x, m, STYLES[route], color=COLORS[route], lw=1.3,
-                    label=C.LABELS[route])
-            ax.fill_between(x, m - s, m + s, color=COLORS[route], alpha=0.14,
-                            linewidth=0)
-        ax.set_title(ds.replace("cifar", "CIFAR-"))
+        vals = []
+        x = np.arange(C.NUM_ROUNDS)
+        for route in routes:
+            m, s, _ = _curves(ds, route)
+            _plot_curve(ax, x, m, s, route)
+            vals += [float((m - s).min()), float((m + s).max())]
+        _ylim(ax, min(vals), max(vals))
+        ax.set_xlim(0, C.NUM_ROUNDS - 1)
+        ax.set_xticks([0, 20, 40, 60, 79])
         ax.set_xlabel("Streaming round")
-        ax.set_xlim(1, C.NUM_ROUNDS)
-        ax.set_ylim(0, 100)
-        ax.grid(alpha=0.22)
-    axes[0].set_ylabel("Online test accuracy (%)")
+        ax.set_title(f"({chr(97 + j)}) {ds.replace('cifar', 'CIFAR-')}")
+        ax.grid(axis="both", alpha=0.22)
+    axes[0].set_ylabel("Round-end test accuracy (%)")
     h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=3, frameon=False)
-    fig.tight_layout(rect=(0, 0.12, 1, 1))
+    fig.legend(h, l, loc="lower center", ncol=4, frameon=False,
+               bbox_to_anchor=(0.5, -0.02))
+    fig.tight_layout(rect=(0, 0.10, 1, 1))
     _save(fig, "fig1_main_online_accuracy")
 
 
 def fig_ablation():
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9), sharey=False)
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.0), sharey=False)
+    routes = ["full", "frozen_encoder", "no_alignment", "current_only"]
     for j, ds in enumerate(C.DATASETS):
         ax = axes[j]
-        for route in ["full", "frozen_encoder", "no_alignment",
-                      "current_only"]:
-            m, s, n = _curves(ds, route)
-            if m is None:
-                continue
-            x = np.arange(1, len(m) + 1)
-            ax.plot(x, m, STYLES[route], color=COLORS[route], lw=1.3,
-                    label=route)
-            ax.fill_between(x, m - s, m + s, color=COLORS[route],
-                            alpha=0.13, linewidth=0)
-        ax.set_title(ds.replace("cifar", "CIFAR-"))
+        vals = []
+        x = np.arange(C.NUM_ROUNDS)
+        for route in routes:
+            m, s, _ = _curves(ds, route)
+            _plot_curve(ax, x, m, s, route)
+            vals += [float((m - s).min()), float((m + s).max())]
+        _ylim(ax, min(vals), max(vals))
+        ax.set_xlim(0, C.NUM_ROUNDS - 1)
+        ax.set_xticks([0, 20, 40, 60, 79])
         ax.set_xlabel("Streaming round")
-        ax.set_xlim(1, C.NUM_ROUNDS)
-    axes[0].set_ylabel("Online test accuracy (%)")
+        ax.set_title(f"({chr(97 + j)}) {ds.replace('cifar', 'CIFAR-')}")
+    axes[0].set_ylabel("Round-end test accuracy (%)")
     h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=4, frameon=False)
-    fig.tight_layout(rect=(0, 0.12, 1, 1))
+    fig.legend(h, l, loc="lower center", ncol=2, frameon=False,
+               bbox_to_anchor=(0.5, -0.02))
+    fig.tight_layout(rect=(0, 0.16, 1, 1))
     _save(fig, "fig2_ablation_curves")
 
 
 def _align_series(ds):
-    before, after, rounds = [], [], None
+    """按真实 round 对齐 3 个 seed 的 before/after 锚点误差。"""
     per_seed = {}
     for seed in C.SEEDS:
         o = C.load_run(ds, "full", seed)
         if o is None:
-            continue
-        rr = []
+            raise FileNotFoundError(f"缺少 full/{ds}/seed{seed}")
+        _audit.validate_run(o, ds, "full", seed)
+        d = {}
         for r in o["rounds"]:
-            if int(r.get("round", -1)) < 0 or not r.get("vae_updated"):
+            t = int(r.get("round", -1))
+            if t < 0 or not r.get("vae_updated"):
                 continue
             al = r.get("alignment") or {}
             if al.get("method") != "diagonal_affine":
                 continue
-            rr.append((int(r["round"]), float(al["no_align_heldout_mse"]),
-                       float(al["heldout_mse"])))
-        if rr:
-            per_seed[seed] = rr
-    if not per_seed:
-        return None
-    rounds = [x[0] for x in next(iter(per_seed.values()))]
-    b = np.asarray([[x[1] for x in v] for v in per_seed.values()])
-    a = np.asarray([[x[2] for x in v] for v in per_seed.values()])
-    return rounds, b, a
+            d[t] = (float(al["no_align_heldout_mse"]),
+                    float(al["heldout_mse"]))
+        if not d:
+            raise ValueError(f"{ds}/seed{seed}: 没有对齐诊断")
+        per_seed[seed] = d
+    sets = [set(v) for v in per_seed.values()]
+    if not (sets[0] == sets[1] == sets[2]):
+        raise ValueError(f"{ds}: 三个 seed 的 encoder 更新轮不一致")
+    rounds = sorted(sets[0])
+    b = np.asarray([[per_seed[s][t][0] for t in rounds] for s in C.SEEDS])
+    a = np.asarray([[per_seed[s][t][1] for t in rounds] for s in C.SEEDS])
+    return np.asarray(rounds), b, a
 
 
 def _paired_curve(ds):
-    full = {s: o for s, o in C.load_route(ds, "full")}
-    noal = {s: o for s, o in C.load_route(ds, "no_alignment")}
-    seeds = sorted(set(full) & set(noal))
-    if not seeds:
-        return None, None, None
-    n = min(len([r for r in full[s]["rounds"] if int(r["round"]) >= 0])
-            for s in seeds)
-    diffs, up = [], []
-    for s in seeds:
-        rf = [r for r in full[s]["rounds"] if int(r["round"]) >= 0][:n]
-        rn = [r for r in noal[s]["rounds"] if int(r["round"]) >= 0][:n]
-        diffs.append([float(a["acc"]) - float(b["acc"])
-                      for a, b in zip(rf, rn)])
-        up = [bool(a.get("vae_updated")) for a in rf]
-    d = np.asarray(diffs)
-    return d.mean(0), d.std(0, ddof=1) if len(d) > 1 else np.zeros(n), up
+    """逐 seed 配对差 full - no_alignment；按真实 round 对齐。"""
+    full, noal, up = {}, {}, {}
+    for seed in C.SEEDS:
+        of = C.load_run(ds, "full", seed)
+        on = C.load_run(ds, "no_alignment", seed)
+        if of is None or on is None:
+            raise FileNotFoundError(f"缺少 full/no_alignment {ds}/{seed}")
+        _audit.validate_run(of, ds, "full", seed)
+        _audit.validate_run(on, ds, "no_alignment", seed)
+        full[seed] = {int(r["round"]): float(r["acc"])
+                      for r in of["rounds"] if int(r["round"]) >= 0}
+        noal[seed] = {int(r["round"]): float(r["acc"])
+                      for r in on["rounds"] if int(r["round"]) >= 0}
+        up[seed] = {int(r["round"]) for r in of["rounds"]
+                    if int(r.get("round", -1)) >= 0 and r.get("vae_updated")}
+    for seed in C.SEEDS:
+        if set(full[seed]) != set(noal[seed]):
+            raise ValueError(f"{ds}/seed{seed}: full 与 no_alignment 轮次不同")
+    rounds = sorted(full[C.SEEDS[0]])
+    if rounds != list(range(C.NUM_ROUNDS)):
+        raise ValueError(f"{ds}: 轮次不是完整的 0..79")
+    if not (up[C.SEEDS[0]] == up[C.SEEDS[1]] == up[C.SEEDS[2]]):
+        raise ValueError(f"{ds}: 三个 seed 的 encoder 更新轮不一致")
+    d = np.asarray([[full[s][t] - noal[s][t] for t in rounds]
+                    for s in C.SEEDS])
+    return (np.asarray(rounds), d.mean(0), d.std(0, ddof=1),
+            up[C.SEEDS[0]])
 
 
 def fig_alignment():
-    fig, axes = plt.subplots(2, 2, figsize=(7.2, 4.6), sharex="col")
+    fig, axes = plt.subplots(2, 2, figsize=(7.2, 4.8), sharex="col")
     for j, ds in enumerate(C.DATASETS):
-        ser = _align_series(ds)
+        rounds, b, a = _align_series(ds)
+        x = rounds
         ax = axes[0, j]
-        if ser is not None:
-            rounds, b, a = ser
-            x = np.asarray(rounds) + 1
-            ax.plot(x, b.mean(0), "o-", color="#D55E00", lw=1.2, ms=3,
-                    label="before alignment")
-            ax.plot(x, a.mean(0), "s-", color="#0072B2", lw=1.2, ms=3,
-                    label="after alignment")
-            ax.set_title(ds.replace("cifar", "CIFAR-"))
-            ax.set_ylabel("Held-out anchor MSE")
-            ax.set_yscale("log")
-        md, sd, up = _paired_curve(ds)
+        mb, sb = b.mean(0), b.std(0, ddof=1)
+        ma, sa = a.mean(0), a.std(0, ddof=1)
+        ax.plot(x, mb, color="#D55E00", ls="--", marker="o",
+                markevery=MARK_EVERY, ms=2.8, lw=1.2,
+                label="Before alignment")
+        ax.fill_between(x, mb - sb, mb + sb, color="#D55E00", alpha=0.13,
+                        linewidth=0)
+        ax.plot(x, ma, color="#0072B2", ls="-", marker="s",
+                markevery=MARK_EVERY, ms=2.8, lw=1.2,
+                label="After alignment")
+        ax.fill_between(x, ma - sa, ma + sa, color="#0072B2", alpha=0.15,
+                        linewidth=0)
+        _ylim(ax, min((mb - sb).min(), (ma - sa).min()),
+              max((mb + sb).max(), (ma + sa).max()), floor_zero=True)
+        ax.set_title(f"({chr(97 + j)}) {ds.replace('cifar', 'CIFAR-')}: "
+                     "held-out anchor MSE")
+        ax.set_ylabel("Held-out anchor MSE (linear)")
+        if j == 0:
+            ax.legend(frameon=False, loc="upper right", fontsize=8)
         ax = axes[1, j]
-        if md is not None:
-            x = np.arange(1, len(md) + 1)
-            ax.axhline(0, color="0.5", lw=0.8)
-            ax.plot(x, md, "-", color="#0072B2", lw=1.1)
-            ax.fill_between(x, md - sd, md + sd, color="#0072B2",
-                            alpha=0.15, linewidth=0)
-            ux = x[[i for i, v in enumerate(up) if v]]
-            ax.plot(ux, md[[i for i, v in enumerate(up) if v]], "o",
-                    color="#D55E00", ms=3, label="encoder update round")
-            ax.set_xlabel("Streaming round")
-            ax.set_ylabel("Full $-$ no-alignment acc. (pp)")
-            ax.legend(frameon=False, loc="best")
+        xr, md, sd, up = _paired_curve(ds)
+        ax.axhline(0, color="0.45", lw=0.8)
+        ax.plot(xr, md, color="#0072B2", ls="-", lw=1.1,
+                marker="o", markevery=MARK_EVERY, ms=2.6,
+                label="Full $-$ without alignment")
+        ax.fill_between(xr, md - sd, md + sd, color="#0072B2", alpha=0.15,
+                        linewidth=0, label="±1 sample std")
+        upd = sorted(up)
+        mark = upd[::max(1, len(upd) // 5)]
+        ax.plot(mark, [md[int(t)] for t in mark], linestyle="none",
+                marker="|", color="#D55E00", ms=8, mew=1.2,
+                label="Encoder update round")
+        _ylim(ax, min(0.0, (md - sd).min()), max(0.0, (md + sd).max()),
+              floor_zero=False)
+        ax.set_xlim(0, C.NUM_ROUNDS - 1)
+        ax.set_xticks([0, 20, 40, 60, 79])
+        ax.set_xlabel("Streaming round")
+        ax.set_ylabel("Full − without-alignment\naccuracy (pp)",
+                      fontsize=8.5, labelpad=2)
+        ax.set_title(f"({chr(99 + j)}) "
+                     f"{ds.replace('cifar', 'CIFAR-')}: paired difference")
+    fig.tight_layout()
     fig.tight_layout()
     _save(fig, "fig3_alignment")
 
 
-def _cum_bytes(o, include_base=True):
-    ent = o["communication"]["entries"]
-    xs, ys, total = [], [], 0.0
+def _cum_comm(o):
+    """累加 application-message content bytes；返回 (round, MB, total)。"""
+    ent = sorted(o["communication"]["entries"], key=lambda e: int(e["round"]))
+    total = 0
+    pts = {}
+    has_initial = False
     for e in ent:
         r = int(e["round"])
-        if not include_base and r < 0:
-            continue
-        total += float(e["breakdown"]["features"]) / 1e6
-        xs.append(r + 1)      # Base 上传 r=-1 → x=0；线上 r=0 → x=1
-        ys.append(total)
-    return np.asarray(xs), np.asarray(ys)
+        total += int(e["theoretical_bytes"])
+        x = 0 if r < 0 else r + 1
+        has_initial = has_initial or r < 0
+        pts[x] = total / 1e6
+    if not has_initial:
+        pts[0] = 0.0
+    xs = sorted(pts)
+    ys = [pts[x] for x in xs]
+    if total != int(o["summary"]["cumulative_upload_bytes"]):
+        raise ValueError("Fig.4 末端与 summary 累计通信不一致")
+    return np.asarray(xs, dtype=float), np.asarray(ys), total / 1e6
 
 
 def fig_comm():
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9))
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.0))
+    latent = ["dm_multi", "exstream", "kip"]
     for j, ds in enumerate(C.DATASETS):
         ax = axes[j]
-        routes = [("dm_multi", "VAE latent (3 methods)"),
-                  ("direct_upload_no_base",
-                   "Direct, no Base (= Base online-only)"),
-                  ("direct_upload_base", "Direct + Base (full)")]
-        for route, lab in routes:
-            runs = C.load_route(ds, route)
-            if not runs:
-                continue
-            curves = [_cum_bytes(o, True) for _, o in runs]
-            n = min(len(y) for _, y in curves)
-            x = curves[0][0][:n]
-            y = np.asarray([c[1][:n] for c in curves])
-            ax.plot(x, y.mean(0), "-" if route == "dm_multi" else
-                    ("--" if route == "direct_upload_no_base" else "-."),
-                    color=COLORS[route], lw=1.3, label=lab)
-        ax.set_title(ds.replace("cifar", "CIFAR-"))
+        # 三个潜空间方法的通信几乎重合；同色不同线型，只给一个图例项。
+        first = True
+        for route in latent:
+            curves = [_cum_comm(o) for _, o in _runs(ds, route)]
+            x = curves[0][0]
+            for c in curves:
+                if not np.array_equal(c[0], x):
+                    raise ValueError(f"{ds}/{route}: 通信轮次不一致")
+            y = np.asarray([c[1] for c in curves])
+            ax.plot(x, y.mean(0), color="#0072B2",
+                    ls=STYLE[route]["ls"], lw=1.25,
+                    label=("VAE latent (DM / ExStream / KIP)"
+                           if first else None))
+            if first:
+                ax.annotate(f"{y.mean(0)[-1]:.1f} MB",
+                            xy=(x[-1], y.mean(0)[-1]),
+                            xytext=(-3, 4), textcoords="offset points",
+                            ha="right", fontsize=8)
+            first = False
+        for route in ("direct_upload_no_base", "direct_upload_base"):
+            curves = [_cum_comm(o) for _, o in _runs(ds, route)]
+            x = curves[0][0]
+            y = np.asarray([c[1] for c in curves])
+            ax.plot(x, y.mean(0), color=STYLE[route]["color"],
+                    ls=STYLE[route]["ls"], lw=1.35,
+                    label=LABEL[route])
+            ax.annotate(f"{y.mean(0)[-1]:.1f} MB",
+                        xy=(x[-1], y.mean(0)[-1]),
+                        xytext=(-3, 4), textcoords="offset points",
+                        ha="right", fontsize=8)
+        ax.set_xlim(0, C.NUM_ROUNDS)
+        ax.set_xticks([0, 20, 40, 60, 80])
         ax.set_xlabel("Streaming round (0 = Base upload)")
-        ax.set_ylabel("Cumulative uplink payload (MB)")
-        ax.grid(alpha=0.22)
+        ax.set_ylabel("Cumulative application-message\ncontent (MB)")
+        ax.set_title(f"({chr(97 + j)}) {ds.replace('cifar', 'CIFAR-')}")
     h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=3, frameon=False)
-    fig.tight_layout(rect=(0, 0.12, 1, 1))
+    fig.legend(h, l, loc="lower center", ncol=3, frameon=False,
+               bbox_to_anchor=(0.5, -0.02))
+    fig.tight_layout(rect=(0, 0.10, 1, 1))
     _save(fig, "fig4_cumulative_communication")
 
 
-def _flops_mean(ds, route, units):
+STAGE_ORDER = ["base_model", "init_encode", "init_rep_build",
+               "cloud_init_fit", "online_vae_train", "online_encode",
+               "alignment", "rep_update", "online_cloud"]
+STAGE_LABEL = {
+    "base_model": "Base model training",
+    "init_encode": "Initial encoding",
+    "init_rep_build": "KMeans representative build",
+    "cloud_init_fit": "Cloud initial fitting",
+    "online_vae_train": "Online VAE training",
+    "online_encode": "Online encoding (current + replay)",
+    "alignment": "Alignment (anchors + fit)",
+    "rep_update": "Representative update",
+    "online_cloud": "Cloud training",
+}
+STAGE_COLOR = {
+    "base_model": "#4C72B0",
+    "init_encode": "#A6CEE3",
+    "init_rep_build": "#B2DF8A",
+    "cloud_init_fit": "#33A02C",
+    "online_vae_train": "#FB9A99",
+    "online_encode": "#E31A1C",
+    "alignment": "#FDBF6F",
+    "rep_update": "#CAB2D6",
+    "online_cloud": "#FF7F00",
+}
+ONLINE_STAGES = ["online_encode", "alignment", "rep_update", "online_cloud"]
+
+
+def _flops_stage_means(ds, route, units):
     vals = []
-    for _, o in C.load_route(ds, route):
+    for _, o in _runs(ds, route):
         f = (F.flops_raw(o, units)
              if route in ("direct_upload_no_base", "direct_upload_base")
              else F.flops_vae(o, units))
         vals.append(f)
-    if not vals:
-        return None
-    keys = ["base_model", "cloud_init_fit", "online_vae_train",
-            "online_encode", "alignment", "rep_update", "online_cloud"]
-    return {k: float(np.mean([v[k] for v in vals])) / 1e12 for k in keys}
+    out = {}
+    for k in F.STAGES + ("total",):
+        arr = [v.get(k) for v in vals]
+        if any(a is None for a in arr):
+            raise ValueError(f"{ds}/{route}: FLOPs 缺少阶段 {k}")
+        out[k] = float(np.mean(arr)) / 1e12
+    if out["total"] <= 0:
+        raise ValueError(f"{ds}/{route}: total FLOPs 非正")
+    return out
+
+
+def _stacked(ax, x, data, routes, stages, annotate=True):
+    bottom = np.zeros(len(routes))
+    for k in stages:
+        vals = np.asarray([data[r][k] for r in routes])
+        ax.bar(x, vals, 0.62, bottom=bottom, color=STAGE_COLOR[k],
+               label=STAGE_LABEL[k], edgecolor="white", linewidth=0.4)
+        bottom += vals
+    if annotate:
+        for i, v in enumerate(bottom):
+            txt = f"{v:.1f}" if v < 100 else f"{v:.0f}"
+            ax.text(x[i], v, txt, ha="center", va="bottom", fontsize=8)
+    ax.set_xticks(x)
+    ax.set_xticklabels([{ "dm_multi": "DM", "exstream": "ExStream",
+                         "kip": "KIP", "direct_upload_no_base": "Direct",
+                         "direct_upload_base": "Direct+Base"}[r]
+                        for r in routes], rotation=18, ha="right")
+    ax.grid(axis="y", alpha=0.22)
+    ax.set_axisbelow(True)
+    return bottom
 
 
 def fig_compute(units):
     routes = ["dm_multi", "exstream", "kip",
               "direct_upload_no_base", "direct_upload_base"]
-    comps = ["base_model", "online_vae_train", "online_encode",
-             "alignment", "rep_update", "online_cloud"]
-    labels = ["Base model training", "Online VAE update",
-              "Encoding (current/replay)", "Alignment (anchors + fit)",
-              "Representative update", "Cloud training"]
-    colors = ["#4C72B0", "#55A868", "#C44E52", "#8C8C8C", "#8172B2",
-              "#CCB974"]
-    fig, axes = plt.subplots(2, 2, figsize=(7.4, 5.2),
-                             gridspec_kw={"height_ratios": [1.35, 1]})
+    fig, axes = plt.subplots(2, 2, figsize=(7.2, 5.6),
+                             gridspec_kw={"height_ratios": [1.3, 1]})
     x = np.arange(len(routes))
     for j, ds in enumerate(C.DATASETS):
-        data = {r: _flops_mean(ds, r, units) for r in routes}
+        data = {r: _flops_stage_means(ds, r, units) for r in routes}
         ax = axes[0, j]
-        bottom = np.zeros(len(routes))
-        for k, lab, col in zip(comps, labels, colors):
-            vals = np.asarray([data[r][k] if data[r] else 0 for r in routes])
-            ax.bar(x, vals, 0.62, bottom=bottom, color=col, label=lab,
-                   edgecolor="white", linewidth=0.4)
-            bottom += vals
-        ax.set_xticks(x)
-        ax.set_xticklabels([C.LABELS[r].replace("VAE + ", "")
-                            for r in routes], rotation=25, ha="right")
+        tot = _stacked(ax, x, data, routes, STAGE_ORDER)
         ax.set_ylabel("Cumulative compute (TFLOPs)")
-        ax.set_title(ds.replace("cifar", "CIFAR-") + " — full")
-        ax.grid(axis="y", alpha=0.22)
-        ax.set_axisbelow(True)
-
+        ax.set_title(f"({chr(97 + j)}) "
+                     f"{ds.replace('cifar', 'CIFAR-')} — full", fontsize=9)
+        ax.set_ylim(0, float(tot.max()) * 1.16)
         ax = axes[1, j]
-        online = ["online_vae_train", "online_encode", "alignment",
-                  "rep_update", "online_cloud"]
-        labels2 = ["Online VAE update", "Encoding", "Alignment",
-                   "Representative update", "Cloud training"]
-        colors2 = ["#55A868", "#C44E52", "#8C8C8C", "#8172B2", "#CCB974"]
-        bottom = np.zeros(len(routes))
-        for k, lab, col in zip(online, labels2, colors2):
-            vals = np.asarray([data[r][k] if data[r] else 0 for r in routes])
-            ax.bar(x, vals, 0.62, bottom=bottom, color=col, label=lab,
-                   edgecolor="white", linewidth=0.4)
-            bottom += vals
-        ax.set_xticks(x)
-        ax.set_xticklabels([C.LABELS[r].replace("VAE + ", "")
-                            for r in routes], rotation=25, ha="right")
-        ax.set_ylabel("Online compute (TFLOPs)")
-        ax.set_title(ds.replace("cifar", "CIFAR-") + " — online only")
-        ax.grid(axis="y", alpha=0.22)
-        ax.set_axisbelow(True)
-    h1, l1 = axes[0, 0].get_legend_handles_labels()
-    fig.legend(h1, l1, loc="lower center", ncol=3,
-               frameon=False, fontsize=7)
-    fig.tight_layout(rect=(0, 0.10, 1, 1))
+        tot2 = _stacked(ax, x, data, routes, ONLINE_STAGES)
+        ax.set_ylabel("Online compute excl. VAE (TFLOPs)")
+        ax.set_title(f"({chr(99 + j)}) "
+                     f"{ds.replace('cifar', 'CIFAR-')} — online stages "
+                     "excl. VAE", fontsize=9)
+        ax.set_ylim(0, float(tot2.max()) * 1.18)
+    h, l = axes[0, 0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=3, frameon=False,
+               bbox_to_anchor=(0.5, -0.03))
+    fig.tight_layout(rect=(0, 0.13, 1, 1))
     _save(fig, "fig5_staged_compute")
 
 
 def fig_budget():
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9))
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.1))
+    markers = {"245": "o", "490": "s", "980": "^"}
     for j, ds in enumerate(C.DATASETS):
         ax = axes[j]
-        for label, route in [("245", "m245"), ("490", "m490"),
-                             ("980", "m980")]:
-            runs = C.load_route(ds, route)
-            if not runs:
-                continue
-            xs = [C.run_metrics(o)["comm_total_bytes"] / 1e6 for _, o in runs]
+        for label, route in (("245", "m245"), ("490", "m490"),
+                             ("980", "m980")):
+            runs = _runs(ds, route)
+            xs = [C.run_metrics(o)["comm_total_bytes"] / 1e6
+                  for _, o in runs]
             ys = [C.run_metrics(o)["online_avg"] for _, o in runs]
-            xm, xs_ = C.mean_std(xs)
-            ym, ys_ = C.mean_std(ys)
-            ax.errorbar(xm, ym, xerr=xs_, yerr=ys_, fmt="o",
-                        color="#0072B2", ms=4, capsize=2, lw=1)
+            xm, xsd = C.mean_std(xs)
+            ym, ysd = C.mean_std(ys)
+            ax.errorbar(xm, ym, xerr=xsd, yerr=ysd, fmt=markers[label],
+                        color="#0072B2", ms=5, capsize=2, lw=1,
+                        label=f"M={label} (VAE + MLP)")
+            ax.scatter(xs, ys, s=11, color="#0072B2", alpha=0.65,
+                       edgecolors="white", linewidths=0.4, zorder=3)
             ax.annotate(f"M={label}", (xm, ym), textcoords="offset points",
-                        xytext=(4, 5), fontsize=7)
-        ref = C.load_route(ds, "direct_upload_base")
-        if ref:
-            xs = [C.run_metrics(o)["comm_total_bytes"] / 1e6 for _, o in ref]
-            ys = [C.run_metrics(o)["online_avg"] for _, o in ref]
-            xm, xs_ = C.mean_std(xs)
-            ym, ys_ = C.mean_std(ys)
-            ax.errorbar(xm, ym, xerr=xs_, yerr=ys_, fmt="*",
-                        color="#4D4D4D", ms=9, capsize=2, lw=1,
-                        label="Direct upload + Base (different route)")
-            ax.legend(frameon=False, loc="best")
-        ax.set_title(ds.replace("cifar", "CIFAR-"))
-        ax.set_xlabel("Cumulative uplink (MB)")
+                        xytext=(5, 5), fontsize=8)
+        runs = _runs(ds, "direct_upload_base")
+        xs = [C.run_metrics(o)["comm_total_bytes"] / 1e6 for _, o in runs]
+        ys = [C.run_metrics(o)["online_avg"] for _, o in runs]
+        xm, xsd = C.mean_std(xs)
+        ym, ysd = C.mean_std(ys)
+        ax.errorbar(xm, ym, xerr=xsd, yerr=ysd, fmt="*", color="#4D4D4D",
+                    ms=10, capsize=2, lw=1, label="Direct + Base")
+        ax.scatter(xs, ys, s=14, color="#4D4D4D", alpha=0.7,
+                   edgecolors="white", linewidths=0.4, zorder=3)
+        ax.annotate("Direct + Base\n(small ResNet)", (xm, ym),
+                    textcoords="offset points", xytext=(-8, 10),
+                    ha="right", fontsize=8)
+        ax.set_xlabel("Cumulative application-message content (MB)")
         ax.set_ylabel("Online average accuracy (%)")
+        ax.set_title(f"({chr(97 + j)}) {ds.replace('cifar', 'CIFAR-')}")
         ax.grid(alpha=0.22)
-    fig.tight_layout()
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=4, frameon=False,
+               bbox_to_anchor=(0.5, -0.02))
+    fig.tight_layout(rect=(0, 0.11, 1, 1))
     _save(fig, "fig6_budget_tradeoff")
 
 

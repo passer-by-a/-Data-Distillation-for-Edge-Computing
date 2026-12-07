@@ -9,11 +9,42 @@ import numpy as np
 
 import _common as C
 import _flops as F
+import _audit
 
 MAIN_ROUTES = ["dm_multi", "exstream", "kip",
                "direct_upload_no_base", "direct_upload_base"]
 ABLATIONS = ["full", "frozen_encoder", "no_alignment", "current_only"]
 BUDGETS = [("245", "m245"), ("490", "m490"), ("980", "m980")]
+EXPORT_VERSION = "paper_export_v2"
+EXPERIMENT_NEW_VERSION = "paper_run_2026-12-07"
+EXPERIMENT_NEW_COMMIT = "6f622bf"
+EXPERIMENT_NEW_PATCH = (
+    "paper_results/patches/experiment_code_6f622bf_to_e696d96.patch")
+LEGACY_ROUTES = {"dm_multi", "kip", "full", "m490"}
+
+
+def _experiment_meta(route):
+    if route in LEGACY_ROUTES:
+        return {"experiment_version": "legacy_unknown",
+                "experiment_commit": "",
+                "experiment_dirty": "",
+                "experiment_patch": "",
+                "experiment_note": "早于 paper_results 打包；精确工作区状态未记录"}
+    return {"experiment_version": EXPERIMENT_NEW_VERSION,
+            "experiment_commit": EXPERIMENT_NEW_COMMIT,
+            "experiment_dirty": "true",
+            "experiment_patch": EXPERIMENT_NEW_PATCH,
+            "experiment_note": "与 e696d96 训练代码一致；dirty 补丁可恢复"}
+
+
+def _scripts_sha1():
+    import glob
+    h = hashlib.sha1()
+    for p in sorted(glob.glob(os.path.join(C.OUT, "scripts", "*.py"))):
+        h.update(os.path.basename(p).encode())
+        with open(p, "rb") as f:
+            h.update(f.read())
+    return h.hexdigest()[:12]
 
 
 def _repo_git():
@@ -39,7 +70,12 @@ def _write_csv(path, rows, fields=None):
         with open(path, "w", newline="", encoding="utf-8") as f:
             f.write("")
         return
-    fields = fields or list(rows[0].keys())
+    if fields is None:
+        fields = []
+        for r in rows:
+            for k in r:
+                if k not in fields:
+                    fields.append(k)
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
@@ -96,8 +132,8 @@ def _tex_table(caption, label, header, rows):
 
 
 def collect_runs(units):
-    """返回 (per_seed_rows, objects, flops_by_key)。"""
-    rows, objs, flops = [], {}, {}
+    """返回 (per_seed_rows, objects, flops_by_key, manifest_rows, details)。"""
+    rows, objs, flops, details = [], {}, {}, []
     commit, dirty, diff_sha = _repo_git()
     variants = []
     for r in MAIN_ROUTES:
@@ -112,7 +148,9 @@ def collect_runs(units):
             for seed in C.SEEDS:
                 o = C.load_run(ds, route, seed)
                 if o is None:
-                    continue
+                    raise FileNotFoundError(
+                        f"缺少 run: {ds}/{route}/seed{seed}")
+                _audit.validate_run(o, ds, route, seed)
                 path = (C.raw_path(ds, C.TAGS[route], seed)
                         if route in ("direct_upload_no_base",
                                      "direct_upload_base")
@@ -126,16 +164,29 @@ def collect_runs(units):
                 m["route_key"] = route
                 m["kind"] = kind
                 m["run_id"] = f"{ds}_{route}_seed{seed}"
-                # FLOPs
-                f = (F.flops_raw(o, units)
+                m.update(_experiment_meta(route))
+                # FLOPs：detail 保留 DM 填充行数/有效代表数、ExStream
+                # 插入合并数、KIP support/target 等可复核计数。
+                detail = {}
+                f = (F.flops_raw(o, units, detail)
                      if route in ("direct_upload_no_base", "direct_upload_base")
-                     else F.flops_vae(o, units))
+                     else F.flops_vae(o, units, detail))
+                detail.update({
+                    "run_id": m["run_id"], "path": m["path"],
+                    "seed": seed, "kind": kind})
+                details.append(detail)
                 for k, v in f.items():
                     m[f"flops_{k}_t"] = v / 1e12
                 m["complete"] = C.is_complete(o)
-                m["code_commit"] = commit
-                m["code_dirty"] = dirty
-                m["code_diff_sha1"] = diff_sha
+                m["known_issue"] = (
+                    "C100 current_only r79 used pre-fix q>n resampling; "
+                    "final-round metrics affected; no exact r78 state, "
+                    "full 80-round rerun required for seeds 42/43/44"
+                    if (ds == "cifar100" and route == "current_only")
+                    else "")
+                m["export_commit"] = commit
+                m["export_worktree_dirty"] = dirty
+                m["export_diff_sha1"] = diff_sha
                 rows.append(m)
                 objs[(ds, route, seed)] = o
                 flops[(ds, route, seed)] = f
@@ -148,7 +199,7 @@ def collect_runs(units):
                     rec = dict(m)
                     rec["roles"] = f"{kind}:{role}"
                     seen_run_ids[key] = rec
-    return rows, objs, flops, seen_run_ids
+    return rows, objs, flops, seen_run_ids, details
 
 
 def write_manifest(per_run, units):
@@ -165,9 +216,15 @@ def write_manifest(per_run, units):
             "method": m["route"],
             "variant": m["route_key"],
             "seed": m["seed"],
-            "git_commit": commit,
-            "git_dirty": dirty,
-            "git_diff_sha1": diff_sha,
+            "experiment_version": m.get("experiment_version"),
+            "experiment_commit": m.get("experiment_commit"),
+            "experiment_dirty": m.get("experiment_dirty"),
+            "experiment_patch": m.get("experiment_patch"),
+            "experiment_note": m.get("experiment_note"),
+            "export_version": EXPORT_VERSION,
+            "export_commit": commit,
+            "export_worktree_dirty": dirty,
+            "export_scripts_sha1": _scripts_sha1(),
             "config_sha1": _sha1_json(cfg),
             "config_path": f"configs/main/{m['dataset']}.yaml",
             "stream_id": m["stream_sha1"],
@@ -175,6 +232,7 @@ def write_manifest(per_run, units):
             "end_round": (m["n_rounds"] - 1) if m["n_rounds"] else None,
             "num_rounds": m["n_rounds"],
             "status": "complete" if m["complete"] else "incomplete",
+            "known_issue": m.get("known_issue", ""),
             "result_path": m["path"],
             "wall_sec": m["wall_sec"],
         })
@@ -204,11 +262,21 @@ def main_table(rows):
                    "final_nll": g("final_nll"),
                    "final_val_acc": g("final_val_acc"),
                    "comm_mb": _ms([r["comm_total_bytes"] / 1e6 for r in rr]),
+                   "comm_app_message_mb": _ms([
+                       r["comm_total_bytes"] / 1e6 for r in rr]),
                    "init_mb": _ms([r["comm_initial_bytes"] / 1e6 for r in rr]),
+                   "init_app_message_mb": _ms([
+                       r["comm_initial_bytes"] / 1e6 for r in rr]),
+                   "comm_features_mb": _ms([
+                       r["comm_features_bytes"] / 1e6 for r in rr]),
+                   "comm_file_mb": _ms([
+                       r["comm_file_bytes"] / 1e6 for r in rr]),
                    "total_tflops": g("flops_total_t"),
                    "online_tflops": _ms([
                        r["flops_total_t"] - r["flops_base_model_t"]
-                       - r["flops_cloud_init_fit_t"] for r in rr]),
+                       - r["flops_cloud_init_fit_t"]
+                       - r["flops_init_encode_t"]
+                       - r["flops_init_rep_build_t"] for r in rr]),
                    "wall_sec": g("wall_sec"),
                    "peak_gb": g("peak_gpu_gb")}
             out.append(rec)
@@ -228,6 +296,10 @@ def ablation_table(rows):
                 continue
             seeds = sorted(set(rr) & set(full))
             rec = {"dataset": ds, "group": route, "n": len(rr)}
+            rec["known_issue"] = (
+                "C100 current_only r79 affected by pre-fix q>n resampling; "
+                "full 80-round rerun required"
+                if (ds == "cifar100" and route == "current_only") else "")
             for key in ("online_avg", "final_acc", "final_f1", "final_nll"):
                 m, s = _ms([rr[x].get(key) for x in rr])
                 rec[f"{key}_mean"], rec[f"{key}_std"] = m, s
@@ -260,6 +332,8 @@ def budget_table(rows):
                 "final_f1": g("final_f1"),
                 "final_nll": g("final_nll"),
                 "comm_mb": _ms([r["comm_total_bytes"] / 1e6 for r in rr]),
+                "comm_app_message_mb": _ms([
+                    r["comm_total_bytes"] / 1e6 for r in rr]),
                 "total_steps": _ms([r["total_steps"] for r in rr]),
                 "cloud_samples": _ms([r["total_cloud_samples"] for r in rr]),
                 "total_tflops": g("flops_total_t"),
@@ -280,19 +354,31 @@ def resource_table(rows):
                 continue
             g = lambda k: _ms([r.get(k) for r in rr])
             rec = {"dataset": ds, "route": route, "n": len(rr)}
-            for k in ("flops_base_model_t", "flops_cloud_init_fit_t",
+            for k in ("flops_base_model_t", "flops_init_encode_t",
+                      "flops_init_rep_build_t", "flops_cloud_init_fit_t",
                       "flops_online_vae_train_t", "flops_online_encode_t",
                       "flops_alignment_t", "flops_rep_update_t",
                       "flops_online_cloud_t", "flops_total_t"):
                 rec[k] = g(k)
             rec["init_tflops"] = _ms([
                 r["flops_base_model_t"] + r["flops_cloud_init_fit_t"]
+                + r["flops_init_encode_t"] + r["flops_init_rep_build_t"]
                 for r in rr])
             rec["online_tflops"] = _ms([
                 r["flops_total_t"] - r["flops_base_model_t"]
-                - r["flops_cloud_init_fit_t"] for r in rr])
+                - r["flops_cloud_init_fit_t"] - r["flops_init_encode_t"]
+                - r["flops_init_rep_build_t"] for r in rr])
             rec["init_mb"] = _ms([r["comm_initial_bytes"] / 1e6 for r in rr])
             rec["online_mb"] = _ms([r["comm_online_bytes"] / 1e6 for r in rr])
+            rec["init_app_message_mb"] = rec["init_mb"]
+            rec["online_app_message_mb"] = rec["online_mb"]
+            rec["features_mb"] = _ms([
+                r["comm_features_bytes"] / 1e6 for r in rr])
+            rec["file_mb"] = _ms([r["comm_file_bytes"] / 1e6 for r in rr])
+            rec["init_features_mb"] = _ms([
+                r["comm_initial_features_bytes"] / 1e6 for r in rr])
+            rec["init_file_mb"] = _ms([
+                r["comm_initial_file_bytes"] / 1e6 for r in rr])
             rec["base_sec"] = g("edge_base_sec")
             rec["edge_online_sec"] = g("edge_online_sec")
             rec["cloud_sec"] = g("cloud_sec")
@@ -312,10 +398,11 @@ def alignment_tables(objs):
         for seed in C.SEEDS:
             of = C.load_run(ds, "full", seed)
             on = C.load_run(ds, "no_alignment", seed)
-            if of is not None:
-                full[seed] = of
-            if on is not None:
-                noalign[seed] = on
+            if of is None or on is None:
+                raise FileNotFoundError(
+                    f"对齐诊断缺少 run: {ds}/seed{seed}")
+            full[seed] = of
+            noalign[seed] = on
         for seed, o in full.items():
             for r in o["rounds"]:
                 if int(r.get("round", -1)) < 0:
@@ -397,10 +484,14 @@ def write_tex_tables(main, abl, bud, res):
             _fmt_tex(*r["comm_mb"], 1)])
     out.append(_tex_table(
         "Main results (mean $\\pm$ sample std over 3 seeds). "
-        "NLL is the final-round test cross-entropy.",
+        "NLL is the final-round test cross-entropy. Upload is the "
+        "cumulative application-message content size (theoretical "
+        "serialization, MB $=10^6$ bytes), including the Base upload "
+        "where applicable.",
         "tab:main",
         ["Dataset", "Route", "Seeds", "Initial acc.", "Online acc.",
-         "Final acc.", "Final macro-F1", "Final NLL", "Upload (MB)"], rows))
+         "Final acc.", "Final macro-F1", "Final NLL", "App. message (MB)"],
+        rows))
     # ablation
     rows = []
     for r in abl:
@@ -415,8 +506,12 @@ def write_tex_tables(main, abl, bud, res):
             _fmt_tex(r.get("delta_final_acc_mean"),
                      r.get("delta_final_acc_std", 0))])
     out.append(_tex_table(
-        "Mechanism ablations for VAE + DM-Multi. "
-        "Deltas are seed-paired differences against full.",
+        "Mechanism ablations for VAE + DM-Multi. Deltas are seed-paired "
+        "differences against full. current_only denotes Current-batch "
+        "representatives (it keeps VAE replay and rebuilds the representative "
+        "set with current-batch class quotas). The CIFAR-100 current_only "
+        "final round is affected by the pre-fix q>n resampling bug; see "
+        "manifest.csv known_issue and the rerun scope in README.",
         "tab:ablation",
         ["Dataset", "Group", "Seeds", "Online acc.", "Final acc.",
          "$\\Delta$ online", "$\\Delta$ final"], rows))
@@ -431,10 +526,12 @@ def write_tex_tables(main, abl, bud, res):
             _fmt_tex(*r["comm_mb"], 1),
             _fmt_tex(*r["total_tflops"], 1)])
     out.append(_tex_table(
-        "Representative budget trade-off (VAE + DM-Multi, fixed epochs).",
+        "Representative budget trade-off (VAE + DM-Multi). Epochs per round "
+        "are fixed at 10, so cloud update steps differ across budgets "
+        "(800/1600/3200); this is not a fixed-compute comparison.",
         "tab:budget",
         ["Dataset", "$M$", "Online acc.", "Final acc.",
-         "Upload (MB)", "Total TFLOPs"], rows))
+         "App. message (MB)", "Total TFLOPs"], rows))
     # resource
     rows = []
     for r in res:
@@ -453,9 +550,14 @@ def write_tex_tables(main, abl, bud, res):
     out.append(_tex_table(
         "Initialization vs online cost (measured wall-clock on one RTX 4090 D; "
         "new ablation/budget runs shared the GPU and are indicative). "
-        "Base/Edge/Cloud are stage seconds from the run logs; Base=0 means "
-        "the initial VAE cache was reused (FLOPs still counts the 30-epoch "
-        "Base training).",
+        "Init TFLOPs includes Base training, initial encoding, KMeans "
+        "representative construction and cloud initial fitting. "
+        "Upload is application-message content bytes (theoretical), "
+        "MB $=10^6$; the Base upload is included in Init MB. "
+        "Features-only and actual NPZ file bytes are reported separately "
+        "in the CSV. Base/Edge/Cloud are stage seconds from the run logs; "
+        "Base=0 means the initial VAE cache was reused (FLOPs still counts "
+        "the 30-epoch Base training).",
         "tab:resource",
         ["Dataset", "Route", "Init TFLOPs", "Online TFLOPs",
          "Init MB", "Online MB", "Base s", "Edge s", "Cloud s",
@@ -465,9 +567,255 @@ def write_tex_tables(main, abl, bud, res):
         f.write("\n".join(out))
 
 
+def _read_csv(path):
+    if not os.path.exists(path):
+        return []
+    with open(path, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def write_flops_audit(rows, details):
+    """old（v1 资源表）vs new 分阶段 FLOPs；旧文件先归档。"""
+    old_path = os.path.join(C.OUT, "resources", "resource_costs.csv")
+    archive = os.path.join(C.OUT, "resources", "resource_costs_v1.csv")
+    if os.path.exists(old_path) and not os.path.exists(archive):
+        import shutil
+        shutil.copyfile(old_path, archive)
+    old = {(r["dataset"], r["route"]): r for r in _read_csv(archive)}
+    if not old:
+        raise FileNotFoundError(
+            "缺少 resources/resource_costs_v1.csv，无法生成 old/new 审计")
+    # 防止把新版资源表误当成 v1 归档：抽查 DM 的旧 rep/encode 值。
+    probe = old[("cifar10", "dm_multi")]
+    if (abs(float(probe["flops_rep_update_t_mean"]) - 62.15039975424) > 1e-6
+            or abs(float(probe["flops_online_encode_t_mean"])
+                   - 20.2499719168) > 1e-6):
+        raise ValueError(
+            "resource_costs_v1.csv 不是预期的 v1 资源表；"
+            "请从 e696d96 重新导出归档")
+    dmap = {d["run_id"]: d for d in details if d["kind"] == "main"}
+    route_method = {
+        "dm_multi": "operator+analytic: DM random MLP",
+        "exstream": "analytic: ExStream cdist/merge",
+        "kip": "analytic: KIP kernel/solve/backward",
+        "direct_upload_no_base": "operator: raw ResNet",
+        "direct_upload_base": "operator: raw ResNet + Base",
+    }
+    coverage = {
+        "base_model": "VAE/ResNet conv+matmul counted; BN/ReLU/exp not "
+                      "counted (<1%)",
+        "init_encode": "encoder conv+matmul counted; normalization not "
+                       "counted (<0.1%)",
+        "init_rep_build": "KMeans distance+center update; max_iter=100 "
+                          "upper bound (actual iteration count not logged)",
+        "cloud_init_fit": "MLP matmul counted; BN/ReLU not counted (<1%)",
+        "online_vae_train": "VAE fwd+bwd matmul/conv counted; elementwise "
+                            "loss ops not counted (<1%)",
+        "online_encode": "encoder fwd conv+matmul counted",
+        "alignment": "two encoder passes counted; affine fit is analytic "
+                     "elementwise (20 FLOPs/anchor/dim)",
+        "rep_update": None,  # route-specific
+        "online_cloud": "cloud net fwd+bwd conv/matmul counted",
+        "total": "sum of the stages above",
+    }
+    reason = {
+        "base_model": "CIFAR-10/CIFAR-100 VAE measured separately; count "
+                      "unchanged",
+        "init_encode": "v1 folded initialization encoding into "
+                       "online_encode",
+        "init_rep_build": "v1 did not count KMeans initial representative "
+                          "construction",
+        "cloud_init_fit": "main protocol init_fit=false; unchanged",
+        "online_vae_train": "unchanged: n_ce_labeled = steps × batch",
+        "online_encode": "replay uses reconstructed pre-round replay length, "
+                         "not n_replay − n_current; init encoding split out",
+        "alignment": "encoding count unchanged; fit term made explicit",
+        "rep_update": None,
+        "online_cloud": "unchanged: n_train × epochs_per_round",
+        "total": "recomputed from corrected stages",
+    }
+    rep_detail = {
+        "dm_multi": ("DM: removed duplicated dm_fwd (dm_in_fb already "
+                     "includes forward + input backward); use actual "
+                     "C×qmax padded rows instead of budget"),
+        "exstream": ("actual integer class quotas and logged n_inserted/"
+                     "n_merged; r0 initialization not counted as a regular "
+                     "insertion; KMeans build listed separately"),
+        "kip": ("added closed-form solve and its backward, plus bandwidth "
+                "estimation; torch.flop_counter does not count linalg.solve"),
+        "direct_upload_no_base": "raw route has no encoder; pixel operations "
+                                 "not counted",
+        "direct_upload_base": "raw route has no encoder; pixel operations "
+                              "not counted",
+    }
+    rep_cov = {
+        "dm_multi": "MLP matmul/input-grad counted; elementwise mean/anchor "
+                    "not counted (<0.2%)",
+        "exstream": "per-class insert/merge events reconstructed exactly from "
+                    "integer quotas and stream class counts, reconciled with "
+                    "logged totals; cdist analytic supplement; argmin/exp not "
+                    "counted",
+        "kip": "matmul + analytic LU solve/backward; exp/median sort not "
+               "counted (<1%); assumes no lstsq fallback (fallback is not "
+               "logged)",
+        "direct_upload_no_base": "ResNet conv/matmul counted",
+        "direct_upload_base": "ResNet conv/matmul counted",
+    }
+    out = []
+    for ds in C.DATASETS:
+        for route in MAIN_ROUTES:
+            rr = [r for r in rows if r["dataset"] == ds
+                  and r["route_key"] == route and r["kind"] == "main"]
+            if len(rr) != 3:
+                raise ValueError(f"{ds}/{route}: 需要 3 个 seed，实际 {len(rr)}")
+            orow = old.get((ds, route))
+            if orow is None:
+                raise KeyError(f"v1 资源表缺少 {ds}/{route}")
+            for stage in F.STAGES + ("total",):
+                key = f"flops_{stage}_t"
+                vals = [float(r[key]) for r in rr]
+                new_m, new_s = C.mean_std(vals)
+                old_v = float(orow.get(f"{key}_mean", 0.0) or 0.0)
+                rec = {
+                    "dataset": ds, "route": route, "stage": stage,
+                    "old_flops": old_v, "new_flops": new_m,
+                    "counting_method": route_method[route],
+                    "coverage": (rep_cov[route] if stage == "rep_update"
+                                 else coverage[stage]),
+                    "correction_reason": (rep_detail[route]
+                                          if stage == "rep_update"
+                                          else reason[stage]),
+                    "unit": "TFLOPs",
+                    "new_flops_std": new_s,
+                    "n_seeds": len(rr),
+                }
+                if stage == "rep_update":
+                    dd = [dmap.get(f"{ds}_{route}_seed{s}") for s in C.SEEDS]
+                    if any(d is None for d in dd):
+                        raise KeyError(f"{ds}/{route}: FLOPs detail 缺失")
+                    if route == "dm_multi":
+                        rec["effective_reps_total"] = float(np.mean(
+                            [sum(d.get("dm_valid") or []) for d in dd]))
+                        rec["padded_rows_total"] = float(np.mean(
+                            [sum(d.get("dm_rows") or []) for d in dd]))
+                        rec["effective_reps_per_round"] = (
+                            rec["effective_reps_total"] / C.NUM_ROUNDS)
+                        rec["padded_rows_per_round"] = (
+                            rec["padded_rows_total"] / C.NUM_ROUNDS)
+                    elif route == "exstream":
+                        rec["inserted_total"] = int(np.mean(
+                            [sum(d.get("exstream_inserted") or [])
+                             for d in dd]))
+                        rec["merged_total"] = int(np.mean(
+                            [sum(d.get("exstream_merged") or [])
+                             for d in dd]))
+                    elif route == "kip":
+                        rec["kip_support_mean"] = float(np.mean(
+                            [np.mean(d.get("kip_support") or [0])
+                             for d in dd]))
+                        rec["kip_target_max"] = int(np.mean(
+                            [max(d.get("kip_target") or [0]) for d in dd]))
+                out.append(rec)
+    path = os.path.join(C.OUT, "resources", "flops_audit.csv")
+    _write_csv(path, out)
+    return out
+
+
+def write_flops_details(details):
+    out = []
+    for d in details:
+        rec = {
+            "run_id": d["run_id"], "path": d["path"],
+            "dataset": d["dataset"], "route": d["route"],
+            "seed": d["seed"], "kind": d["kind"],
+            "budget": d.get("budget"), "init_fit": d.get("init_fit"),
+            "base_epochs": d.get("base_epochs"),
+            "n_current_total": d.get("n_current_total"),
+            "n_replay_encoded": d.get("n_replay_encoded"),
+            "n_anchor_encodes": d.get("n_anchor_encodes"),
+            "n_ce_labeled": d.get("n_ce_labeled"),
+        }
+        rows = d.get("dm_rows") or []
+        valid = d.get("dm_valid") or []
+        qmax = d.get("dm_qmax") or []
+        ins = d.get("exstream_inserted") or []
+        mer = d.get("exstream_merged") or []
+        sup = d.get("kip_support") or []
+        tgt = d.get("kip_target") or []
+        stp = d.get("kip_steps") or []
+        rec.update({
+            "dm_padded_rows_total": int(sum(rows)),
+            "dm_valid_reps_total": int(sum(valid)),
+            "dm_qmax_max": int(max(qmax)) if qmax else None,
+            "exstream_inserted_total": int(sum(ins)) if ins else None,
+            "exstream_merged_total": int(sum(mer)) if mer else None,
+            "kip_support_mean": float(np.mean(sup)) if sup else None,
+            "kip_target_max": int(max(tgt)) if tgt else None,
+            "kip_steps_total": int(sum(stp)) if stp else None,
+        })
+        out.append(rec)
+    path = os.path.join(C.OUT, "resources", "flops_details.csv")
+    _write_csv(path, out)
+    return out
+
+
+def write_flops_validation():
+    rows = F.small_scale_validation()
+    path = os.path.join(C.OUT, "resources", "flops_validation.csv")
+    _write_csv(path, rows)
+    return rows
+
+
+def current_only_quota_table(objs):
+    """current_only 的逐轮类别配额、与 Full 固定配额的差异、DM 损失项。"""
+    rows = []
+    for ds in C.DATASETS:
+        counts = _audit.stream_facts(ds)[1]
+        for seed in C.SEEDS:
+            oc = objs[(ds, "current_only", seed)]
+            of = objs[(ds, "full", seed)]
+            full_q = [int(x) for x in
+                      (of["rounds"][0].get("memory") or {}).get("quotas", [])]
+            if not full_q:
+                raise KeyError(f"{ds}/full/seed{seed}: 缺少 memory.quotas")
+            for r in [x for x in oc["rounds"] if int(x["round"]) >= 0]:
+                t = int(r["round"])
+                q = [int(x) for x in
+                     (r.get("memory") or {}).get("quotas", [])]
+                if len(q) != len(full_q):
+                    raise ValueError(f"{ds}/current_only r{t}: 配额长度不一致")
+                cc = [int(x) for x in counts[t]]
+                di = r.get("distill") or {}
+                pc = di.get("per_class") or []
+                loss = float(np.mean([x["loss"] for x in pc])) if pc else None
+                mean_t = (float(np.mean([x["mean"] for x in pc]))
+                          if pc else None)
+                anchor_t = (float(np.mean([x["anchor"] for x in pc]))
+                            if pc else None)
+                rows.append({
+                    "dataset": ds, "seed": seed, "round": t,
+                    "n_current": int(r["n_current"]),
+                    "quota_sum": sum(q), "quota_max": max(q),
+                    "full_quota_sum": sum(full_q),
+                    "full_quota_max": max(full_q),
+                    "quota_l1_vs_full": sum(abs(a - b)
+                                            for a, b in zip(q, full_q)),
+                    "quota_l1_vs_current_counts": sum(
+                        abs(a - b) for a, b in zip(q, cc)),
+                    "distill_loss_mean": loss,
+                    "distill_mean_term": mean_t,
+                    "distill_anchor_term": anchor_t,
+                    "known_issue": ("q>n resampling at r79"
+                                    if ds == "cifar100" and t == 79 else ""),
+                })
+    path = os.path.join(C.OUT, "alignment", "current_only_quotas.csv")
+    _write_csv(path, rows)
+    return rows
+
+
 def main():
     units = F.measure_units()
-    rows, objs, flops, per_run = collect_runs(units)
+    rows, objs, flops, per_run, details = collect_runs(units)
     manifest = write_manifest(per_run, units)
     main = main_table(rows)
     abl = ablation_table(rows)
@@ -506,13 +854,25 @@ def main():
             "dataset": r["dataset"], "route": r["route_key"],
             "seed": r["seed"], "total_tflops": r["flops_total_t"],
             "base_tflops": r["flops_base_model_t"],
-            "online_tflops": r["flops_total_t"]
-            - r["flops_base_model_t"] - r["flops_cloud_init_fit_t"],
+            "init_tflops": (r["flops_base_model_t"]
+                            + r["flops_cloud_init_fit_t"]
+                            + r["flops_init_encode_t"]
+                            + r["flops_init_rep_build_t"]),
+            "online_tflops": (r["flops_total_t"]
+                              - r["flops_base_model_t"]
+                              - r["flops_cloud_init_fit_t"]
+                              - r["flops_init_encode_t"]
+                              - r["flops_init_rep_build_t"]),
             "total_mb": r["comm_total_bytes"] / 1e6,
             "init_mb": r["comm_initial_bytes"] / 1e6,
+            "features_mb": r["comm_features_bytes"] / 1e6,
+            "file_mb": r["comm_file_bytes"] / 1e6,
             "wall_sec": r["wall_sec"]})
     _write_csv(os.path.join(C.OUT, "resources", "per_run_resources.csv"),
                per_run_res)
+    write_flops_audit(rows, details)
+    write_flops_details(details)
+    write_flops_validation()
     diag, diffs, asum = alignment_tables(objs)
     _write_csv(os.path.join(C.OUT, "alignment",
                             "alignment_diagnostics.csv"), diag)
@@ -520,7 +880,11 @@ def main():
                             "alignment_summary.csv"), asum)
     _write_csv(os.path.join(C.OUT, "alignment",
                             "paired_accuracy_diff.csv"), diffs)
+    current_only_quota_table(objs)
     write_tex_tables(main, abl, bud, res)
+    objs_all = _audit.all_run_objects()
+    _audit.write_rounds_long(
+        objs_all, os.path.join(C.OUT, "main", "rounds_long.csv"))
     # CSV 也复制到 tables/ 以便论文作者直接取用
     for name, data in (("main", main), ("ablation", abl),
                        ("budget", bud), ("resource", res)):

@@ -60,7 +60,8 @@ def main():
             o = C.load_json(C.vae_path(ds, "dm_multi",
                                        C.TAGS["dm_multi"], seed))
             if o is None:
-                continue
+                raise FileNotFoundError(
+                    f"缺少 run: {ds}/dm_multi/seed{seed}")
             sig = (o["summary"].get("base_cache_signature") or {})
             cfg = o.get("config") or {}
             p, obj = _find_base_ckpt(ds, sig, seed)

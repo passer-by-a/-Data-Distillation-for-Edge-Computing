@@ -1,0 +1,5 @@
+operator,shape,measured_flops,analytic_flops,relative_error,note
+dm_input_grad_step,"rows=12,d=64,h=128",786432.0,786432.0,0.0,analytic supplement: bias/ReLU not counted
+kip_step_fwd_bwd,"support=32,target=64,d=128,C=10",1978368.0,1989973.3333333335,0.005866114561766814,analytic supplement: linalg.solve counted only in analytic; exp/median not counted
+exstream_class_merge_cdist,"q=8,d=64",0.0,8192.0,,torch.cdist is not counted by FlopCounterMode; analytic supplement used for full-run accounting
+exstream_class_merge_matmul,"q=8,d=64",8192.0,8192.0,0.0,matmul form is counted by FlopCounterMode; matches the analytic q^2*d MAC formula

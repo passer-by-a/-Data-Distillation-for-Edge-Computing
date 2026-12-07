@@ -287,6 +287,20 @@ def _module_sha1(module):
     return h.hexdigest()[:16]
 
 
+def _pick_current_indices(idx, q, generator):
+    """current_only 的逐类选样：q > n 时保留全部 n 个索引，
+    再按固定 RNG 有放回补 q-n 个；不对全部 q 个位置重新抽样。"""
+    idx = torch.as_tensor(idx, dtype=torch.long)
+    n = int(len(idx))
+    q = int(q)
+    if n == 0:
+        raise ValueError("current_only 选样收到空类别")
+    if q <= n:
+        return idx[torch.randperm(n, generator=generator)[:q]]
+    extra = idx[torch.randint(0, n, (q - n,), generator=generator)]
+    return torch.cat([idx, extra], 0)
+
+
 def _stratified_anchor_indices(labels, n_a, num_classes):
     """按类别分层抽取锚点索引（Replay 按类别连续存储）。
 
@@ -1299,12 +1313,7 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
                 if q == 0:
                     continue
                 idx = torch.where(y_cpu == c)[0]
-                if len(idx) >= q:
-                    pick = idx[torch.randperm(len(idx),
-                                               generator=gen)[:q]]
-                else:
-                    pick = idx[torch.randint(0, len(idx), (q,),
-                                             generator=gen)]
+                pick = _pick_current_indices(idx, q, gen)
                 feats.append(cur_cls_f[pick.to(cur_cls_f.device)].cpu())
                 labs.append(torch.full((q,), c, dtype=torch.long))
             feats = torch.cat(feats, 0)

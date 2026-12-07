@@ -491,6 +491,21 @@ def test_exstream_r0_not_double_counted(tmp_path):
         int(r0["n_current"]) + int(r1["n_current"])
 
 
+def test_current_only_489_to_490_keeps_all_originals():
+    """q = n+1 时只能新增一个重复样本，不能丢掉任何原始索引。"""
+    from vae_streaming.experiments.engine import _pick_current_indices
+    idx = torch.arange(489)
+    g = torch.Generator().manual_seed(0)
+    pick = _pick_current_indices(idx, 490, g)
+    assert len(pick) == 490
+    uniq = torch.unique(pick)
+    assert len(uniq) == 489
+    assert torch.equal(uniq, idx)
+    counts = torch.bincount(pick, minlength=489)
+    assert int((counts == 2).sum()) == 1
+    assert int(counts.max()) == 2
+
+
 # ======================================================================
 # 20. 完整训练与断点恢复产生一致结果（整条流水线）
 # ======================================================================
@@ -1210,3 +1225,31 @@ def test_report_rejects_duplicate_seed():
 
 
 
+
+
+def test_current_only_dm_zero_loss_and_no_movement_when_m_equals_batch():
+    """M = 当前批次大小时，DM 的初始匹配损失为 0、优化不移动代表。
+
+    逐类特征取当前批次本身，配额取当前类计数；随机特征均值目标与代表
+    均值逐类完全一致，anchor 也等于初始值，因此梯度为 0。
+    """
+    from vae_streaming.distillation.streaming_dm import StreamingDM
+
+    torch.manual_seed(0)
+    n_cls, q, dim = 4, 8, 64
+    feats = torch.randn(n_cls * q, dim)
+    labels = torch.arange(n_cls).repeat_interleave(q)
+    quotas = torch.bincount(labels, minlength=n_cls).tolist()
+    assert quotas == [q] * n_cls
+    cfg = {
+        "feature_type": "multi_mlp", "num_mappings": 3,
+        "feature_hidden": 128, "feature_out": dim,
+        "feature_seed": 0, "updates_per_class": 5, "lr": 0.01,
+        "weight_decay": 0.0, "lambda_mean": 1.0, "lambda_anchor": 0.01,
+    }
+    dm = StreamingDM(feats, labels, quotas, cfg, seed=0, device="cpu")
+    out = dm.update(real_features=feats, real_labels=labels)
+    assert out["info"]["mean_loss"] < 1e-10
+    assert float((out["features"] - feats).abs().max()) < 1e-7
+    # current_only 的配额来自当前批次计数；Full 使用初始化时的固定配额
+    assert quotas == torch.bincount(labels, minlength=n_cls).tolist()

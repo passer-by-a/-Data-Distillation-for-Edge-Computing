@@ -811,6 +811,85 @@ def write_flops_details(details):
     return out
 
 
+GROUPS_FULL = [
+    ("A", "Initialization",
+     ["base_model", "init_encode", "init_rep_build", "cloud_init_fit"]),
+    ("B", "Online representation",
+     ["online_vae_train", "online_encode", "alignment"]),
+    ("C", "Representative update", ["rep_update"]),
+    ("D", "Cloud training", ["online_cloud"]),
+]
+GROUPS_ONLINE_EXCL = [
+    ("B", "Online representation", ["online_encode", "alignment"]),
+    ("C", "Representative update", ["rep_update"]),
+    ("D", "Cloud training", ["online_cloud"]),
+]
+SHORT_LABEL = {
+    "dm_multi": "DM-Multi", "exstream": "ExStream", "kip": "KIP",
+    "direct_upload_no_base": "Direct",
+    "direct_upload_base": "Direct + Base",
+}
+
+
+def write_grouped_compute(rows):
+    """9 个阶段 -> 4 个展示组；逐 run 守恒后再跨 seed 汇总。"""
+    per_run = []
+    for r in rows:
+        if r["kind"] != "main":
+            continue
+        full = {g[0]: sum(float(r[f"flops_{s}_t"]) for s in g[2])
+                for g in GROUPS_FULL}
+        excl = {g[0]: sum(float(r[f"flops_{s}_t"]) for s in g[2])
+                for g in GROUPS_ONLINE_EXCL}
+        total = float(r["flops_total_t"])
+        init = float(r["flops_base_model_t"]) + float(
+            r["flops_init_encode_t"]) + float(r["flops_init_rep_build_t"]) + \
+            float(r["flops_cloud_init_fit_t"])
+        vae = float(r["flops_online_vae_train_t"])
+        ten = sum(float(r[f"flops_{s}_t"]) for s in F.STAGES)
+        for name, val in (("full", sum(full.values())),):
+            if not np.isclose(val, total, rtol=1e-9, atol=1e-9):
+                raise ValueError(
+                    f"grouped full {r['run_id']}: {val} != total {total}")
+        if not np.isclose(ten, total, rtol=1e-9, atol=1e-9):
+            raise ValueError(
+                f"9-stage {r['run_id']}: {ten} != total {total}")
+        if not np.isclose(sum(excl.values()), total - init - vae,
+                          rtol=1e-9, atol=1e-9):
+            raise ValueError(f"grouped online {r['run_id']} 不守恒")
+        per_run.append((r, full, excl))
+    out = []
+    for ds in C.DATASETS:
+        for route in MAIN_ROUTES:
+            rr = [(r, f, e) for r, f, e in per_run
+                  if r["dataset"] == ds and r["route_key"] == route]
+            if len(rr) != 3:
+                raise ValueError(f"{ds}/{route}: grouped 需要 3 个 seed")
+            for scope, gi, mapping in (
+                    ("full", GROUPS_FULL, 1),
+                    ("online_excl_vae", GROUPS_ONLINE_EXCL, 2)):
+                for g in gi:
+                    vals = [x[mapping][g[0]] for x in rr]
+                    m, s = C.mean_std(vals)
+                    out.append({
+                        "dataset": ds, "route": route,
+                        "label": SHORT_LABEL[route], "scope": scope,
+                        "group_key": g[0], "group": g[1],
+                        "n": len(rr), "tflops_mean": m, "tflops_std": s,
+                    })
+                vals = [sum(x[mapping].values()) for x in rr]
+                m, s = C.mean_std(vals)
+                out.append({
+                    "dataset": ds, "route": route,
+                    "label": SHORT_LABEL[route], "scope": scope,
+                    "group_key": "T", "group": "Total",
+                    "n": len(rr), "tflops_mean": m, "tflops_std": s,
+                })
+    path = os.path.join(C.OUT, "resources", "grouped_compute.csv")
+    _write_csv(path, out)
+    return out
+
+
 def write_flops_stages(rows):
     """Fig.5 专用：按 dataset/route/stage 聚合的审计后 TFLOPs。"""
     out = []
@@ -1042,6 +1121,7 @@ def main():
     write_flops_details(details)
     write_kip_breakdown(details)
     write_exstream_breakdown(details)
+    write_grouped_compute(rows)
     write_flops_stages(rows)
     write_flops_validation()
     diag, diffs, asum = alignment_tables(objs)

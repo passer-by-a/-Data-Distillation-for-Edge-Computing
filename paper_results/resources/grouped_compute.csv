@@ -1,0 +1,91 @@
+dataset,route,label,scope,group_key,group,n,tflops_mean,tflops_std
+cifar10,dm_multi,DM-Multi,full,A,Initialization,3,499.02082893824,6.961868572213853e-14
+cifar10,dm_multi,DM-Multi,full,B,Online representation,3,1341.15248766976,0.0
+cifar10,dm_multi,DM-Multi,full,C,Representative update,3,53.69468289024,8.702335715267317e-15
+cifar10,dm_multi,DM-Multi,full,D,Cloud training,3,0.834125824,0.0
+cifar10,dm_multi,DM-Multi,full,T,Total,3,1894.70212532224,0.0
+cifar10,dm_multi,DM-Multi,online_excl_vae,B,Online representation,3,37.91217688576,0.0
+cifar10,dm_multi,DM-Multi,online_excl_vae,C,Representative update,3,53.69468289024,8.702335715267317e-15
+cifar10,dm_multi,DM-Multi,online_excl_vae,D,Cloud training,3,0.834125824,0.0
+cifar10,dm_multi,DM-Multi,online_excl_vae,T,Total,3,92.4409856,1.7404671430534633e-14
+cifar10,exstream,ExStream,full,A,Initialization,3,499.02082893824,6.961868572213853e-14
+cifar10,exstream,ExStream,full,B,Online representation,3,1321.2800253952,0.0
+cifar10,exstream,ExStream,full,C,Representative update,3,0.194824827709,0.0
+cifar10,exstream,ExStream,full,D,Cloud training,3,0.834125824,0.0
+cifar10,exstream,ExStream,full,T,Total,3,1821.329804985149,0.0
+cifar10,exstream,ExStream,online_excl_vae,B,Online representation,3,18.039714611199997,0.0
+cifar10,exstream,ExStream,online_excl_vae,C,Representative update,3,0.194824827709,0.0
+cifar10,exstream,ExStream,online_excl_vae,D,Cloud training,3,0.834125824,0.0
+cifar10,exstream,ExStream,online_excl_vae,T,Total,3,19.068665262908997,0.0
+cifar10,kip,KIP,full,A,Initialization,3,499.02082893824,6.961868572213853e-14
+cifar10,kip,KIP,full,B,Online representation,3,1341.15248766976,0.0
+cifar10,kip,KIP,full,C,Representative update,3,7.670986768293341,1.0877919644084146e-15
+cifar10,kip,KIP,full,D,Cloud training,3,0.834125824,0.0
+cifar10,kip,KIP,full,T,Total,3,1848.6784292002933,0.0
+cifar10,kip,KIP,online_excl_vae,B,Online representation,3,37.91217688576,0.0
+cifar10,kip,KIP,online_excl_vae,C,Representative update,3,7.670986768293341,1.0877919644084146e-15
+cifar10,kip,KIP,online_excl_vae,D,Cloud training,3,0.834125824,0.0
+cifar10,kip,KIP,online_excl_vae,T,Total,3,46.41728947805334,0.0
+cifar10,direct_upload_no_base,Direct,full,A,Initialization,3,0.0,0.0
+cifar10,direct_upload_no_base,Direct,full,B,Online representation,3,0.0,0.0
+cifar10,direct_upload_no_base,Direct,full,C,Representative update,3,0.0,0.0
+cifar10,direct_upload_no_base,Direct,full,D,Cloud training,3,989.280854016,0.0
+cifar10,direct_upload_no_base,Direct,full,T,Total,3,989.280854016,0.0
+cifar10,direct_upload_no_base,Direct,online_excl_vae,B,Online representation,3,0.0,0.0
+cifar10,direct_upload_no_base,Direct,online_excl_vae,C,Representative update,3,0.0,0.0
+cifar10,direct_upload_no_base,Direct,online_excl_vae,D,Cloud training,3,989.280854016,0.0
+cifar10,direct_upload_no_base,Direct,online_excl_vae,T,Total,3,989.280854016,0.0
+cifar10,direct_upload_base,Direct + Base,full,A,Initialization,3,741.960640512,1.3923737144427707e-13
+cifar10,direct_upload_base,Direct + Base,full,B,Online representation,3,0.0,0.0
+cifar10,direct_upload_base,Direct + Base,full,C,Representative update,3,0.0,0.0
+cifar10,direct_upload_base,Direct + Base,full,D,Cloud training,3,989.280854016,0.0
+cifar10,direct_upload_base,Direct + Base,full,T,Total,3,1731.2414945280002,2.7847474288855413e-13
+cifar10,direct_upload_base,Direct + Base,online_excl_vae,B,Online representation,3,0.0,0.0
+cifar10,direct_upload_base,Direct + Base,online_excl_vae,C,Representative update,3,0.0,0.0
+cifar10,direct_upload_base,Direct + Base,online_excl_vae,D,Cloud training,3,989.280854016,0.0
+cifar10,direct_upload_base,Direct + Base,online_excl_vae,T,Total,3,989.280854016,0.0
+cifar100,dm_multi,DM-Multi,full,A,Initialization,3,499.08189905408,0.0
+cifar100,dm_multi,DM-Multi,full,B,Online representation,3,1341.156733878272,0.0
+cifar100,dm_multi,DM-Multi,full,C,Representative update,3,83.488803913728,0.0
+cifar100,dm_multi,DM-Multi,full,D,Cloud training,3,0.942505984,0.0
+cifar100,dm_multi,DM-Multi,full,T,Total,3,1924.6699428300801,0.0
+cifar100,dm_multi,DM-Multi,online_excl_vae,B,Online representation,3,37.889881014272,0.0
+cifar100,dm_multi,DM-Multi,online_excl_vae,C,Representative update,3,83.488803913728,0.0
+cifar100,dm_multi,DM-Multi,online_excl_vae,D,Cloud training,3,0.942505984,0.0
+cifar100,dm_multi,DM-Multi,online_excl_vae,T,Total,3,122.321190912,0.0
+cifar100,exstream,ExStream,full,A,Initialization,3,499.08189905408,0.0
+cifar100,exstream,ExStream,full,B,Online representation,3,1321.306314113024,0.0
+cifar100,exstream,ExStream,full,C,Representative update,3,0.002364155087,0.0
+cifar100,exstream,ExStream,full,D,Cloud training,3,0.942505984,0.0
+cifar100,exstream,ExStream,full,T,Total,3,1821.333083306191,0.0
+cifar100,exstream,ExStream,online_excl_vae,B,Online representation,3,18.039461249024,0.0
+cifar100,exstream,ExStream,online_excl_vae,C,Representative update,3,0.002364155087,0.0
+cifar100,exstream,ExStream,online_excl_vae,D,Cloud training,3,0.942505984,0.0
+cifar100,exstream,ExStream,online_excl_vae,T,Total,3,18.984331388111002,0.0
+cifar100,kip,KIP,full,A,Initialization,3,499.08189905408,0.0
+cifar100,kip,KIP,full,B,Online representation,3,1341.156733878272,0.0
+cifar100,kip,KIP,full,C,Representative update,3,8.531265362293343,0.0
+cifar100,kip,KIP,full,D,Cloud training,3,0.942505984,0.0
+cifar100,kip,KIP,full,T,Total,3,1849.7124042786454,0.0
+cifar100,kip,KIP,online_excl_vae,B,Online representation,3,37.889881014272,0.0
+cifar100,kip,KIP,online_excl_vae,C,Representative update,3,8.531265362293343,0.0
+cifar100,kip,KIP,online_excl_vae,D,Cloud training,3,0.942505984,0.0
+cifar100,kip,KIP,online_excl_vae,T,Total,3,47.36365236056534,0.0
+cifar100,direct_upload_no_base,Direct,full,A,Initialization,3,0.0,0.0
+cifar100,direct_upload_no_base,Direct,full,B,Online representation,3,0.0,0.0
+cifar100,direct_upload_no_base,Direct,full,C,Representative update,3,0.0,0.0
+cifar100,direct_upload_no_base,Direct,full,D,Cloud training,3,989.30980595712,1.3923737144427707e-13
+cifar100,direct_upload_no_base,Direct,full,T,Total,3,989.30980595712,1.3923737144427707e-13
+cifar100,direct_upload_no_base,Direct,online_excl_vae,B,Online representation,3,0.0,0.0
+cifar100,direct_upload_no_base,Direct,online_excl_vae,C,Representative update,3,0.0,0.0
+cifar100,direct_upload_no_base,Direct,online_excl_vae,D,Cloud training,3,989.30980595712,1.3923737144427707e-13
+cifar100,direct_upload_no_base,Direct,online_excl_vae,T,Total,3,989.30980595712,1.3923737144427707e-13
+cifar100,direct_upload_base,Direct + Base,full,A,Initialization,3,742.07699748864,1.3923737144427707e-13
+cifar100,direct_upload_base,Direct + Base,full,B,Online representation,3,0.0,0.0
+cifar100,direct_upload_base,Direct + Base,full,C,Representative update,3,0.0,0.0
+cifar100,direct_upload_base,Direct + Base,full,D,Cloud training,3,989.30980595712,1.3923737144427707e-13
+cifar100,direct_upload_base,Direct + Base,full,T,Total,3,1731.38680344576,0.0
+cifar100,direct_upload_base,Direct + Base,online_excl_vae,B,Online representation,3,0.0,0.0
+cifar100,direct_upload_base,Direct + Base,online_excl_vae,C,Representative update,3,0.0,0.0
+cifar100,direct_upload_base,Direct + Base,online_excl_vae,D,Cloud training,3,989.30980595712,1.3923737144427707e-13
+cifar100,direct_upload_base,Direct + Base,online_excl_vae,T,Total,3,989.30980595712,1.3923737144427707e-13

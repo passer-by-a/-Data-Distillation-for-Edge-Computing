@@ -136,9 +136,9 @@
   "flops_total_t": 1894.70212532224,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -277,9 +277,9 @@
   "flops_total_t": 1894.70212532224,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -418,9 +418,9 @@
   "flops_total_t": 1894.70212532224,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -559,9 +559,9 @@
   "flops_total_t": 1821.329804985149,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -700,9 +700,9 @@
   "flops_total_t": 1821.329804985149,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -841,9 +841,9 @@
   "flops_total_t": 1821.329804985149,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -982,9 +982,9 @@
   "flops_total_t": 1848.6784292002933,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -1123,9 +1123,9 @@
   "flops_total_t": 1848.6784292002933,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -1264,9 +1264,9 @@
   "flops_total_t": 1848.6784292002933,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -1405,9 +1405,9 @@
   "flops_total_t": 989.280854016,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -1546,9 +1546,9 @@
   "flops_total_t": 989.280854016,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -1687,9 +1687,9 @@
   "flops_total_t": 989.280854016,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -1828,9 +1828,9 @@
   "flops_total_t": 1731.241494528,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -1969,9 +1969,9 @@
   "flops_total_t": 1731.241494528,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -2110,9 +2110,9 @@
   "flops_total_t": 1731.241494528,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -2251,9 +2251,9 @@
   "flops_total_t": 591.46148685824,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -2392,9 +2392,9 @@
   "flops_total_t": 591.46148685824,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -2533,9 +2533,9 @@
   "flops_total_t": 591.46148685824,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -2674,9 +2674,9 @@
   "flops_total_t": 1894.70212532224,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -2815,9 +2815,9 @@
   "flops_total_t": 1894.70212532224,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -2956,9 +2956,9 @@
   "flops_total_t": 1894.70212532224,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -3097,9 +3097,9 @@
   "flops_total_t": 1889.6982787072,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -3238,9 +3238,9 @@
   "flops_total_t": 1889.6982787072,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -3379,9 +3379,9 @@
   "flops_total_t": 1889.6982787072,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -3520,9 +3520,9 @@
   "flops_total_t": 1869.32313073664,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -3661,9 +3661,9 @@
   "flops_total_t": 1869.32313073664,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -3802,9 +3802,9 @@
   "flops_total_t": 1869.32313073664,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -3943,9 +3943,9 @@
   "flops_total_t": 1946.27055233024,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -4084,9 +4084,9 @@
   "flops_total_t": 1946.27055233024,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar10",
@@ -4225,9 +4225,9 @@
   "flops_total_t": 1946.27055233024,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -4366,9 +4366,9 @@
   "flops_total_t": 1924.66994283008,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -4507,9 +4507,9 @@
   "flops_total_t": 1924.66994283008,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -4648,9 +4648,9 @@
   "flops_total_t": 1924.66994283008,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -4789,9 +4789,9 @@
   "flops_total_t": 1821.333083306191,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -4930,9 +4930,9 @@
   "flops_total_t": 1821.333083306191,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -5071,9 +5071,9 @@
   "flops_total_t": 1821.333083306191,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -5212,9 +5212,9 @@
   "flops_total_t": 1849.7124042786452,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -5353,9 +5353,9 @@
   "flops_total_t": 1849.7124042786452,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -5494,9 +5494,9 @@
   "flops_total_t": 1849.7124042786452,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -5635,9 +5635,9 @@
   "flops_total_t": 989.30980595712,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -5776,9 +5776,9 @@
   "flops_total_t": 989.30980595712,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -5917,9 +5917,9 @@
   "flops_total_t": 989.30980595712,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -6058,9 +6058,9 @@
   "flops_total_t": 1731.38680344576,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -6199,9 +6199,9 @@
   "flops_total_t": 1731.38680344576,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -6340,9 +6340,9 @@
   "flops_total_t": 1731.38680344576,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -6481,9 +6481,9 @@
   "flops_total_t": 621.40276228608,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -6622,9 +6622,9 @@
   "flops_total_t": 621.40276228608,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -6763,9 +6763,9 @@
   "flops_total_t": 621.40276228608,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -6904,9 +6904,9 @@
   "flops_total_t": 1924.66994283008,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -7045,9 +7045,9 @@
   "flops_total_t": 1924.66994283008,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -7186,9 +7186,9 @@
   "flops_total_t": 1924.66994283008,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -7327,9 +7327,9 @@
   "flops_total_t": 1931.959273468928,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -7468,9 +7468,9 @@
   "flops_total_t": 1931.959273468928,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -7609,9 +7609,9 @@
   "flops_total_t": 1931.959273468928,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -7750,9 +7750,9 @@
   "flops_total_t": 1883.93370556928,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -7891,9 +7891,9 @@
   "flops_total_t": 1883.93370556928,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -8032,9 +8032,9 @@
   "flops_total_t": 1883.93370556928,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -8173,9 +8173,9 @@
   "flops_total_t": 1998.09002131968,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -8314,9 +8314,9 @@
   "flops_total_t": 1998.09002131968,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -8455,9 +8455,9 @@
   "flops_total_t": 1998.09002131968,
   "complete": true,
   "known_issue": "",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -8596,9 +8596,9 @@
   "flops_total_t": 1931.959273468928,
   "complete": true,
   "known_issue": "C100 current_only r79 used pre-fix q>n resampling; archived only; superseded by ablate_current_qfix",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -8737,9 +8737,9 @@
   "flops_total_t": 1931.959273468928,
   "complete": true,
   "known_issue": "C100 current_only r79 used pre-fix q>n resampling; archived only; superseded by ablate_current_qfix",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  },
  {
   "dataset": "cifar100",
@@ -8878,8 +8878,8 @@
   "flops_total_t": 1931.959273468928,
   "complete": true,
   "known_issue": "C100 current_only r79 used pre-fix q>n resampling; archived only; superseded by ablate_current_qfix",
-  "export_commit": "40ab2de99fe2b0250dda948b4966b7fc4973cf2b",
+  "export_commit": "27d2f4c90bea72c3157fe8f27b6c10a234c1bfe1",
   "export_worktree_dirty": true,
-  "export_diff_sha1": "a879341b5bbd"
+  "export_diff_sha1": "8133ff980e9d"
  }
 ]

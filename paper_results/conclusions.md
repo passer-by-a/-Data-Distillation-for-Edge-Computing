@@ -3,7 +3,7 @@
 范围：CIFAR-10 / CIFAR-100，IID，80 轮，3 seeds（42/43/44），
 均值 ± 样本标准差（ddof=1）。所有数字来自 `main/`、`ablations/`、
 `budgets/`、`resources/`、`alignment/` 与 `figures/` 的逐 seed 记录；
-`verify_consistency.py` 的 7,969 项严格核查全部通过（数据流唯一、
+`verify_consistency.py` 的 11,903 项严格核查全部通过（数据流唯一、
 seeds/轮次完整、编码器指纹全轮集合、ExStream 逐轮计数、Base/stream/
 val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
 绘图只读 `raw_runs`，不需要 checkpoint 或 GPU。
@@ -14,9 +14,9 @@ val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
    C100 39.62±0.82）。
 2. **CIFAR-10 在线均值最高的是 KIP**（77.34±0.35），不是 ExStream。
 3. **不能声称全部潜空间方法在 CIFAR-100 优于 Direct + Base**：
-   DM 37.27、KIP 34.00 低于 Direct + Base 的 38.82；只有 ExStream
+   DM-Multi 37.27、KIP 34.00 低于 Direct + Base 的 38.82；只有 ExStream
    的 39.62 更高，且通信只有 40.72 MB（Direct + Base 为 151.25 MB）。
-4. **完整 DM 不优于 current-only 的结果必须保留**：C10 current_only
+4. **完整 DM-Multi 不优于 current-only 的结果必须保留**：C10 current_only
    末轮 +1.63±0.67、C100 +4.43±1.38（已用 qfix 重跑）。
 5. **未测量能耗**；不从 FLOPs 直接声称能耗降低。
 
@@ -51,7 +51,7 @@ val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
   （151.25 vs 40.72 MB）。
 - **Direct + Base 在 C100 末轮高于 DM-Multi（38.82 vs 37.27），也高于
   KIP（34.00）**；因此不能笼统声称“latent 路线在所有设置都优于直传”。
-  能支持的是：**ExStream 在更低通信下优于直传；DM/KIP 在 C100 不优于
+  能支持的是：**ExStream 在更低通信下优于直传；DM-Multi/KIP 在 C100 不优于
   直传。**
 - NLL 与 accuracy 不一致：Direct 路线的 NLL 更低（尤其 C100 2.54），
   但 accuracy 更低。NLL 说明校准差异，不能替代 accuracy 结论。
@@ -79,8 +79,8 @@ val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
 - **对齐有收益但幅度依数据集**：去掉对齐后 C10 末轮只低 0.64±0.59
   （一个 seed 为 −0.05），C100 低 2.66±0.60。对齐确实降低 held-out 误差
   （见下），但不能仅凭误差下降宣称准确率提升；C10 的下游收益很小且不稳。
-- **完整 DM 不优于 current_only，该负结果保留**：C10 current_only
-  末轮 80.95±0.71、C100 41.70±0.33，比 full DM-Multi 分别高
+- **完整 DM-Multi 不优于 current_only，该负结果保留**：C10 current_only
+  末轮 80.95±0.71、C100 41.70±0.33，比完整 DM-Multi 分别高
   1.63 / 4.43 pp。在 IID、80 轮、云端保留权重的设置下，
   **保留历史代表并压缩没有带来收益；每轮只用当前批次的代表是更强、
   更简单的基线**。这是对“历史代表压缩”的负结果，不能反过来宣称
@@ -99,7 +99,7 @@ val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
   给出逐轮配额与 Full 固定配额的差异；C10 的 current_only 配额来自当前
   类计数（如 r1 max=59、r2 max=58），Full 固定为 max=63。受控测试
   `test_current_only_dm_zero_loss_and_no_movement_when_m_equal_batch`
-  验证 M=当前批次时 DM 初始匹配损失≈0 且代表不移动。
+  验证 M=当前批次时 DM-Multi 初始匹配损失≈0 且代表不移动。
 - 该负结果只覆盖 IID；本次没有保留 label shift / covariate shift 结果，
   不能外推到非 IID 漂移场景。
 
@@ -149,7 +149,7 @@ val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
 `figures/fig4/5.*`
 
 - 修正后 VAE 主路线总计算约 **1.82–1.93 PFLOPs**（ExStream 1.821，
-  KIP 1.850，DM 1.895–1.925）；其中 Base VAE 0.499、在线 VAE 更新
+  KIP 1.850，DM-Multi 1.895–1.925）；其中 Base VAE 0.499、在线 VAE 更新
   1.303、在线编码约 0.03、对齐 0.008、代表更新 0.0002–0.083、
   云端训练 <0.001 PFLOPs。主要成本在边缘的 VAE 训练与编码。
 - Direct 无 Base 约 0.989 PFLOPs，Direct + Base 约 1.731 PFLOPs。
@@ -172,10 +172,13 @@ val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
 
 - 不能声称历史代表保留/历史压缩提高 accuracy：current_only 在两条数据集
   都更好（C100 已用 qfix 重跑，旧结果仅归档）。
-- 不能声称全部潜空间方法在 CIFAR-100 优于 Direct + Base：DM/KIP 更低，
+- 不能声称全部潜空间方法在 CIFAR-100 优于 Direct + Base：DM-Multi/KIP 更低，
   只有 ExStream 更高。
 - 不能声称对齐误差下降直接导致 accuracy 提升：C10 下游差很小。
 - 不能声称总计算或能耗降低：VAE 总计算高于 Direct + Base，且未测能耗。
 - 不能外推到 label shift / covariate shift：本轮只保留 IID。
 - 只有 3 个种子；<1 pp 的差异不应作为定论。
+- 训练 CE 是最后 epoch 参数更新过程中的样本加权平均，不是固定轮末
+  模型对训练集的重评；各方法训练数据不同，不能单独用于方法排名
+  （Fig.7 仅描述拟合与测试表现）。
 - 未测量推理阶段通信、模型部署/下行通信与能耗。

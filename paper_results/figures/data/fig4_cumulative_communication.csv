@@ -1,0 +1,2431 @@
+dataset,category,method,seed,completed_rounds,cumulative_mb
+cifar10,Latent upload,DM-Multi,42,0,0.0
+cifar10,Latent upload,DM-Multi,42,1,0.509026
+cifar10,Latent upload,DM-Multi,42,2,1.018054
+cifar10,Latent upload,DM-Multi,42,3,1.527083
+cifar10,Latent upload,DM-Multi,42,4,2.036112
+cifar10,Latent upload,DM-Multi,42,5,2.545142
+cifar10,Latent upload,DM-Multi,42,6,3.054169
+cifar10,Latent upload,DM-Multi,42,7,3.563196
+cifar10,Latent upload,DM-Multi,42,8,4.072224
+cifar10,Latent upload,DM-Multi,42,9,4.58125
+cifar10,Latent upload,DM-Multi,42,10,5.090279
+cifar10,Latent upload,DM-Multi,42,11,5.599308
+cifar10,Latent upload,DM-Multi,42,12,6.108337
+cifar10,Latent upload,DM-Multi,42,13,6.617366
+cifar10,Latent upload,DM-Multi,42,14,7.126394
+cifar10,Latent upload,DM-Multi,42,15,7.635422
+cifar10,Latent upload,DM-Multi,42,16,8.144451
+cifar10,Latent upload,DM-Multi,42,17,8.653479
+cifar10,Latent upload,DM-Multi,42,18,9.162505
+cifar10,Latent upload,DM-Multi,42,19,9.671535
+cifar10,Latent upload,DM-Multi,42,20,10.180566
+cifar10,Latent upload,DM-Multi,42,21,10.689597
+cifar10,Latent upload,DM-Multi,42,22,11.198627
+cifar10,Latent upload,DM-Multi,42,23,11.707659
+cifar10,Latent upload,DM-Multi,42,24,12.21669
+cifar10,Latent upload,DM-Multi,42,25,12.72572
+cifar10,Latent upload,DM-Multi,42,26,13.234751
+cifar10,Latent upload,DM-Multi,42,27,13.743781
+cifar10,Latent upload,DM-Multi,42,28,14.252811
+cifar10,Latent upload,DM-Multi,42,29,14.761841
+cifar10,Latent upload,DM-Multi,42,30,15.270871
+cifar10,Latent upload,DM-Multi,42,31,15.779901
+cifar10,Latent upload,DM-Multi,42,32,16.288932
+cifar10,Latent upload,DM-Multi,42,33,16.79796
+cifar10,Latent upload,DM-Multi,42,34,17.306988
+cifar10,Latent upload,DM-Multi,42,35,17.816018
+cifar10,Latent upload,DM-Multi,42,36,18.325049
+cifar10,Latent upload,DM-Multi,42,37,18.834078
+cifar10,Latent upload,DM-Multi,42,38,19.343108
+cifar10,Latent upload,DM-Multi,42,39,19.852138
+cifar10,Latent upload,DM-Multi,42,40,20.361167
+cifar10,Latent upload,DM-Multi,42,41,20.870197
+cifar10,Latent upload,DM-Multi,42,42,21.379228
+cifar10,Latent upload,DM-Multi,42,43,21.888258
+cifar10,Latent upload,DM-Multi,42,44,22.397287
+cifar10,Latent upload,DM-Multi,42,45,22.906317
+cifar10,Latent upload,DM-Multi,42,46,23.415348
+cifar10,Latent upload,DM-Multi,42,47,23.924378
+cifar10,Latent upload,DM-Multi,42,48,24.433408
+cifar10,Latent upload,DM-Multi,42,49,24.942439
+cifar10,Latent upload,DM-Multi,42,50,25.451469
+cifar10,Latent upload,DM-Multi,42,51,25.960499
+cifar10,Latent upload,DM-Multi,42,52,26.46953
+cifar10,Latent upload,DM-Multi,42,53,26.97856
+cifar10,Latent upload,DM-Multi,42,54,27.487591
+cifar10,Latent upload,DM-Multi,42,55,27.996622
+cifar10,Latent upload,DM-Multi,42,56,28.505652
+cifar10,Latent upload,DM-Multi,42,57,29.014681
+cifar10,Latent upload,DM-Multi,42,58,29.523712
+cifar10,Latent upload,DM-Multi,42,59,30.032742
+cifar10,Latent upload,DM-Multi,42,60,30.541773
+cifar10,Latent upload,DM-Multi,42,61,31.050803
+cifar10,Latent upload,DM-Multi,42,62,31.559834
+cifar10,Latent upload,DM-Multi,42,63,32.068865
+cifar10,Latent upload,DM-Multi,42,64,32.577895
+cifar10,Latent upload,DM-Multi,42,65,33.086925
+cifar10,Latent upload,DM-Multi,42,66,33.595956
+cifar10,Latent upload,DM-Multi,42,67,34.104987
+cifar10,Latent upload,DM-Multi,42,68,34.614017
+cifar10,Latent upload,DM-Multi,42,69,35.123047
+cifar10,Latent upload,DM-Multi,42,70,35.632076
+cifar10,Latent upload,DM-Multi,42,71,36.141105
+cifar10,Latent upload,DM-Multi,42,72,36.650136
+cifar10,Latent upload,DM-Multi,42,73,37.159167
+cifar10,Latent upload,DM-Multi,42,74,37.668197
+cifar10,Latent upload,DM-Multi,42,75,38.177226
+cifar10,Latent upload,DM-Multi,42,76,38.686257
+cifar10,Latent upload,DM-Multi,42,77,39.195288
+cifar10,Latent upload,DM-Multi,42,78,39.704319
+cifar10,Latent upload,DM-Multi,42,79,40.213349
+cifar10,Latent upload,DM-Multi,42,80,40.722379
+cifar10,Latent upload,DM-Multi,43,0,0.0
+cifar10,Latent upload,DM-Multi,43,1,0.509028
+cifar10,Latent upload,DM-Multi,43,2,1.018056
+cifar10,Latent upload,DM-Multi,43,3,1.527084
+cifar10,Latent upload,DM-Multi,43,4,2.036112
+cifar10,Latent upload,DM-Multi,43,5,2.545142
+cifar10,Latent upload,DM-Multi,43,6,3.05417
+cifar10,Latent upload,DM-Multi,43,7,3.563199
+cifar10,Latent upload,DM-Multi,43,8,4.072227
+cifar10,Latent upload,DM-Multi,43,9,4.581255
+cifar10,Latent upload,DM-Multi,43,10,5.090283
+cifar10,Latent upload,DM-Multi,43,11,5.599311
+cifar10,Latent upload,DM-Multi,43,12,6.108341
+cifar10,Latent upload,DM-Multi,43,13,6.61737
+cifar10,Latent upload,DM-Multi,43,14,7.1264
+cifar10,Latent upload,DM-Multi,43,15,7.635428
+cifar10,Latent upload,DM-Multi,43,16,8.144456
+cifar10,Latent upload,DM-Multi,43,17,8.653486
+cifar10,Latent upload,DM-Multi,43,18,9.162516
+cifar10,Latent upload,DM-Multi,43,19,9.671546
+cifar10,Latent upload,DM-Multi,43,20,10.180576
+cifar10,Latent upload,DM-Multi,43,21,10.689605
+cifar10,Latent upload,DM-Multi,43,22,11.198634
+cifar10,Latent upload,DM-Multi,43,23,11.707665
+cifar10,Latent upload,DM-Multi,43,24,12.216695
+cifar10,Latent upload,DM-Multi,43,25,12.725725
+cifar10,Latent upload,DM-Multi,43,26,13.234756
+cifar10,Latent upload,DM-Multi,43,27,13.743786
+cifar10,Latent upload,DM-Multi,43,28,14.252817
+cifar10,Latent upload,DM-Multi,43,29,14.761847
+cifar10,Latent upload,DM-Multi,43,30,15.270877
+cifar10,Latent upload,DM-Multi,43,31,15.779908
+cifar10,Latent upload,DM-Multi,43,32,16.288937
+cifar10,Latent upload,DM-Multi,43,33,16.797966
+cifar10,Latent upload,DM-Multi,43,34,17.306996
+cifar10,Latent upload,DM-Multi,43,35,17.816027
+cifar10,Latent upload,DM-Multi,43,36,18.325059
+cifar10,Latent upload,DM-Multi,43,37,18.83409
+cifar10,Latent upload,DM-Multi,43,38,19.343121
+cifar10,Latent upload,DM-Multi,43,39,19.852151
+cifar10,Latent upload,DM-Multi,43,40,20.361181
+cifar10,Latent upload,DM-Multi,43,41,20.870212
+cifar10,Latent upload,DM-Multi,43,42,21.379243
+cifar10,Latent upload,DM-Multi,43,43,21.888274
+cifar10,Latent upload,DM-Multi,43,44,22.397305
+cifar10,Latent upload,DM-Multi,43,45,22.906335
+cifar10,Latent upload,DM-Multi,43,46,23.415364
+cifar10,Latent upload,DM-Multi,43,47,23.924395
+cifar10,Latent upload,DM-Multi,43,48,24.433424
+cifar10,Latent upload,DM-Multi,43,49,24.942455
+cifar10,Latent upload,DM-Multi,43,50,25.451486
+cifar10,Latent upload,DM-Multi,43,51,25.960516
+cifar10,Latent upload,DM-Multi,43,52,26.469546
+cifar10,Latent upload,DM-Multi,43,53,26.978577
+cifar10,Latent upload,DM-Multi,43,54,27.487607
+cifar10,Latent upload,DM-Multi,43,55,27.996637
+cifar10,Latent upload,DM-Multi,43,56,28.505668
+cifar10,Latent upload,DM-Multi,43,57,29.014697
+cifar10,Latent upload,DM-Multi,43,58,29.523728
+cifar10,Latent upload,DM-Multi,43,59,30.032758
+cifar10,Latent upload,DM-Multi,43,60,30.54179
+cifar10,Latent upload,DM-Multi,43,61,31.050821
+cifar10,Latent upload,DM-Multi,43,62,31.559851
+cifar10,Latent upload,DM-Multi,43,63,32.06888
+cifar10,Latent upload,DM-Multi,43,64,32.57791
+cifar10,Latent upload,DM-Multi,43,65,33.08694
+cifar10,Latent upload,DM-Multi,43,66,33.595969
+cifar10,Latent upload,DM-Multi,43,67,34.105
+cifar10,Latent upload,DM-Multi,43,68,34.61403
+cifar10,Latent upload,DM-Multi,43,69,35.12306
+cifar10,Latent upload,DM-Multi,43,70,35.632091
+cifar10,Latent upload,DM-Multi,43,71,36.141121
+cifar10,Latent upload,DM-Multi,43,72,36.65015
+cifar10,Latent upload,DM-Multi,43,73,37.15918
+cifar10,Latent upload,DM-Multi,43,74,37.66821
+cifar10,Latent upload,DM-Multi,43,75,38.17724
+cifar10,Latent upload,DM-Multi,43,76,38.68627
+cifar10,Latent upload,DM-Multi,43,77,39.195301
+cifar10,Latent upload,DM-Multi,43,78,39.704331
+cifar10,Latent upload,DM-Multi,43,79,40.213362
+cifar10,Latent upload,DM-Multi,43,80,40.722393
+cifar10,Latent upload,DM-Multi,44,0,0.0
+cifar10,Latent upload,DM-Multi,44,1,0.50903
+cifar10,Latent upload,DM-Multi,44,2,1.018057
+cifar10,Latent upload,DM-Multi,44,3,1.527085
+cifar10,Latent upload,DM-Multi,44,4,2.036113
+cifar10,Latent upload,DM-Multi,44,5,2.545142
+cifar10,Latent upload,DM-Multi,44,6,3.054169
+cifar10,Latent upload,DM-Multi,44,7,3.563198
+cifar10,Latent upload,DM-Multi,44,8,4.072225
+cifar10,Latent upload,DM-Multi,44,9,4.581254
+cifar10,Latent upload,DM-Multi,44,10,5.090283
+cifar10,Latent upload,DM-Multi,44,11,5.599314
+cifar10,Latent upload,DM-Multi,44,12,6.108345
+cifar10,Latent upload,DM-Multi,44,13,6.617374
+cifar10,Latent upload,DM-Multi,44,14,7.126403
+cifar10,Latent upload,DM-Multi,44,15,7.635431
+cifar10,Latent upload,DM-Multi,44,16,8.14446
+cifar10,Latent upload,DM-Multi,44,17,8.65349
+cifar10,Latent upload,DM-Multi,44,18,9.162519
+cifar10,Latent upload,DM-Multi,44,19,9.671548
+cifar10,Latent upload,DM-Multi,44,20,10.180579
+cifar10,Latent upload,DM-Multi,44,21,10.689609
+cifar10,Latent upload,DM-Multi,44,22,11.198637
+cifar10,Latent upload,DM-Multi,44,23,11.707668
+cifar10,Latent upload,DM-Multi,44,24,12.216698
+cifar10,Latent upload,DM-Multi,44,25,12.725729
+cifar10,Latent upload,DM-Multi,44,26,13.23476
+cifar10,Latent upload,DM-Multi,44,27,13.74379
+cifar10,Latent upload,DM-Multi,44,28,14.252818
+cifar10,Latent upload,DM-Multi,44,29,14.761848
+cifar10,Latent upload,DM-Multi,44,30,15.270878
+cifar10,Latent upload,DM-Multi,44,31,15.779908
+cifar10,Latent upload,DM-Multi,44,32,16.288939
+cifar10,Latent upload,DM-Multi,44,33,16.797972
+cifar10,Latent upload,DM-Multi,44,34,17.307003
+cifar10,Latent upload,DM-Multi,44,35,17.816034
+cifar10,Latent upload,DM-Multi,44,36,18.325065
+cifar10,Latent upload,DM-Multi,44,37,18.834096
+cifar10,Latent upload,DM-Multi,44,38,19.343126
+cifar10,Latent upload,DM-Multi,44,39,19.852156
+cifar10,Latent upload,DM-Multi,44,40,20.361187
+cifar10,Latent upload,DM-Multi,44,41,20.870219
+cifar10,Latent upload,DM-Multi,44,42,21.379249
+cifar10,Latent upload,DM-Multi,44,43,21.888279
+cifar10,Latent upload,DM-Multi,44,44,22.397309
+cifar10,Latent upload,DM-Multi,44,45,22.90634
+cifar10,Latent upload,DM-Multi,44,46,23.415372
+cifar10,Latent upload,DM-Multi,44,47,23.924403
+cifar10,Latent upload,DM-Multi,44,48,24.433434
+cifar10,Latent upload,DM-Multi,44,49,24.942465
+cifar10,Latent upload,DM-Multi,44,50,25.451493
+cifar10,Latent upload,DM-Multi,44,51,25.960523
+cifar10,Latent upload,DM-Multi,44,52,26.469553
+cifar10,Latent upload,DM-Multi,44,53,26.978583
+cifar10,Latent upload,DM-Multi,44,54,27.487613
+cifar10,Latent upload,DM-Multi,44,55,27.996641
+cifar10,Latent upload,DM-Multi,44,56,28.505671
+cifar10,Latent upload,DM-Multi,44,57,29.014701
+cifar10,Latent upload,DM-Multi,44,58,29.523732
+cifar10,Latent upload,DM-Multi,44,59,30.032762
+cifar10,Latent upload,DM-Multi,44,60,30.541791
+cifar10,Latent upload,DM-Multi,44,61,31.050821
+cifar10,Latent upload,DM-Multi,44,62,31.559851
+cifar10,Latent upload,DM-Multi,44,63,32.068881
+cifar10,Latent upload,DM-Multi,44,64,32.577911
+cifar10,Latent upload,DM-Multi,44,65,33.086941
+cifar10,Latent upload,DM-Multi,44,66,33.59597
+cifar10,Latent upload,DM-Multi,44,67,34.104998
+cifar10,Latent upload,DM-Multi,44,68,34.614029
+cifar10,Latent upload,DM-Multi,44,69,35.123059
+cifar10,Latent upload,DM-Multi,44,70,35.632089
+cifar10,Latent upload,DM-Multi,44,71,36.141119
+cifar10,Latent upload,DM-Multi,44,72,36.650149
+cifar10,Latent upload,DM-Multi,44,73,37.159179
+cifar10,Latent upload,DM-Multi,44,74,37.66821
+cifar10,Latent upload,DM-Multi,44,75,38.17724
+cifar10,Latent upload,DM-Multi,44,76,38.686271
+cifar10,Latent upload,DM-Multi,44,77,39.195301
+cifar10,Latent upload,DM-Multi,44,78,39.704331
+cifar10,Latent upload,DM-Multi,44,79,40.213362
+cifar10,Latent upload,DM-Multi,44,80,40.722391
+cifar10,Latent upload,ExStream,42,0,0.0
+cifar10,Latent upload,ExStream,42,1,0.509026
+cifar10,Latent upload,ExStream,42,2,1.018052
+cifar10,Latent upload,ExStream,42,3,1.52708
+cifar10,Latent upload,ExStream,42,4,2.036108
+cifar10,Latent upload,ExStream,42,5,2.545136
+cifar10,Latent upload,ExStream,42,6,3.054159
+cifar10,Latent upload,ExStream,42,7,3.563183
+cifar10,Latent upload,ExStream,42,8,4.072212
+cifar10,Latent upload,ExStream,42,9,4.581241
+cifar10,Latent upload,ExStream,42,10,5.090269
+cifar10,Latent upload,ExStream,42,11,5.599298
+cifar10,Latent upload,ExStream,42,12,6.108328
+cifar10,Latent upload,ExStream,42,13,6.617357
+cifar10,Latent upload,ExStream,42,14,7.126387
+cifar10,Latent upload,ExStream,42,15,7.635416
+cifar10,Latent upload,ExStream,42,16,8.144444
+cifar10,Latent upload,ExStream,42,17,8.653474
+cifar10,Latent upload,ExStream,42,18,9.162504
+cifar10,Latent upload,ExStream,42,19,9.671534
+cifar10,Latent upload,ExStream,42,20,10.180565
+cifar10,Latent upload,ExStream,42,21,10.689596
+cifar10,Latent upload,ExStream,42,22,11.198627
+cifar10,Latent upload,ExStream,42,23,11.707657
+cifar10,Latent upload,ExStream,42,24,12.216688
+cifar10,Latent upload,ExStream,42,25,12.725719
+cifar10,Latent upload,ExStream,42,26,13.234751
+cifar10,Latent upload,ExStream,42,27,13.743783
+cifar10,Latent upload,ExStream,42,28,14.252814
+cifar10,Latent upload,ExStream,42,29,14.761845
+cifar10,Latent upload,ExStream,42,30,15.270874
+cifar10,Latent upload,ExStream,42,31,15.779906
+cifar10,Latent upload,ExStream,42,32,16.288936
+cifar10,Latent upload,ExStream,42,33,16.797966
+cifar10,Latent upload,ExStream,42,34,17.306997
+cifar10,Latent upload,ExStream,42,35,17.816028
+cifar10,Latent upload,ExStream,42,36,18.325059
+cifar10,Latent upload,ExStream,42,37,18.834089
+cifar10,Latent upload,ExStream,42,38,19.343119
+cifar10,Latent upload,ExStream,42,39,19.852149
+cifar10,Latent upload,ExStream,42,40,20.361177
+cifar10,Latent upload,ExStream,42,41,20.870205
+cifar10,Latent upload,ExStream,42,42,21.379234
+cifar10,Latent upload,ExStream,42,43,21.888264
+cifar10,Latent upload,ExStream,42,44,22.39729
+cifar10,Latent upload,ExStream,42,45,22.906317
+cifar10,Latent upload,ExStream,42,46,23.415346
+cifar10,Latent upload,ExStream,42,47,23.924375
+cifar10,Latent upload,ExStream,42,48,24.433404
+cifar10,Latent upload,ExStream,42,49,24.942433
+cifar10,Latent upload,ExStream,42,50,25.451464
+cifar10,Latent upload,ExStream,42,51,25.960495
+cifar10,Latent upload,ExStream,42,52,26.469525
+cifar10,Latent upload,ExStream,42,53,26.978555
+cifar10,Latent upload,ExStream,42,54,27.487586
+cifar10,Latent upload,ExStream,42,55,27.996617
+cifar10,Latent upload,ExStream,42,56,28.505648
+cifar10,Latent upload,ExStream,42,57,29.014678
+cifar10,Latent upload,ExStream,42,58,29.523709
+cifar10,Latent upload,ExStream,42,59,30.03274
+cifar10,Latent upload,ExStream,42,60,30.541771
+cifar10,Latent upload,ExStream,42,61,31.050802
+cifar10,Latent upload,ExStream,42,62,31.559833
+cifar10,Latent upload,ExStream,42,63,32.068864
+cifar10,Latent upload,ExStream,42,64,32.577895
+cifar10,Latent upload,ExStream,42,65,33.086926
+cifar10,Latent upload,ExStream,42,66,33.59595
+cifar10,Latent upload,ExStream,42,67,34.104974
+cifar10,Latent upload,ExStream,42,68,34.614005
+cifar10,Latent upload,ExStream,42,69,35.123035
+cifar10,Latent upload,ExStream,42,70,35.632066
+cifar10,Latent upload,ExStream,42,71,36.141096
+cifar10,Latent upload,ExStream,42,72,36.650127
+cifar10,Latent upload,ExStream,42,73,37.159158
+cifar10,Latent upload,ExStream,42,74,37.668189
+cifar10,Latent upload,ExStream,42,75,38.177219
+cifar10,Latent upload,ExStream,42,76,38.68625
+cifar10,Latent upload,ExStream,42,77,39.19528
+cifar10,Latent upload,ExStream,42,78,39.704311
+cifar10,Latent upload,ExStream,42,79,40.213342
+cifar10,Latent upload,ExStream,42,80,40.722372
+cifar10,Latent upload,ExStream,43,0,0.0
+cifar10,Latent upload,ExStream,43,1,0.509028
+cifar10,Latent upload,ExStream,43,2,1.018055
+cifar10,Latent upload,ExStream,43,3,1.527083
+cifar10,Latent upload,ExStream,43,4,2.036111
+cifar10,Latent upload,ExStream,43,5,2.545139
+cifar10,Latent upload,ExStream,43,6,3.054165
+cifar10,Latent upload,ExStream,43,7,3.563194
+cifar10,Latent upload,ExStream,43,8,4.07222
+cifar10,Latent upload,ExStream,43,9,4.581246
+cifar10,Latent upload,ExStream,43,10,5.090276
+cifar10,Latent upload,ExStream,43,11,5.599305
+cifar10,Latent upload,ExStream,43,12,6.108334
+cifar10,Latent upload,ExStream,43,13,6.617364
+cifar10,Latent upload,ExStream,43,14,7.126394
+cifar10,Latent upload,ExStream,43,15,7.635424
+cifar10,Latent upload,ExStream,43,16,8.144452
+cifar10,Latent upload,ExStream,43,17,8.653481
+cifar10,Latent upload,ExStream,43,18,9.16251
+cifar10,Latent upload,ExStream,43,19,9.671538
+cifar10,Latent upload,ExStream,43,20,10.180568
+cifar10,Latent upload,ExStream,43,21,10.689598
+cifar10,Latent upload,ExStream,43,22,11.198628
+cifar10,Latent upload,ExStream,43,23,11.707659
+cifar10,Latent upload,ExStream,43,24,12.216689
+cifar10,Latent upload,ExStream,43,25,12.725719
+cifar10,Latent upload,ExStream,43,26,13.234749
+cifar10,Latent upload,ExStream,43,27,13.743779
+cifar10,Latent upload,ExStream,43,28,14.252809
+cifar10,Latent upload,ExStream,43,29,14.761839
+cifar10,Latent upload,ExStream,43,30,15.270869
+cifar10,Latent upload,ExStream,43,31,15.779899
+cifar10,Latent upload,ExStream,43,32,16.288929
+cifar10,Latent upload,ExStream,43,33,16.797958
+cifar10,Latent upload,ExStream,43,34,17.306989
+cifar10,Latent upload,ExStream,43,35,17.816018
+cifar10,Latent upload,ExStream,43,36,18.325049
+cifar10,Latent upload,ExStream,43,37,18.83408
+cifar10,Latent upload,ExStream,43,38,19.343111
+cifar10,Latent upload,ExStream,43,39,19.852143
+cifar10,Latent upload,ExStream,43,40,20.361174
+cifar10,Latent upload,ExStream,43,41,20.870205
+cifar10,Latent upload,ExStream,43,42,21.379235
+cifar10,Latent upload,ExStream,43,43,21.888265
+cifar10,Latent upload,ExStream,43,44,22.397295
+cifar10,Latent upload,ExStream,43,45,22.906325
+cifar10,Latent upload,ExStream,43,46,23.415354
+cifar10,Latent upload,ExStream,43,47,23.924383
+cifar10,Latent upload,ExStream,43,48,24.433413
+cifar10,Latent upload,ExStream,43,49,24.942443
+cifar10,Latent upload,ExStream,43,50,25.451473
+cifar10,Latent upload,ExStream,43,51,25.960502
+cifar10,Latent upload,ExStream,43,52,26.469531
+cifar10,Latent upload,ExStream,43,53,26.97856
+cifar10,Latent upload,ExStream,43,54,27.487591
+cifar10,Latent upload,ExStream,43,55,27.99662
+cifar10,Latent upload,ExStream,43,56,28.505651
+cifar10,Latent upload,ExStream,43,57,29.014681
+cifar10,Latent upload,ExStream,43,58,29.52371
+cifar10,Latent upload,ExStream,43,59,30.032739
+cifar10,Latent upload,ExStream,43,60,30.54177
+cifar10,Latent upload,ExStream,43,61,31.050801
+cifar10,Latent upload,ExStream,43,62,31.559832
+cifar10,Latent upload,ExStream,43,63,32.068863
+cifar10,Latent upload,ExStream,43,64,32.577893
+cifar10,Latent upload,ExStream,43,65,33.086923
+cifar10,Latent upload,ExStream,43,66,33.595954
+cifar10,Latent upload,ExStream,43,67,34.104984
+cifar10,Latent upload,ExStream,43,68,34.614015
+cifar10,Latent upload,ExStream,43,69,35.123045
+cifar10,Latent upload,ExStream,43,70,35.632075
+cifar10,Latent upload,ExStream,43,71,36.141105
+cifar10,Latent upload,ExStream,43,72,36.650136
+cifar10,Latent upload,ExStream,43,73,37.159165
+cifar10,Latent upload,ExStream,43,74,37.668195
+cifar10,Latent upload,ExStream,43,75,38.177224
+cifar10,Latent upload,ExStream,43,76,38.686253
+cifar10,Latent upload,ExStream,43,77,39.195283
+cifar10,Latent upload,ExStream,43,78,39.704312
+cifar10,Latent upload,ExStream,43,79,40.213342
+cifar10,Latent upload,ExStream,43,80,40.722373
+cifar10,Latent upload,ExStream,44,0,0.0
+cifar10,Latent upload,ExStream,44,1,0.50903
+cifar10,Latent upload,ExStream,44,2,1.018059
+cifar10,Latent upload,ExStream,44,3,1.527087
+cifar10,Latent upload,ExStream,44,4,2.036115
+cifar10,Latent upload,ExStream,44,5,2.545144
+cifar10,Latent upload,ExStream,44,6,3.054173
+cifar10,Latent upload,ExStream,44,7,3.563202
+cifar10,Latent upload,ExStream,44,8,4.07223
+cifar10,Latent upload,ExStream,44,9,4.581259
+cifar10,Latent upload,ExStream,44,10,5.090288
+cifar10,Latent upload,ExStream,44,11,5.599317
+cifar10,Latent upload,ExStream,44,12,6.108346
+cifar10,Latent upload,ExStream,44,13,6.617375
+cifar10,Latent upload,ExStream,44,14,7.126404
+cifar10,Latent upload,ExStream,44,15,7.635433
+cifar10,Latent upload,ExStream,44,16,8.144463
+cifar10,Latent upload,ExStream,44,17,8.653492
+cifar10,Latent upload,ExStream,44,18,9.162521
+cifar10,Latent upload,ExStream,44,19,9.67155
+cifar10,Latent upload,ExStream,44,20,10.180582
+cifar10,Latent upload,ExStream,44,21,10.689612
+cifar10,Latent upload,ExStream,44,22,11.198642
+cifar10,Latent upload,ExStream,44,23,11.707672
+cifar10,Latent upload,ExStream,44,24,12.216703
+cifar10,Latent upload,ExStream,44,25,12.725733
+cifar10,Latent upload,ExStream,44,26,13.234763
+cifar10,Latent upload,ExStream,44,27,13.743794
+cifar10,Latent upload,ExStream,44,28,14.252824
+cifar10,Latent upload,ExStream,44,29,14.761854
+cifar10,Latent upload,ExStream,44,30,15.270884
+cifar10,Latent upload,ExStream,44,31,15.779915
+cifar10,Latent upload,ExStream,44,32,16.288945
+cifar10,Latent upload,ExStream,44,33,16.797975
+cifar10,Latent upload,ExStream,44,34,17.307005
+cifar10,Latent upload,ExStream,44,35,17.816035
+cifar10,Latent upload,ExStream,44,36,18.325065
+cifar10,Latent upload,ExStream,44,37,18.834095
+cifar10,Latent upload,ExStream,44,38,19.343125
+cifar10,Latent upload,ExStream,44,39,19.852155
+cifar10,Latent upload,ExStream,44,40,20.361184
+cifar10,Latent upload,ExStream,44,41,20.870213
+cifar10,Latent upload,ExStream,44,42,21.379241
+cifar10,Latent upload,ExStream,44,43,21.888272
+cifar10,Latent upload,ExStream,44,44,22.397302
+cifar10,Latent upload,ExStream,44,45,22.906333
+cifar10,Latent upload,ExStream,44,46,23.415362
+cifar10,Latent upload,ExStream,44,47,23.92439
+cifar10,Latent upload,ExStream,44,48,24.433419
+cifar10,Latent upload,ExStream,44,49,24.942448
+cifar10,Latent upload,ExStream,44,50,25.451476
+cifar10,Latent upload,ExStream,44,51,25.960506
+cifar10,Latent upload,ExStream,44,52,26.469537
+cifar10,Latent upload,ExStream,44,53,26.978566
+cifar10,Latent upload,ExStream,44,54,27.487596
+cifar10,Latent upload,ExStream,44,55,27.996626
+cifar10,Latent upload,ExStream,44,56,28.505656
+cifar10,Latent upload,ExStream,44,57,29.014686
+cifar10,Latent upload,ExStream,44,58,29.523715
+cifar10,Latent upload,ExStream,44,59,30.032744
+cifar10,Latent upload,ExStream,44,60,30.541774
+cifar10,Latent upload,ExStream,44,61,31.050802
+cifar10,Latent upload,ExStream,44,62,31.559832
+cifar10,Latent upload,ExStream,44,63,32.068862
+cifar10,Latent upload,ExStream,44,64,32.577893
+cifar10,Latent upload,ExStream,44,65,33.086925
+cifar10,Latent upload,ExStream,44,66,33.595954
+cifar10,Latent upload,ExStream,44,67,34.104983
+cifar10,Latent upload,ExStream,44,68,34.614012
+cifar10,Latent upload,ExStream,44,69,35.123041
+cifar10,Latent upload,ExStream,44,70,35.63207
+cifar10,Latent upload,ExStream,44,71,36.1411
+cifar10,Latent upload,ExStream,44,72,36.650129
+cifar10,Latent upload,ExStream,44,73,37.159158
+cifar10,Latent upload,ExStream,44,74,37.668188
+cifar10,Latent upload,ExStream,44,75,38.177218
+cifar10,Latent upload,ExStream,44,76,38.686247
+cifar10,Latent upload,ExStream,44,77,39.195276
+cifar10,Latent upload,ExStream,44,78,39.704306
+cifar10,Latent upload,ExStream,44,79,40.213336
+cifar10,Latent upload,ExStream,44,80,40.722364
+cifar10,Latent upload,KIP,42,0,0.0
+cifar10,Latent upload,KIP,42,1,0.509028
+cifar10,Latent upload,KIP,42,2,1.018058
+cifar10,Latent upload,KIP,42,3,1.527086
+cifar10,Latent upload,KIP,42,4,2.036114
+cifar10,Latent upload,KIP,42,5,2.545143
+cifar10,Latent upload,KIP,42,6,3.054172
+cifar10,Latent upload,KIP,42,7,3.5632
+cifar10,Latent upload,KIP,42,8,4.072228
+cifar10,Latent upload,KIP,42,9,4.581256
+cifar10,Latent upload,KIP,42,10,5.090284
+cifar10,Latent upload,KIP,42,11,5.599313
+cifar10,Latent upload,KIP,42,12,6.108343
+cifar10,Latent upload,KIP,42,13,6.617372
+cifar10,Latent upload,KIP,42,14,7.126403
+cifar10,Latent upload,KIP,42,15,7.635432
+cifar10,Latent upload,KIP,42,16,8.144462
+cifar10,Latent upload,KIP,42,17,8.653493
+cifar10,Latent upload,KIP,42,18,9.162524
+cifar10,Latent upload,KIP,42,19,9.671555
+cifar10,Latent upload,KIP,42,20,10.180587
+cifar10,Latent upload,KIP,42,21,10.689619
+cifar10,Latent upload,KIP,42,22,11.198651
+cifar10,Latent upload,KIP,42,23,11.707683
+cifar10,Latent upload,KIP,42,24,12.216715
+cifar10,Latent upload,KIP,42,25,12.725745
+cifar10,Latent upload,KIP,42,26,13.234775
+cifar10,Latent upload,KIP,42,27,13.743807
+cifar10,Latent upload,KIP,42,28,14.252839
+cifar10,Latent upload,KIP,42,29,14.761871
+cifar10,Latent upload,KIP,42,30,15.270903
+cifar10,Latent upload,KIP,42,31,15.779935
+cifar10,Latent upload,KIP,42,32,16.288967
+cifar10,Latent upload,KIP,42,33,16.798
+cifar10,Latent upload,KIP,42,34,17.307031
+cifar10,Latent upload,KIP,42,35,17.816063
+cifar10,Latent upload,KIP,42,36,18.325094
+cifar10,Latent upload,KIP,42,37,18.834125
+cifar10,Latent upload,KIP,42,38,19.343157
+cifar10,Latent upload,KIP,42,39,19.852188
+cifar10,Latent upload,KIP,42,40,20.361219
+cifar10,Latent upload,KIP,42,41,20.870251
+cifar10,Latent upload,KIP,42,42,21.379284
+cifar10,Latent upload,KIP,42,43,21.888315
+cifar10,Latent upload,KIP,42,44,22.397347
+cifar10,Latent upload,KIP,42,45,22.906378
+cifar10,Latent upload,KIP,42,46,23.415409
+cifar10,Latent upload,KIP,42,47,23.924442
+cifar10,Latent upload,KIP,42,48,24.433473
+cifar10,Latent upload,KIP,42,49,24.942506
+cifar10,Latent upload,KIP,42,50,25.451537
+cifar10,Latent upload,KIP,42,51,25.960569
+cifar10,Latent upload,KIP,42,52,26.469601
+cifar10,Latent upload,KIP,42,53,26.978633
+cifar10,Latent upload,KIP,42,54,27.487663
+cifar10,Latent upload,KIP,42,55,27.996693
+cifar10,Latent upload,KIP,42,56,28.505725
+cifar10,Latent upload,KIP,42,57,29.014757
+cifar10,Latent upload,KIP,42,58,29.523788
+cifar10,Latent upload,KIP,42,59,30.032819
+cifar10,Latent upload,KIP,42,60,30.541851
+cifar10,Latent upload,KIP,42,61,31.050883
+cifar10,Latent upload,KIP,42,62,31.559915
+cifar10,Latent upload,KIP,42,63,32.068947
+cifar10,Latent upload,KIP,42,64,32.577977
+cifar10,Latent upload,KIP,42,65,33.087009
+cifar10,Latent upload,KIP,42,66,33.59604
+cifar10,Latent upload,KIP,42,67,34.105072
+cifar10,Latent upload,KIP,42,68,34.614104
+cifar10,Latent upload,KIP,42,69,35.123136
+cifar10,Latent upload,KIP,42,70,35.632167
+cifar10,Latent upload,KIP,42,71,36.141199
+cifar10,Latent upload,KIP,42,72,36.650231
+cifar10,Latent upload,KIP,42,73,37.159261
+cifar10,Latent upload,KIP,42,74,37.668293
+cifar10,Latent upload,KIP,42,75,38.177324
+cifar10,Latent upload,KIP,42,76,38.686356
+cifar10,Latent upload,KIP,42,77,39.195387
+cifar10,Latent upload,KIP,42,78,39.704418
+cifar10,Latent upload,KIP,42,79,40.213448
+cifar10,Latent upload,KIP,42,80,40.72248
+cifar10,Latent upload,KIP,43,0,0.0
+cifar10,Latent upload,KIP,43,1,0.509029
+cifar10,Latent upload,KIP,43,2,1.018057
+cifar10,Latent upload,KIP,43,3,1.527086
+cifar10,Latent upload,KIP,43,4,2.036115
+cifar10,Latent upload,KIP,43,5,2.545143
+cifar10,Latent upload,KIP,43,6,3.054172
+cifar10,Latent upload,KIP,43,7,3.563203
+cifar10,Latent upload,KIP,43,8,4.072232
+cifar10,Latent upload,KIP,43,9,4.581262
+cifar10,Latent upload,KIP,43,10,5.090293
+cifar10,Latent upload,KIP,43,11,5.599325
+cifar10,Latent upload,KIP,43,12,6.108357
+cifar10,Latent upload,KIP,43,13,6.617388
+cifar10,Latent upload,KIP,43,14,7.126418
+cifar10,Latent upload,KIP,43,15,7.63545
+cifar10,Latent upload,KIP,43,16,8.14448
+cifar10,Latent upload,KIP,43,17,8.653511
+cifar10,Latent upload,KIP,43,18,9.162539
+cifar10,Latent upload,KIP,43,19,9.671571
+cifar10,Latent upload,KIP,43,20,10.180601
+cifar10,Latent upload,KIP,43,21,10.689634
+cifar10,Latent upload,KIP,43,22,11.198666
+cifar10,Latent upload,KIP,43,23,11.707698
+cifar10,Latent upload,KIP,43,24,12.216729
+cifar10,Latent upload,KIP,43,25,12.725761
+cifar10,Latent upload,KIP,43,26,13.234794
+cifar10,Latent upload,KIP,43,27,13.743825
+cifar10,Latent upload,KIP,43,28,14.252858
+cifar10,Latent upload,KIP,43,29,14.76189
+cifar10,Latent upload,KIP,43,30,15.270921
+cifar10,Latent upload,KIP,43,31,15.779952
+cifar10,Latent upload,KIP,43,32,16.288985
+cifar10,Latent upload,KIP,43,33,16.798016
+cifar10,Latent upload,KIP,43,34,17.307046
+cifar10,Latent upload,KIP,43,35,17.816078
+cifar10,Latent upload,KIP,43,36,18.325107
+cifar10,Latent upload,KIP,43,37,18.83414
+cifar10,Latent upload,KIP,43,38,19.343167
+cifar10,Latent upload,KIP,43,39,19.852198
+cifar10,Latent upload,KIP,43,40,20.361229
+cifar10,Latent upload,KIP,43,41,20.870261
+cifar10,Latent upload,KIP,43,42,21.379292
+cifar10,Latent upload,KIP,43,43,21.888324
+cifar10,Latent upload,KIP,43,44,22.397354
+cifar10,Latent upload,KIP,43,45,22.906384
+cifar10,Latent upload,KIP,43,46,23.415417
+cifar10,Latent upload,KIP,43,47,23.924448
+cifar10,Latent upload,KIP,43,48,24.43348
+cifar10,Latent upload,KIP,43,49,24.942511
+cifar10,Latent upload,KIP,43,50,25.451543
+cifar10,Latent upload,KIP,43,51,25.960576
+cifar10,Latent upload,KIP,43,52,26.469609
+cifar10,Latent upload,KIP,43,53,26.978641
+cifar10,Latent upload,KIP,43,54,27.487673
+cifar10,Latent upload,KIP,43,55,27.996705
+cifar10,Latent upload,KIP,43,56,28.505737
+cifar10,Latent upload,KIP,43,57,29.014767
+cifar10,Latent upload,KIP,43,58,29.523799
+cifar10,Latent upload,KIP,43,59,30.032828
+cifar10,Latent upload,KIP,43,60,30.541861
+cifar10,Latent upload,KIP,43,61,31.050892
+cifar10,Latent upload,KIP,43,62,31.559923
+cifar10,Latent upload,KIP,43,63,32.068953
+cifar10,Latent upload,KIP,43,64,32.577985
+cifar10,Latent upload,KIP,43,65,33.087017
+cifar10,Latent upload,KIP,43,66,33.596048
+cifar10,Latent upload,KIP,43,67,34.10508
+cifar10,Latent upload,KIP,43,68,34.614111
+cifar10,Latent upload,KIP,43,69,35.123143
+cifar10,Latent upload,KIP,43,70,35.632174
+cifar10,Latent upload,KIP,43,71,36.141205
+cifar10,Latent upload,KIP,43,72,36.650236
+cifar10,Latent upload,KIP,43,73,37.159267
+cifar10,Latent upload,KIP,43,74,37.668299
+cifar10,Latent upload,KIP,43,75,38.177331
+cifar10,Latent upload,KIP,43,76,38.686364
+cifar10,Latent upload,KIP,43,77,39.195395
+cifar10,Latent upload,KIP,43,78,39.704427
+cifar10,Latent upload,KIP,43,79,40.21346
+cifar10,Latent upload,KIP,43,80,40.722492
+cifar10,Latent upload,KIP,44,0,0.0
+cifar10,Latent upload,KIP,44,1,0.509028
+cifar10,Latent upload,KIP,44,2,1.018055
+cifar10,Latent upload,KIP,44,3,1.527083
+cifar10,Latent upload,KIP,44,4,2.036111
+cifar10,Latent upload,KIP,44,5,2.545139
+cifar10,Latent upload,KIP,44,6,3.054169
+cifar10,Latent upload,KIP,44,7,3.563197
+cifar10,Latent upload,KIP,44,8,4.072225
+cifar10,Latent upload,KIP,44,9,4.581255
+cifar10,Latent upload,KIP,44,10,5.090284
+cifar10,Latent upload,KIP,44,11,5.599314
+cifar10,Latent upload,KIP,44,12,6.108345
+cifar10,Latent upload,KIP,44,13,6.617376
+cifar10,Latent upload,KIP,44,14,7.126404
+cifar10,Latent upload,KIP,44,15,7.635435
+cifar10,Latent upload,KIP,44,16,8.144464
+cifar10,Latent upload,KIP,44,17,8.653494
+cifar10,Latent upload,KIP,44,18,9.162525
+cifar10,Latent upload,KIP,44,19,9.671556
+cifar10,Latent upload,KIP,44,20,10.180589
+cifar10,Latent upload,KIP,44,21,10.689622
+cifar10,Latent upload,KIP,44,22,11.198654
+cifar10,Latent upload,KIP,44,23,11.707685
+cifar10,Latent upload,KIP,44,24,12.216716
+cifar10,Latent upload,KIP,44,25,12.725748
+cifar10,Latent upload,KIP,44,26,13.234777
+cifar10,Latent upload,KIP,44,27,13.743808
+cifar10,Latent upload,KIP,44,28,14.252841
+cifar10,Latent upload,KIP,44,29,14.761874
+cifar10,Latent upload,KIP,44,30,15.270906
+cifar10,Latent upload,KIP,44,31,15.779938
+cifar10,Latent upload,KIP,44,32,16.28897
+cifar10,Latent upload,KIP,44,33,16.798002
+cifar10,Latent upload,KIP,44,34,17.307034
+cifar10,Latent upload,KIP,44,35,17.816065
+cifar10,Latent upload,KIP,44,36,18.325097
+cifar10,Latent upload,KIP,44,37,18.834129
+cifar10,Latent upload,KIP,44,38,19.343157
+cifar10,Latent upload,KIP,44,39,19.852188
+cifar10,Latent upload,KIP,44,40,20.361219
+cifar10,Latent upload,KIP,44,41,20.870251
+cifar10,Latent upload,KIP,44,42,21.379284
+cifar10,Latent upload,KIP,44,43,21.888314
+cifar10,Latent upload,KIP,44,44,22.397346
+cifar10,Latent upload,KIP,44,45,22.906378
+cifar10,Latent upload,KIP,44,46,23.415409
+cifar10,Latent upload,KIP,44,47,23.92444
+cifar10,Latent upload,KIP,44,48,24.433473
+cifar10,Latent upload,KIP,44,49,24.942506
+cifar10,Latent upload,KIP,44,50,25.451538
+cifar10,Latent upload,KIP,44,51,25.960571
+cifar10,Latent upload,KIP,44,52,26.469601
+cifar10,Latent upload,KIP,44,53,26.97863
+cifar10,Latent upload,KIP,44,54,27.487663
+cifar10,Latent upload,KIP,44,55,27.996695
+cifar10,Latent upload,KIP,44,56,28.505727
+cifar10,Latent upload,KIP,44,57,29.014758
+cifar10,Latent upload,KIP,44,58,29.52379
+cifar10,Latent upload,KIP,44,59,30.032822
+cifar10,Latent upload,KIP,44,60,30.541854
+cifar10,Latent upload,KIP,44,61,31.050885
+cifar10,Latent upload,KIP,44,62,31.559918
+cifar10,Latent upload,KIP,44,63,32.06895
+cifar10,Latent upload,KIP,44,64,32.577982
+cifar10,Latent upload,KIP,44,65,33.087012
+cifar10,Latent upload,KIP,44,66,33.596044
+cifar10,Latent upload,KIP,44,67,34.105076
+cifar10,Latent upload,KIP,44,68,34.614109
+cifar10,Latent upload,KIP,44,69,35.123139
+cifar10,Latent upload,KIP,44,70,35.632172
+cifar10,Latent upload,KIP,44,71,36.141204
+cifar10,Latent upload,KIP,44,72,36.650237
+cifar10,Latent upload,KIP,44,73,37.159268
+cifar10,Latent upload,KIP,44,74,37.668299
+cifar10,Latent upload,KIP,44,75,38.177332
+cifar10,Latent upload,KIP,44,76,38.686363
+cifar10,Latent upload,KIP,44,77,39.195396
+cifar10,Latent upload,KIP,44,78,39.704426
+cifar10,Latent upload,KIP,44,79,40.213458
+cifar10,Latent upload,KIP,44,80,40.722491
+cifar100,Latent upload,DM-Multi,42,0,0.0
+cifar100,Latent upload,DM-Multi,42,1,0.509029
+cifar100,Latent upload,DM-Multi,42,2,1.018058
+cifar100,Latent upload,DM-Multi,42,3,1.527086
+cifar100,Latent upload,DM-Multi,42,4,2.036116
+cifar100,Latent upload,DM-Multi,42,5,2.545144
+cifar100,Latent upload,DM-Multi,42,6,3.054173
+cifar100,Latent upload,DM-Multi,42,7,3.563203
+cifar100,Latent upload,DM-Multi,42,8,4.072232
+cifar100,Latent upload,DM-Multi,42,9,4.58126
+cifar100,Latent upload,DM-Multi,42,10,5.090288
+cifar100,Latent upload,DM-Multi,42,11,5.599318
+cifar100,Latent upload,DM-Multi,42,12,6.108347
+cifar100,Latent upload,DM-Multi,42,13,6.617376
+cifar100,Latent upload,DM-Multi,42,14,7.126406
+cifar100,Latent upload,DM-Multi,42,15,7.635433
+cifar100,Latent upload,DM-Multi,42,16,8.144461
+cifar100,Latent upload,DM-Multi,42,17,8.65349
+cifar100,Latent upload,DM-Multi,42,18,9.16252
+cifar100,Latent upload,DM-Multi,42,19,9.671549
+cifar100,Latent upload,DM-Multi,42,20,10.180581
+cifar100,Latent upload,DM-Multi,42,21,10.689613
+cifar100,Latent upload,DM-Multi,42,22,11.198644
+cifar100,Latent upload,DM-Multi,42,23,11.707675
+cifar100,Latent upload,DM-Multi,42,24,12.216705
+cifar100,Latent upload,DM-Multi,42,25,12.725735
+cifar100,Latent upload,DM-Multi,42,26,13.234766
+cifar100,Latent upload,DM-Multi,42,27,13.743798
+cifar100,Latent upload,DM-Multi,42,28,14.252828
+cifar100,Latent upload,DM-Multi,42,29,14.761856
+cifar100,Latent upload,DM-Multi,42,30,15.270886
+cifar100,Latent upload,DM-Multi,42,31,15.779916
+cifar100,Latent upload,DM-Multi,42,32,16.288947
+cifar100,Latent upload,DM-Multi,42,33,16.797977
+cifar100,Latent upload,DM-Multi,42,34,17.307007
+cifar100,Latent upload,DM-Multi,42,35,17.816038
+cifar100,Latent upload,DM-Multi,42,36,18.325068
+cifar100,Latent upload,DM-Multi,42,37,18.834098
+cifar100,Latent upload,DM-Multi,42,38,19.343127
+cifar100,Latent upload,DM-Multi,42,39,19.852157
+cifar100,Latent upload,DM-Multi,42,40,20.361188
+cifar100,Latent upload,DM-Multi,42,41,20.870219
+cifar100,Latent upload,DM-Multi,42,42,21.37925
+cifar100,Latent upload,DM-Multi,42,43,21.88828
+cifar100,Latent upload,DM-Multi,42,44,22.39731
+cifar100,Latent upload,DM-Multi,42,45,22.906341
+cifar100,Latent upload,DM-Multi,42,46,23.415372
+cifar100,Latent upload,DM-Multi,42,47,23.924402
+cifar100,Latent upload,DM-Multi,42,48,24.433432
+cifar100,Latent upload,DM-Multi,42,49,24.942463
+cifar100,Latent upload,DM-Multi,42,50,25.451493
+cifar100,Latent upload,DM-Multi,42,51,25.960521
+cifar100,Latent upload,DM-Multi,42,52,26.469551
+cifar100,Latent upload,DM-Multi,42,53,26.978582
+cifar100,Latent upload,DM-Multi,42,54,27.487612
+cifar100,Latent upload,DM-Multi,42,55,27.996644
+cifar100,Latent upload,DM-Multi,42,56,28.505673
+cifar100,Latent upload,DM-Multi,42,57,29.014703
+cifar100,Latent upload,DM-Multi,42,58,29.523733
+cifar100,Latent upload,DM-Multi,42,59,30.032763
+cifar100,Latent upload,DM-Multi,42,60,30.541794
+cifar100,Latent upload,DM-Multi,42,61,31.050826
+cifar100,Latent upload,DM-Multi,42,62,31.559857
+cifar100,Latent upload,DM-Multi,42,63,32.068888
+cifar100,Latent upload,DM-Multi,42,64,32.577918
+cifar100,Latent upload,DM-Multi,42,65,33.086947
+cifar100,Latent upload,DM-Multi,42,66,33.595977
+cifar100,Latent upload,DM-Multi,42,67,34.105007
+cifar100,Latent upload,DM-Multi,42,68,34.614037
+cifar100,Latent upload,DM-Multi,42,69,35.123067
+cifar100,Latent upload,DM-Multi,42,70,35.632097
+cifar100,Latent upload,DM-Multi,42,71,36.141128
+cifar100,Latent upload,DM-Multi,42,72,36.650159
+cifar100,Latent upload,DM-Multi,42,73,37.15919
+cifar100,Latent upload,DM-Multi,42,74,37.66822
+cifar100,Latent upload,DM-Multi,42,75,38.177251
+cifar100,Latent upload,DM-Multi,42,76,38.686282
+cifar100,Latent upload,DM-Multi,42,77,39.195312
+cifar100,Latent upload,DM-Multi,42,78,39.704342
+cifar100,Latent upload,DM-Multi,42,79,40.213375
+cifar100,Latent upload,DM-Multi,42,80,40.722404
+cifar100,Latent upload,DM-Multi,43,0,0.0
+cifar100,Latent upload,DM-Multi,43,1,0.509028
+cifar100,Latent upload,DM-Multi,43,2,1.018056
+cifar100,Latent upload,DM-Multi,43,3,1.527084
+cifar100,Latent upload,DM-Multi,43,4,2.036112
+cifar100,Latent upload,DM-Multi,43,5,2.545141
+cifar100,Latent upload,DM-Multi,43,6,3.054169
+cifar100,Latent upload,DM-Multi,43,7,3.563197
+cifar100,Latent upload,DM-Multi,43,8,4.072225
+cifar100,Latent upload,DM-Multi,43,9,4.581254
+cifar100,Latent upload,DM-Multi,43,10,5.090281
+cifar100,Latent upload,DM-Multi,43,11,5.599311
+cifar100,Latent upload,DM-Multi,43,12,6.108341
+cifar100,Latent upload,DM-Multi,43,13,6.617368
+cifar100,Latent upload,DM-Multi,43,14,7.126397
+cifar100,Latent upload,DM-Multi,43,15,7.635427
+cifar100,Latent upload,DM-Multi,43,16,8.144457
+cifar100,Latent upload,DM-Multi,43,17,8.653485
+cifar100,Latent upload,DM-Multi,43,18,9.162514
+cifar100,Latent upload,DM-Multi,43,19,9.671544
+cifar100,Latent upload,DM-Multi,43,20,10.180575
+cifar100,Latent upload,DM-Multi,43,21,10.689605
+cifar100,Latent upload,DM-Multi,43,22,11.198634
+cifar100,Latent upload,DM-Multi,43,23,11.707664
+cifar100,Latent upload,DM-Multi,43,24,12.216693
+cifar100,Latent upload,DM-Multi,43,25,12.725723
+cifar100,Latent upload,DM-Multi,43,26,13.234754
+cifar100,Latent upload,DM-Multi,43,27,13.743785
+cifar100,Latent upload,DM-Multi,43,28,14.252815
+cifar100,Latent upload,DM-Multi,43,29,14.761846
+cifar100,Latent upload,DM-Multi,43,30,15.270877
+cifar100,Latent upload,DM-Multi,43,31,15.779908
+cifar100,Latent upload,DM-Multi,43,32,16.288938
+cifar100,Latent upload,DM-Multi,43,33,16.797968
+cifar100,Latent upload,DM-Multi,43,34,17.306997
+cifar100,Latent upload,DM-Multi,43,35,17.816026
+cifar100,Latent upload,DM-Multi,43,36,18.325056
+cifar100,Latent upload,DM-Multi,43,37,18.834087
+cifar100,Latent upload,DM-Multi,43,38,19.343117
+cifar100,Latent upload,DM-Multi,43,39,19.852148
+cifar100,Latent upload,DM-Multi,43,40,20.36118
+cifar100,Latent upload,DM-Multi,43,41,20.870211
+cifar100,Latent upload,DM-Multi,43,42,21.37924
+cifar100,Latent upload,DM-Multi,43,43,21.88827
+cifar100,Latent upload,DM-Multi,43,44,22.397301
+cifar100,Latent upload,DM-Multi,43,45,22.906331
+cifar100,Latent upload,DM-Multi,43,46,23.415361
+cifar100,Latent upload,DM-Multi,43,47,23.924391
+cifar100,Latent upload,DM-Multi,43,48,24.433421
+cifar100,Latent upload,DM-Multi,43,49,24.942451
+cifar100,Latent upload,DM-Multi,43,50,25.451482
+cifar100,Latent upload,DM-Multi,43,51,25.960514
+cifar100,Latent upload,DM-Multi,43,52,26.469547
+cifar100,Latent upload,DM-Multi,43,53,26.978578
+cifar100,Latent upload,DM-Multi,43,54,27.487609
+cifar100,Latent upload,DM-Multi,43,55,27.996638
+cifar100,Latent upload,DM-Multi,43,56,28.505667
+cifar100,Latent upload,DM-Multi,43,57,29.014697
+cifar100,Latent upload,DM-Multi,43,58,29.523727
+cifar100,Latent upload,DM-Multi,43,59,30.032758
+cifar100,Latent upload,DM-Multi,43,60,30.541786
+cifar100,Latent upload,DM-Multi,43,61,31.050817
+cifar100,Latent upload,DM-Multi,43,62,31.559847
+cifar100,Latent upload,DM-Multi,43,63,32.068876
+cifar100,Latent upload,DM-Multi,43,64,32.577905
+cifar100,Latent upload,DM-Multi,43,65,33.086935
+cifar100,Latent upload,DM-Multi,43,66,33.595964
+cifar100,Latent upload,DM-Multi,43,67,34.104996
+cifar100,Latent upload,DM-Multi,43,68,34.614026
+cifar100,Latent upload,DM-Multi,43,69,35.123055
+cifar100,Latent upload,DM-Multi,43,70,35.632086
+cifar100,Latent upload,DM-Multi,43,71,36.141116
+cifar100,Latent upload,DM-Multi,43,72,36.650146
+cifar100,Latent upload,DM-Multi,43,73,37.159176
+cifar100,Latent upload,DM-Multi,43,74,37.668206
+cifar100,Latent upload,DM-Multi,43,75,38.177237
+cifar100,Latent upload,DM-Multi,43,76,38.686268
+cifar100,Latent upload,DM-Multi,43,77,39.195298
+cifar100,Latent upload,DM-Multi,43,78,39.704328
+cifar100,Latent upload,DM-Multi,43,79,40.213357
+cifar100,Latent upload,DM-Multi,43,80,40.722387
+cifar100,Latent upload,DM-Multi,44,0,0.0
+cifar100,Latent upload,DM-Multi,44,1,0.509029
+cifar100,Latent upload,DM-Multi,44,2,1.018057
+cifar100,Latent upload,DM-Multi,44,3,1.527084
+cifar100,Latent upload,DM-Multi,44,4,2.036112
+cifar100,Latent upload,DM-Multi,44,5,2.545134
+cifar100,Latent upload,DM-Multi,44,6,3.054163
+cifar100,Latent upload,DM-Multi,44,7,3.563193
+cifar100,Latent upload,DM-Multi,44,8,4.072222
+cifar100,Latent upload,DM-Multi,44,9,4.581251
+cifar100,Latent upload,DM-Multi,44,10,5.090279
+cifar100,Latent upload,DM-Multi,44,11,5.599309
+cifar100,Latent upload,DM-Multi,44,12,6.108338
+cifar100,Latent upload,DM-Multi,44,13,6.617366
+cifar100,Latent upload,DM-Multi,44,14,7.126396
+cifar100,Latent upload,DM-Multi,44,15,7.635426
+cifar100,Latent upload,DM-Multi,44,16,8.144455
+cifar100,Latent upload,DM-Multi,44,17,8.653485
+cifar100,Latent upload,DM-Multi,44,18,9.162515
+cifar100,Latent upload,DM-Multi,44,19,9.671545
+cifar100,Latent upload,DM-Multi,44,20,10.180575
+cifar100,Latent upload,DM-Multi,44,21,10.689607
+cifar100,Latent upload,DM-Multi,44,22,11.19864
+cifar100,Latent upload,DM-Multi,44,23,11.707671
+cifar100,Latent upload,DM-Multi,44,24,12.216702
+cifar100,Latent upload,DM-Multi,44,25,12.725733
+cifar100,Latent upload,DM-Multi,44,26,13.234764
+cifar100,Latent upload,DM-Multi,44,27,13.743796
+cifar100,Latent upload,DM-Multi,44,28,14.252827
+cifar100,Latent upload,DM-Multi,44,29,14.761857
+cifar100,Latent upload,DM-Multi,44,30,15.270887
+cifar100,Latent upload,DM-Multi,44,31,15.779917
+cifar100,Latent upload,DM-Multi,44,32,16.288947
+cifar100,Latent upload,DM-Multi,44,33,16.797979
+cifar100,Latent upload,DM-Multi,44,34,17.307011
+cifar100,Latent upload,DM-Multi,44,35,17.816041
+cifar100,Latent upload,DM-Multi,44,36,18.325071
+cifar100,Latent upload,DM-Multi,44,37,18.834102
+cifar100,Latent upload,DM-Multi,44,38,19.343133
+cifar100,Latent upload,DM-Multi,44,39,19.852163
+cifar100,Latent upload,DM-Multi,44,40,20.361194
+cifar100,Latent upload,DM-Multi,44,41,20.870224
+cifar100,Latent upload,DM-Multi,44,42,21.379253
+cifar100,Latent upload,DM-Multi,44,43,21.888285
+cifar100,Latent upload,DM-Multi,44,44,22.397315
+cifar100,Latent upload,DM-Multi,44,45,22.906345
+cifar100,Latent upload,DM-Multi,44,46,23.415375
+cifar100,Latent upload,DM-Multi,44,47,23.924406
+cifar100,Latent upload,DM-Multi,44,48,24.433436
+cifar100,Latent upload,DM-Multi,44,49,24.942465
+cifar100,Latent upload,DM-Multi,44,50,25.451495
+cifar100,Latent upload,DM-Multi,44,51,25.960525
+cifar100,Latent upload,DM-Multi,44,52,26.469556
+cifar100,Latent upload,DM-Multi,44,53,26.978587
+cifar100,Latent upload,DM-Multi,44,54,27.487617
+cifar100,Latent upload,DM-Multi,44,55,27.996648
+cifar100,Latent upload,DM-Multi,44,56,28.505678
+cifar100,Latent upload,DM-Multi,44,57,29.01471
+cifar100,Latent upload,DM-Multi,44,58,29.523739
+cifar100,Latent upload,DM-Multi,44,59,30.03277
+cifar100,Latent upload,DM-Multi,44,60,30.5418
+cifar100,Latent upload,DM-Multi,44,61,31.050828
+cifar100,Latent upload,DM-Multi,44,62,31.559857
+cifar100,Latent upload,DM-Multi,44,63,32.068886
+cifar100,Latent upload,DM-Multi,44,64,32.577917
+cifar100,Latent upload,DM-Multi,44,65,33.086947
+cifar100,Latent upload,DM-Multi,44,66,33.595977
+cifar100,Latent upload,DM-Multi,44,67,34.105008
+cifar100,Latent upload,DM-Multi,44,68,34.614039
+cifar100,Latent upload,DM-Multi,44,69,35.123069
+cifar100,Latent upload,DM-Multi,44,70,35.6321
+cifar100,Latent upload,DM-Multi,44,71,36.14113
+cifar100,Latent upload,DM-Multi,44,72,36.650161
+cifar100,Latent upload,DM-Multi,44,73,37.159192
+cifar100,Latent upload,DM-Multi,44,74,37.668223
+cifar100,Latent upload,DM-Multi,44,75,38.177254
+cifar100,Latent upload,DM-Multi,44,76,38.686285
+cifar100,Latent upload,DM-Multi,44,77,39.195315
+cifar100,Latent upload,DM-Multi,44,78,39.704345
+cifar100,Latent upload,DM-Multi,44,79,40.213374
+cifar100,Latent upload,DM-Multi,44,80,40.722404
+cifar100,Latent upload,ExStream,42,0,0.0
+cifar100,Latent upload,ExStream,42,1,0.509028
+cifar100,Latent upload,ExStream,42,2,1.018057
+cifar100,Latent upload,ExStream,42,3,1.527085
+cifar100,Latent upload,ExStream,42,4,2.036113
+cifar100,Latent upload,ExStream,42,5,2.545141
+cifar100,Latent upload,ExStream,42,6,3.05417
+cifar100,Latent upload,ExStream,42,7,3.563198
+cifar100,Latent upload,ExStream,42,8,4.072226
+cifar100,Latent upload,ExStream,42,9,4.581253
+cifar100,Latent upload,ExStream,42,10,5.090281
+cifar100,Latent upload,ExStream,42,11,5.59931
+cifar100,Latent upload,ExStream,42,12,6.108339
+cifar100,Latent upload,ExStream,42,13,6.617369
+cifar100,Latent upload,ExStream,42,14,7.126399
+cifar100,Latent upload,ExStream,42,15,7.635428
+cifar100,Latent upload,ExStream,42,16,8.144458
+cifar100,Latent upload,ExStream,42,17,8.653488
+cifar100,Latent upload,ExStream,42,18,9.162517
+cifar100,Latent upload,ExStream,42,19,9.671546
+cifar100,Latent upload,ExStream,42,20,10.180578
+cifar100,Latent upload,ExStream,42,21,10.68961
+cifar100,Latent upload,ExStream,42,22,11.198641
+cifar100,Latent upload,ExStream,42,23,11.707671
+cifar100,Latent upload,ExStream,42,24,12.2167
+cifar100,Latent upload,ExStream,42,25,12.72573
+cifar100,Latent upload,ExStream,42,26,13.23476
+cifar100,Latent upload,ExStream,42,27,13.74379
+cifar100,Latent upload,ExStream,42,28,14.25282
+cifar100,Latent upload,ExStream,42,29,14.76185
+cifar100,Latent upload,ExStream,42,30,15.27088
+cifar100,Latent upload,ExStream,42,31,15.77991
+cifar100,Latent upload,ExStream,42,32,16.288941
+cifar100,Latent upload,ExStream,42,33,16.797972
+cifar100,Latent upload,ExStream,42,34,17.307003
+cifar100,Latent upload,ExStream,42,35,17.816033
+cifar100,Latent upload,ExStream,42,36,18.325063
+cifar100,Latent upload,ExStream,42,37,18.834093
+cifar100,Latent upload,ExStream,42,38,19.343122
+cifar100,Latent upload,ExStream,42,39,19.852151
+cifar100,Latent upload,ExStream,42,40,20.36118
+cifar100,Latent upload,ExStream,42,41,20.87021
+cifar100,Latent upload,ExStream,42,42,21.37924
+cifar100,Latent upload,ExStream,42,43,21.88827
+cifar100,Latent upload,ExStream,42,44,22.3973
+cifar100,Latent upload,ExStream,42,45,22.90633
+cifar100,Latent upload,ExStream,42,46,23.41536
+cifar100,Latent upload,ExStream,42,47,23.92439
+cifar100,Latent upload,ExStream,42,48,24.433421
+cifar100,Latent upload,ExStream,42,49,24.942451
+cifar100,Latent upload,ExStream,42,50,25.451481
+cifar100,Latent upload,ExStream,42,51,25.96051
+cifar100,Latent upload,ExStream,42,52,26.46954
+cifar100,Latent upload,ExStream,42,53,26.97857
+cifar100,Latent upload,ExStream,42,54,27.4876
+cifar100,Latent upload,ExStream,42,55,27.99663
+cifar100,Latent upload,ExStream,42,56,28.50566
+cifar100,Latent upload,ExStream,42,57,29.01469
+cifar100,Latent upload,ExStream,42,58,29.523717
+cifar100,Latent upload,ExStream,42,59,30.032744
+cifar100,Latent upload,ExStream,42,60,30.541774
+cifar100,Latent upload,ExStream,42,61,31.050805
+cifar100,Latent upload,ExStream,42,62,31.559835
+cifar100,Latent upload,ExStream,42,63,32.068865
+cifar100,Latent upload,ExStream,42,64,32.577896
+cifar100,Latent upload,ExStream,42,65,33.086927
+cifar100,Latent upload,ExStream,42,66,33.595957
+cifar100,Latent upload,ExStream,42,67,34.104987
+cifar100,Latent upload,ExStream,42,68,34.614017
+cifar100,Latent upload,ExStream,42,69,35.123047
+cifar100,Latent upload,ExStream,42,70,35.632077
+cifar100,Latent upload,ExStream,42,71,36.141108
+cifar100,Latent upload,ExStream,42,72,36.650139
+cifar100,Latent upload,ExStream,42,73,37.15917
+cifar100,Latent upload,ExStream,42,74,37.6682
+cifar100,Latent upload,ExStream,42,75,38.17723
+cifar100,Latent upload,ExStream,42,76,38.68626
+cifar100,Latent upload,ExStream,42,77,39.195289
+cifar100,Latent upload,ExStream,42,78,39.70432
+cifar100,Latent upload,ExStream,42,79,40.213351
+cifar100,Latent upload,ExStream,42,80,40.722381
+cifar100,Latent upload,ExStream,43,0,0.0
+cifar100,Latent upload,ExStream,43,1,0.509028
+cifar100,Latent upload,ExStream,43,2,1.018055
+cifar100,Latent upload,ExStream,43,3,1.527084
+cifar100,Latent upload,ExStream,43,4,2.036112
+cifar100,Latent upload,ExStream,43,5,2.545139
+cifar100,Latent upload,ExStream,43,6,3.054167
+cifar100,Latent upload,ExStream,43,7,3.563197
+cifar100,Latent upload,ExStream,43,8,4.072226
+cifar100,Latent upload,ExStream,43,9,4.581254
+cifar100,Latent upload,ExStream,43,10,5.090283
+cifar100,Latent upload,ExStream,43,11,5.599313
+cifar100,Latent upload,ExStream,43,12,6.108341
+cifar100,Latent upload,ExStream,43,13,6.617368
+cifar100,Latent upload,ExStream,43,14,7.126397
+cifar100,Latent upload,ExStream,43,15,7.635426
+cifar100,Latent upload,ExStream,43,16,8.144454
+cifar100,Latent upload,ExStream,43,17,8.653483
+cifar100,Latent upload,ExStream,43,18,9.162512
+cifar100,Latent upload,ExStream,43,19,9.671538
+cifar100,Latent upload,ExStream,43,20,10.180568
+cifar100,Latent upload,ExStream,43,21,10.689597
+cifar100,Latent upload,ExStream,43,22,11.198627
+cifar100,Latent upload,ExStream,43,23,11.707658
+cifar100,Latent upload,ExStream,43,24,12.216688
+cifar100,Latent upload,ExStream,43,25,12.725717
+cifar100,Latent upload,ExStream,43,26,13.234747
+cifar100,Latent upload,ExStream,43,27,13.743777
+cifar100,Latent upload,ExStream,43,28,14.252808
+cifar100,Latent upload,ExStream,43,29,14.761838
+cifar100,Latent upload,ExStream,43,30,15.270867
+cifar100,Latent upload,ExStream,43,31,15.779897
+cifar100,Latent upload,ExStream,43,32,16.288927
+cifar100,Latent upload,ExStream,43,33,16.797957
+cifar100,Latent upload,ExStream,43,34,17.306986
+cifar100,Latent upload,ExStream,43,35,17.816015
+cifar100,Latent upload,ExStream,43,36,18.325044
+cifar100,Latent upload,ExStream,43,37,18.834073
+cifar100,Latent upload,ExStream,43,38,19.343102
+cifar100,Latent upload,ExStream,43,39,19.852131
+cifar100,Latent upload,ExStream,43,40,20.361161
+cifar100,Latent upload,ExStream,43,41,20.870191
+cifar100,Latent upload,ExStream,43,42,21.379222
+cifar100,Latent upload,ExStream,43,43,21.888253
+cifar100,Latent upload,ExStream,43,44,22.397282
+cifar100,Latent upload,ExStream,43,45,22.906312
+cifar100,Latent upload,ExStream,43,46,23.415342
+cifar100,Latent upload,ExStream,43,47,23.924372
+cifar100,Latent upload,ExStream,43,48,24.433401
+cifar100,Latent upload,ExStream,43,49,24.942431
+cifar100,Latent upload,ExStream,43,50,25.45146
+cifar100,Latent upload,ExStream,43,51,25.960489
+cifar100,Latent upload,ExStream,43,52,26.469519
+cifar100,Latent upload,ExStream,43,53,26.97855
+cifar100,Latent upload,ExStream,43,54,27.48758
+cifar100,Latent upload,ExStream,43,55,27.99661
+cifar100,Latent upload,ExStream,43,56,28.50564
+cifar100,Latent upload,ExStream,43,57,29.014671
+cifar100,Latent upload,ExStream,43,58,29.523701
+cifar100,Latent upload,ExStream,43,59,30.032731
+cifar100,Latent upload,ExStream,43,60,30.541762
+cifar100,Latent upload,ExStream,43,61,31.050793
+cifar100,Latent upload,ExStream,43,62,31.559823
+cifar100,Latent upload,ExStream,43,63,32.068853
+cifar100,Latent upload,ExStream,43,64,32.577883
+cifar100,Latent upload,ExStream,43,65,33.086913
+cifar100,Latent upload,ExStream,43,66,33.595942
+cifar100,Latent upload,ExStream,43,67,34.104971
+cifar100,Latent upload,ExStream,43,68,34.614
+cifar100,Latent upload,ExStream,43,69,35.123027
+cifar100,Latent upload,ExStream,43,70,35.632057
+cifar100,Latent upload,ExStream,43,71,36.141086
+cifar100,Latent upload,ExStream,43,72,36.650115
+cifar100,Latent upload,ExStream,43,73,37.159144
+cifar100,Latent upload,ExStream,43,74,37.668173
+cifar100,Latent upload,ExStream,43,75,38.177201
+cifar100,Latent upload,ExStream,43,76,38.686231
+cifar100,Latent upload,ExStream,43,77,39.195261
+cifar100,Latent upload,ExStream,43,78,39.70429
+cifar100,Latent upload,ExStream,43,79,40.213322
+cifar100,Latent upload,ExStream,43,80,40.72235
+cifar100,Latent upload,ExStream,44,0,0.0
+cifar100,Latent upload,ExStream,44,1,0.509028
+cifar100,Latent upload,ExStream,44,2,1.018056
+cifar100,Latent upload,ExStream,44,3,1.527085
+cifar100,Latent upload,ExStream,44,4,2.036114
+cifar100,Latent upload,ExStream,44,5,2.545143
+cifar100,Latent upload,ExStream,44,6,3.054171
+cifar100,Latent upload,ExStream,44,7,3.563199
+cifar100,Latent upload,ExStream,44,8,4.072226
+cifar100,Latent upload,ExStream,44,9,4.581255
+cifar100,Latent upload,ExStream,44,10,5.090285
+cifar100,Latent upload,ExStream,44,11,5.599316
+cifar100,Latent upload,ExStream,44,12,6.108345
+cifar100,Latent upload,ExStream,44,13,6.617375
+cifar100,Latent upload,ExStream,44,14,7.126405
+cifar100,Latent upload,ExStream,44,15,7.635434
+cifar100,Latent upload,ExStream,44,16,8.144464
+cifar100,Latent upload,ExStream,44,17,8.653494
+cifar100,Latent upload,ExStream,44,18,9.162523
+cifar100,Latent upload,ExStream,44,19,9.671552
+cifar100,Latent upload,ExStream,44,20,10.180582
+cifar100,Latent upload,ExStream,44,21,10.689613
+cifar100,Latent upload,ExStream,44,22,11.198643
+cifar100,Latent upload,ExStream,44,23,11.707673
+cifar100,Latent upload,ExStream,44,24,12.216703
+cifar100,Latent upload,ExStream,44,25,12.725734
+cifar100,Latent upload,ExStream,44,26,13.234764
+cifar100,Latent upload,ExStream,44,27,13.743795
+cifar100,Latent upload,ExStream,44,28,14.252826
+cifar100,Latent upload,ExStream,44,29,14.761854
+cifar100,Latent upload,ExStream,44,30,15.270884
+cifar100,Latent upload,ExStream,44,31,15.779914
+cifar100,Latent upload,ExStream,44,32,16.288946
+cifar100,Latent upload,ExStream,44,33,16.797975
+cifar100,Latent upload,ExStream,44,34,17.307006
+cifar100,Latent upload,ExStream,44,35,17.816037
+cifar100,Latent upload,ExStream,44,36,18.325068
+cifar100,Latent upload,ExStream,44,37,18.834099
+cifar100,Latent upload,ExStream,44,38,19.343129
+cifar100,Latent upload,ExStream,44,39,19.852159
+cifar100,Latent upload,ExStream,44,40,20.361189
+cifar100,Latent upload,ExStream,44,41,20.870219
+cifar100,Latent upload,ExStream,44,42,21.379248
+cifar100,Latent upload,ExStream,44,43,21.888277
+cifar100,Latent upload,ExStream,44,44,22.397307
+cifar100,Latent upload,ExStream,44,45,22.906337
+cifar100,Latent upload,ExStream,44,46,23.415367
+cifar100,Latent upload,ExStream,44,47,23.924398
+cifar100,Latent upload,ExStream,44,48,24.433428
+cifar100,Latent upload,ExStream,44,49,24.942456
+cifar100,Latent upload,ExStream,44,50,25.451487
+cifar100,Latent upload,ExStream,44,51,25.960518
+cifar100,Latent upload,ExStream,44,52,26.46955
+cifar100,Latent upload,ExStream,44,53,26.978581
+cifar100,Latent upload,ExStream,44,54,27.487611
+cifar100,Latent upload,ExStream,44,55,27.996642
+cifar100,Latent upload,ExStream,44,56,28.505672
+cifar100,Latent upload,ExStream,44,57,29.014702
+cifar100,Latent upload,ExStream,44,58,29.523732
+cifar100,Latent upload,ExStream,44,59,30.032763
+cifar100,Latent upload,ExStream,44,60,30.541794
+cifar100,Latent upload,ExStream,44,61,31.050825
+cifar100,Latent upload,ExStream,44,62,31.559855
+cifar100,Latent upload,ExStream,44,63,32.068885
+cifar100,Latent upload,ExStream,44,64,32.577913
+cifar100,Latent upload,ExStream,44,65,33.086941
+cifar100,Latent upload,ExStream,44,66,33.595971
+cifar100,Latent upload,ExStream,44,67,34.105001
+cifar100,Latent upload,ExStream,44,68,34.614031
+cifar100,Latent upload,ExStream,44,69,35.12306
+cifar100,Latent upload,ExStream,44,70,35.63209
+cifar100,Latent upload,ExStream,44,71,36.141119
+cifar100,Latent upload,ExStream,44,72,36.650148
+cifar100,Latent upload,ExStream,44,73,37.159178
+cifar100,Latent upload,ExStream,44,74,37.668208
+cifar100,Latent upload,ExStream,44,75,38.177237
+cifar100,Latent upload,ExStream,44,76,38.686266
+cifar100,Latent upload,ExStream,44,77,39.195295
+cifar100,Latent upload,ExStream,44,78,39.704323
+cifar100,Latent upload,ExStream,44,79,40.213351
+cifar100,Latent upload,ExStream,44,80,40.72238
+cifar100,Latent upload,KIP,42,0,0.0
+cifar100,Latent upload,KIP,42,1,0.509029
+cifar100,Latent upload,KIP,42,2,1.018058
+cifar100,Latent upload,KIP,42,3,1.527086
+cifar100,Latent upload,KIP,42,4,2.036115
+cifar100,Latent upload,KIP,42,5,2.545142
+cifar100,Latent upload,KIP,42,6,3.054172
+cifar100,Latent upload,KIP,42,7,3.563201
+cifar100,Latent upload,KIP,42,8,4.072231
+cifar100,Latent upload,KIP,42,9,4.581259
+cifar100,Latent upload,KIP,42,10,5.090289
+cifar100,Latent upload,KIP,42,11,5.59932
+cifar100,Latent upload,KIP,42,12,6.108351
+cifar100,Latent upload,KIP,42,13,6.617381
+cifar100,Latent upload,KIP,42,14,7.126413
+cifar100,Latent upload,KIP,42,15,7.635442
+cifar100,Latent upload,KIP,42,16,8.144473
+cifar100,Latent upload,KIP,42,17,8.653505
+cifar100,Latent upload,KIP,42,18,9.162534
+cifar100,Latent upload,KIP,42,19,9.671565
+cifar100,Latent upload,KIP,42,20,10.180598
+cifar100,Latent upload,KIP,42,21,10.689631
+cifar100,Latent upload,KIP,42,22,11.198662
+cifar100,Latent upload,KIP,42,23,11.707694
+cifar100,Latent upload,KIP,42,24,12.216727
+cifar100,Latent upload,KIP,42,25,12.725757
+cifar100,Latent upload,KIP,42,26,13.234787
+cifar100,Latent upload,KIP,42,27,13.743818
+cifar100,Latent upload,KIP,42,28,14.252848
+cifar100,Latent upload,KIP,42,29,14.76188
+cifar100,Latent upload,KIP,42,30,15.270912
+cifar100,Latent upload,KIP,42,31,15.779942
+cifar100,Latent upload,KIP,42,32,16.288972
+cifar100,Latent upload,KIP,42,33,16.798004
+cifar100,Latent upload,KIP,42,34,17.307037
+cifar100,Latent upload,KIP,42,35,17.816068
+cifar100,Latent upload,KIP,42,36,18.325098
+cifar100,Latent upload,KIP,42,37,18.83413
+cifar100,Latent upload,KIP,42,38,19.343163
+cifar100,Latent upload,KIP,42,39,19.852193
+cifar100,Latent upload,KIP,42,40,20.361225
+cifar100,Latent upload,KIP,42,41,20.870257
+cifar100,Latent upload,KIP,42,42,21.379287
+cifar100,Latent upload,KIP,42,43,21.88832
+cifar100,Latent upload,KIP,42,44,22.397353
+cifar100,Latent upload,KIP,42,45,22.906382
+cifar100,Latent upload,KIP,42,46,23.415414
+cifar100,Latent upload,KIP,42,47,23.924447
+cifar100,Latent upload,KIP,42,48,24.43348
+cifar100,Latent upload,KIP,42,49,24.942513
+cifar100,Latent upload,KIP,42,50,25.451544
+cifar100,Latent upload,KIP,42,51,25.960576
+cifar100,Latent upload,KIP,42,52,26.469608
+cifar100,Latent upload,KIP,42,53,26.97864
+cifar100,Latent upload,KIP,42,54,27.48767
+cifar100,Latent upload,KIP,42,55,27.996701
+cifar100,Latent upload,KIP,42,56,28.505732
+cifar100,Latent upload,KIP,42,57,29.014763
+cifar100,Latent upload,KIP,42,58,29.523793
+cifar100,Latent upload,KIP,42,59,30.032825
+cifar100,Latent upload,KIP,42,60,30.541857
+cifar100,Latent upload,KIP,42,61,31.050889
+cifar100,Latent upload,KIP,42,62,31.559921
+cifar100,Latent upload,KIP,42,63,32.068952
+cifar100,Latent upload,KIP,42,64,32.577983
+cifar100,Latent upload,KIP,42,65,33.087015
+cifar100,Latent upload,KIP,42,66,33.596048
+cifar100,Latent upload,KIP,42,67,34.105081
+cifar100,Latent upload,KIP,42,68,34.614114
+cifar100,Latent upload,KIP,42,69,35.123146
+cifar100,Latent upload,KIP,42,70,35.632178
+cifar100,Latent upload,KIP,42,71,36.141209
+cifar100,Latent upload,KIP,42,72,36.650242
+cifar100,Latent upload,KIP,42,73,37.159275
+cifar100,Latent upload,KIP,42,74,37.668307
+cifar100,Latent upload,KIP,42,75,38.177339
+cifar100,Latent upload,KIP,42,76,38.686369
+cifar100,Latent upload,KIP,42,77,39.195399
+cifar100,Latent upload,KIP,42,78,39.704432
+cifar100,Latent upload,KIP,42,79,40.213465
+cifar100,Latent upload,KIP,42,80,40.722496
+cifar100,Latent upload,KIP,43,0,0.0
+cifar100,Latent upload,KIP,43,1,0.509027
+cifar100,Latent upload,KIP,43,2,1.018055
+cifar100,Latent upload,KIP,43,3,1.527084
+cifar100,Latent upload,KIP,43,4,2.036113
+cifar100,Latent upload,KIP,43,5,2.545142
+cifar100,Latent upload,KIP,43,6,3.05417
+cifar100,Latent upload,KIP,43,7,3.563199
+cifar100,Latent upload,KIP,43,8,4.072229
+cifar100,Latent upload,KIP,43,9,4.581259
+cifar100,Latent upload,KIP,43,10,5.090289
+cifar100,Latent upload,KIP,43,11,5.599317
+cifar100,Latent upload,KIP,43,12,6.108348
+cifar100,Latent upload,KIP,43,13,6.617379
+cifar100,Latent upload,KIP,43,14,7.12641
+cifar100,Latent upload,KIP,43,15,7.635441
+cifar100,Latent upload,KIP,43,16,8.144471
+cifar100,Latent upload,KIP,43,17,8.653502
+cifar100,Latent upload,KIP,43,18,9.162533
+cifar100,Latent upload,KIP,43,19,9.671563
+cifar100,Latent upload,KIP,43,20,10.180594
+cifar100,Latent upload,KIP,43,21,10.689626
+cifar100,Latent upload,KIP,43,22,11.198658
+cifar100,Latent upload,KIP,43,23,11.707689
+cifar100,Latent upload,KIP,43,24,12.216721
+cifar100,Latent upload,KIP,43,25,12.725754
+cifar100,Latent upload,KIP,43,26,13.234786
+cifar100,Latent upload,KIP,43,27,13.743817
+cifar100,Latent upload,KIP,43,28,14.252848
+cifar100,Latent upload,KIP,43,29,14.761878
+cifar100,Latent upload,KIP,43,30,15.27091
+cifar100,Latent upload,KIP,43,31,15.779941
+cifar100,Latent upload,KIP,43,32,16.288973
+cifar100,Latent upload,KIP,43,33,16.798006
+cifar100,Latent upload,KIP,43,34,17.307035
+cifar100,Latent upload,KIP,43,35,17.816067
+cifar100,Latent upload,KIP,43,36,18.325098
+cifar100,Latent upload,KIP,43,37,18.834128
+cifar100,Latent upload,KIP,43,38,19.34316
+cifar100,Latent upload,KIP,43,39,19.85219
+cifar100,Latent upload,KIP,43,40,20.361222
+cifar100,Latent upload,KIP,43,41,20.87025
+cifar100,Latent upload,KIP,43,42,21.37928
+cifar100,Latent upload,KIP,43,43,21.888312
+cifar100,Latent upload,KIP,43,44,22.397344
+cifar100,Latent upload,KIP,43,45,22.906375
+cifar100,Latent upload,KIP,43,46,23.415408
+cifar100,Latent upload,KIP,43,47,23.924439
+cifar100,Latent upload,KIP,43,48,24.433471
+cifar100,Latent upload,KIP,43,49,24.942503
+cifar100,Latent upload,KIP,43,50,25.451536
+cifar100,Latent upload,KIP,43,51,25.960567
+cifar100,Latent upload,KIP,43,52,26.469599
+cifar100,Latent upload,KIP,43,53,26.978628
+cifar100,Latent upload,KIP,43,54,27.487658
+cifar100,Latent upload,KIP,43,55,27.996688
+cifar100,Latent upload,KIP,43,56,28.505719
+cifar100,Latent upload,KIP,43,57,29.01475
+cifar100,Latent upload,KIP,43,58,29.523781
+cifar100,Latent upload,KIP,43,59,30.032813
+cifar100,Latent upload,KIP,43,60,30.541845
+cifar100,Latent upload,KIP,43,61,31.050878
+cifar100,Latent upload,KIP,43,62,31.55991
+cifar100,Latent upload,KIP,43,63,32.06894
+cifar100,Latent upload,KIP,43,64,32.57797
+cifar100,Latent upload,KIP,43,65,33.087002
+cifar100,Latent upload,KIP,43,66,33.596033
+cifar100,Latent upload,KIP,43,67,34.105065
+cifar100,Latent upload,KIP,43,68,34.614096
+cifar100,Latent upload,KIP,43,69,35.123129
+cifar100,Latent upload,KIP,43,70,35.632161
+cifar100,Latent upload,KIP,43,71,36.141193
+cifar100,Latent upload,KIP,43,72,36.650225
+cifar100,Latent upload,KIP,43,73,37.159257
+cifar100,Latent upload,KIP,43,74,37.668287
+cifar100,Latent upload,KIP,43,75,38.177318
+cifar100,Latent upload,KIP,43,76,38.686349
+cifar100,Latent upload,KIP,43,77,39.195382
+cifar100,Latent upload,KIP,43,78,39.704413
+cifar100,Latent upload,KIP,43,79,40.213445
+cifar100,Latent upload,KIP,43,80,40.722478
+cifar100,Latent upload,KIP,44,0,0.0
+cifar100,Latent upload,KIP,44,1,0.509028
+cifar100,Latent upload,KIP,44,2,1.018057
+cifar100,Latent upload,KIP,44,3,1.527085
+cifar100,Latent upload,KIP,44,4,2.036115
+cifar100,Latent upload,KIP,44,5,2.545145
+cifar100,Latent upload,KIP,44,6,3.054174
+cifar100,Latent upload,KIP,44,7,3.563204
+cifar100,Latent upload,KIP,44,8,4.072234
+cifar100,Latent upload,KIP,44,9,4.581264
+cifar100,Latent upload,KIP,44,10,5.090294
+cifar100,Latent upload,KIP,44,11,5.599325
+cifar100,Latent upload,KIP,44,12,6.108357
+cifar100,Latent upload,KIP,44,13,6.617387
+cifar100,Latent upload,KIP,44,14,7.126416
+cifar100,Latent upload,KIP,44,15,7.635447
+cifar100,Latent upload,KIP,44,16,8.144476
+cifar100,Latent upload,KIP,44,17,8.653507
+cifar100,Latent upload,KIP,44,18,9.162538
+cifar100,Latent upload,KIP,44,19,9.67157
+cifar100,Latent upload,KIP,44,20,10.1806
+cifar100,Latent upload,KIP,44,21,10.689632
+cifar100,Latent upload,KIP,44,22,11.198664
+cifar100,Latent upload,KIP,44,23,11.707696
+cifar100,Latent upload,KIP,44,24,12.216729
+cifar100,Latent upload,KIP,44,25,12.725761
+cifar100,Latent upload,KIP,44,26,13.234791
+cifar100,Latent upload,KIP,44,27,13.743823
+cifar100,Latent upload,KIP,44,28,14.252854
+cifar100,Latent upload,KIP,44,29,14.761885
+cifar100,Latent upload,KIP,44,30,15.270917
+cifar100,Latent upload,KIP,44,31,15.779949
+cifar100,Latent upload,KIP,44,32,16.28898
+cifar100,Latent upload,KIP,44,33,16.798011
+cifar100,Latent upload,KIP,44,34,17.307042
+cifar100,Latent upload,KIP,44,35,17.816073
+cifar100,Latent upload,KIP,44,36,18.325102
+cifar100,Latent upload,KIP,44,37,18.834134
+cifar100,Latent upload,KIP,44,38,19.343165
+cifar100,Latent upload,KIP,44,39,19.852198
+cifar100,Latent upload,KIP,44,40,20.361231
+cifar100,Latent upload,KIP,44,41,20.870264
+cifar100,Latent upload,KIP,44,42,21.379296
+cifar100,Latent upload,KIP,44,43,21.888326
+cifar100,Latent upload,KIP,44,44,22.397359
+cifar100,Latent upload,KIP,44,45,22.906388
+cifar100,Latent upload,KIP,44,46,23.415421
+cifar100,Latent upload,KIP,44,47,23.924452
+cifar100,Latent upload,KIP,44,48,24.433484
+cifar100,Latent upload,KIP,44,49,24.942516
+cifar100,Latent upload,KIP,44,50,25.451549
+cifar100,Latent upload,KIP,44,51,25.96058
+cifar100,Latent upload,KIP,44,52,26.469611
+cifar100,Latent upload,KIP,44,53,26.978641
+cifar100,Latent upload,KIP,44,54,27.487673
+cifar100,Latent upload,KIP,44,55,27.996705
+cifar100,Latent upload,KIP,44,56,28.505737
+cifar100,Latent upload,KIP,44,57,29.014767
+cifar100,Latent upload,KIP,44,58,29.523798
+cifar100,Latent upload,KIP,44,59,30.03283
+cifar100,Latent upload,KIP,44,60,30.541863
+cifar100,Latent upload,KIP,44,61,31.050895
+cifar100,Latent upload,KIP,44,62,31.559926
+cifar100,Latent upload,KIP,44,63,32.068958
+cifar100,Latent upload,KIP,44,64,32.57799
+cifar100,Latent upload,KIP,44,65,33.087021
+cifar100,Latent upload,KIP,44,66,33.596051
+cifar100,Latent upload,KIP,44,67,34.105082
+cifar100,Latent upload,KIP,44,68,34.614115
+cifar100,Latent upload,KIP,44,69,35.123145
+cifar100,Latent upload,KIP,44,70,35.632176
+cifar100,Latent upload,KIP,44,71,36.141209
+cifar100,Latent upload,KIP,44,72,36.650239
+cifar100,Latent upload,KIP,44,73,37.159272
+cifar100,Latent upload,KIP,44,74,37.668303
+cifar100,Latent upload,KIP,44,75,38.177335
+cifar100,Latent upload,KIP,44,76,38.686367
+cifar100,Latent upload,KIP,44,77,39.195399
+cifar100,Latent upload,KIP,44,78,39.704431
+cifar100,Latent upload,KIP,44,79,40.213462
+cifar100,Latent upload,KIP,44,80,40.722494
+cifar10,Raw upload: streaming only,Direct,42,0,0.0
+cifar10,Raw upload: streaming only,Direct,42,1,1.512551
+cifar10,Raw upload: streaming only,Direct,42,2,3.025102
+cifar10,Raw upload: streaming only,Direct,42,3,4.537653
+cifar10,Raw upload: streaming only,Direct,42,4,6.050204
+cifar10,Raw upload: streaming only,Direct,42,5,7.562755
+cifar10,Raw upload: streaming only,Direct,42,6,9.075306
+cifar10,Raw upload: streaming only,Direct,42,7,10.587857
+cifar10,Raw upload: streaming only,Direct,42,8,12.100408
+cifar10,Raw upload: streaming only,Direct,42,9,13.61296
+cifar10,Raw upload: streaming only,Direct,42,10,15.125512
+cifar10,Raw upload: streaming only,Direct,42,11,16.638065
+cifar10,Raw upload: streaming only,Direct,42,12,18.150618
+cifar10,Raw upload: streaming only,Direct,42,13,19.663171
+cifar10,Raw upload: streaming only,Direct,42,14,21.175724
+cifar10,Raw upload: streaming only,Direct,42,15,22.688277
+cifar10,Raw upload: streaming only,Direct,42,16,24.20083
+cifar10,Raw upload: streaming only,Direct,42,17,25.713383
+cifar10,Raw upload: streaming only,Direct,42,18,27.225936
+cifar10,Raw upload: streaming only,Direct,42,19,28.738489
+cifar10,Raw upload: streaming only,Direct,42,20,30.251042
+cifar10,Raw upload: streaming only,Direct,42,21,31.763595
+cifar10,Raw upload: streaming only,Direct,42,22,33.276148
+cifar10,Raw upload: streaming only,Direct,42,23,34.788701
+cifar10,Raw upload: streaming only,Direct,42,24,36.301254
+cifar10,Raw upload: streaming only,Direct,42,25,37.813807
+cifar10,Raw upload: streaming only,Direct,42,26,39.32636
+cifar10,Raw upload: streaming only,Direct,42,27,40.838913
+cifar10,Raw upload: streaming only,Direct,42,28,42.351466
+cifar10,Raw upload: streaming only,Direct,42,29,43.864019
+cifar10,Raw upload: streaming only,Direct,42,30,45.376572
+cifar10,Raw upload: streaming only,Direct,42,31,46.889125
+cifar10,Raw upload: streaming only,Direct,42,32,48.401678
+cifar10,Raw upload: streaming only,Direct,42,33,49.914231
+cifar10,Raw upload: streaming only,Direct,42,34,51.426784
+cifar10,Raw upload: streaming only,Direct,42,35,52.939337
+cifar10,Raw upload: streaming only,Direct,42,36,54.45189
+cifar10,Raw upload: streaming only,Direct,42,37,55.964443
+cifar10,Raw upload: streaming only,Direct,42,38,57.476996
+cifar10,Raw upload: streaming only,Direct,42,39,58.989549
+cifar10,Raw upload: streaming only,Direct,42,40,60.502102
+cifar10,Raw upload: streaming only,Direct,42,41,62.014655
+cifar10,Raw upload: streaming only,Direct,42,42,63.527208
+cifar10,Raw upload: streaming only,Direct,42,43,65.039761
+cifar10,Raw upload: streaming only,Direct,42,44,66.552314
+cifar10,Raw upload: streaming only,Direct,42,45,68.064867
+cifar10,Raw upload: streaming only,Direct,42,46,69.57742
+cifar10,Raw upload: streaming only,Direct,42,47,71.089973
+cifar10,Raw upload: streaming only,Direct,42,48,72.602526
+cifar10,Raw upload: streaming only,Direct,42,49,74.115079
+cifar10,Raw upload: streaming only,Direct,42,50,75.627632
+cifar10,Raw upload: streaming only,Direct,42,51,77.140185
+cifar10,Raw upload: streaming only,Direct,42,52,78.652738
+cifar10,Raw upload: streaming only,Direct,42,53,80.165291
+cifar10,Raw upload: streaming only,Direct,42,54,81.677844
+cifar10,Raw upload: streaming only,Direct,42,55,83.190397
+cifar10,Raw upload: streaming only,Direct,42,56,84.70295
+cifar10,Raw upload: streaming only,Direct,42,57,86.215503
+cifar10,Raw upload: streaming only,Direct,42,58,87.728056
+cifar10,Raw upload: streaming only,Direct,42,59,89.240609
+cifar10,Raw upload: streaming only,Direct,42,60,90.753162
+cifar10,Raw upload: streaming only,Direct,42,61,92.265715
+cifar10,Raw upload: streaming only,Direct,42,62,93.778268
+cifar10,Raw upload: streaming only,Direct,42,63,95.290821
+cifar10,Raw upload: streaming only,Direct,42,64,96.803374
+cifar10,Raw upload: streaming only,Direct,42,65,98.315927
+cifar10,Raw upload: streaming only,Direct,42,66,99.82848
+cifar10,Raw upload: streaming only,Direct,42,67,101.341033
+cifar10,Raw upload: streaming only,Direct,42,68,102.853586
+cifar10,Raw upload: streaming only,Direct,42,69,104.366139
+cifar10,Raw upload: streaming only,Direct,42,70,105.878692
+cifar10,Raw upload: streaming only,Direct,42,71,107.391245
+cifar10,Raw upload: streaming only,Direct,42,72,108.903798
+cifar10,Raw upload: streaming only,Direct,42,73,110.416351
+cifar10,Raw upload: streaming only,Direct,42,74,111.928904
+cifar10,Raw upload: streaming only,Direct,42,75,113.441457
+cifar10,Raw upload: streaming only,Direct,42,76,114.95401
+cifar10,Raw upload: streaming only,Direct,42,77,116.466563
+cifar10,Raw upload: streaming only,Direct,42,78,117.979116
+cifar10,Raw upload: streaming only,Direct,42,79,119.491669
+cifar10,Raw upload: streaming only,Direct,42,80,121.004222
+cifar10,Raw upload: streaming only,Direct,43,0,0.0
+cifar10,Raw upload: streaming only,Direct,43,1,1.512551
+cifar10,Raw upload: streaming only,Direct,43,2,3.025102
+cifar10,Raw upload: streaming only,Direct,43,3,4.537653
+cifar10,Raw upload: streaming only,Direct,43,4,6.050204
+cifar10,Raw upload: streaming only,Direct,43,5,7.562755
+cifar10,Raw upload: streaming only,Direct,43,6,9.075306
+cifar10,Raw upload: streaming only,Direct,43,7,10.587857
+cifar10,Raw upload: streaming only,Direct,43,8,12.100408
+cifar10,Raw upload: streaming only,Direct,43,9,13.61296
+cifar10,Raw upload: streaming only,Direct,43,10,15.125512
+cifar10,Raw upload: streaming only,Direct,43,11,16.638065
+cifar10,Raw upload: streaming only,Direct,43,12,18.150618
+cifar10,Raw upload: streaming only,Direct,43,13,19.663171
+cifar10,Raw upload: streaming only,Direct,43,14,21.175724
+cifar10,Raw upload: streaming only,Direct,43,15,22.688277
+cifar10,Raw upload: streaming only,Direct,43,16,24.20083
+cifar10,Raw upload: streaming only,Direct,43,17,25.713383
+cifar10,Raw upload: streaming only,Direct,43,18,27.225936
+cifar10,Raw upload: streaming only,Direct,43,19,28.738489
+cifar10,Raw upload: streaming only,Direct,43,20,30.251042
+cifar10,Raw upload: streaming only,Direct,43,21,31.763595
+cifar10,Raw upload: streaming only,Direct,43,22,33.276148
+cifar10,Raw upload: streaming only,Direct,43,23,34.788701
+cifar10,Raw upload: streaming only,Direct,43,24,36.301254
+cifar10,Raw upload: streaming only,Direct,43,25,37.813807
+cifar10,Raw upload: streaming only,Direct,43,26,39.32636
+cifar10,Raw upload: streaming only,Direct,43,27,40.838913
+cifar10,Raw upload: streaming only,Direct,43,28,42.351466
+cifar10,Raw upload: streaming only,Direct,43,29,43.864019
+cifar10,Raw upload: streaming only,Direct,43,30,45.376572
+cifar10,Raw upload: streaming only,Direct,43,31,46.889125
+cifar10,Raw upload: streaming only,Direct,43,32,48.401678
+cifar10,Raw upload: streaming only,Direct,43,33,49.914231
+cifar10,Raw upload: streaming only,Direct,43,34,51.426784
+cifar10,Raw upload: streaming only,Direct,43,35,52.939337
+cifar10,Raw upload: streaming only,Direct,43,36,54.45189
+cifar10,Raw upload: streaming only,Direct,43,37,55.964443
+cifar10,Raw upload: streaming only,Direct,43,38,57.476996
+cifar10,Raw upload: streaming only,Direct,43,39,58.989549
+cifar10,Raw upload: streaming only,Direct,43,40,60.502102
+cifar10,Raw upload: streaming only,Direct,43,41,62.014655
+cifar10,Raw upload: streaming only,Direct,43,42,63.527208
+cifar10,Raw upload: streaming only,Direct,43,43,65.039761
+cifar10,Raw upload: streaming only,Direct,43,44,66.552314
+cifar10,Raw upload: streaming only,Direct,43,45,68.064867
+cifar10,Raw upload: streaming only,Direct,43,46,69.57742
+cifar10,Raw upload: streaming only,Direct,43,47,71.089973
+cifar10,Raw upload: streaming only,Direct,43,48,72.602526
+cifar10,Raw upload: streaming only,Direct,43,49,74.115079
+cifar10,Raw upload: streaming only,Direct,43,50,75.627632
+cifar10,Raw upload: streaming only,Direct,43,51,77.140185
+cifar10,Raw upload: streaming only,Direct,43,52,78.652738
+cifar10,Raw upload: streaming only,Direct,43,53,80.165291
+cifar10,Raw upload: streaming only,Direct,43,54,81.677844
+cifar10,Raw upload: streaming only,Direct,43,55,83.190397
+cifar10,Raw upload: streaming only,Direct,43,56,84.70295
+cifar10,Raw upload: streaming only,Direct,43,57,86.215503
+cifar10,Raw upload: streaming only,Direct,43,58,87.728056
+cifar10,Raw upload: streaming only,Direct,43,59,89.240609
+cifar10,Raw upload: streaming only,Direct,43,60,90.753162
+cifar10,Raw upload: streaming only,Direct,43,61,92.265715
+cifar10,Raw upload: streaming only,Direct,43,62,93.778268
+cifar10,Raw upload: streaming only,Direct,43,63,95.290821
+cifar10,Raw upload: streaming only,Direct,43,64,96.803374
+cifar10,Raw upload: streaming only,Direct,43,65,98.315927
+cifar10,Raw upload: streaming only,Direct,43,66,99.82848
+cifar10,Raw upload: streaming only,Direct,43,67,101.341033
+cifar10,Raw upload: streaming only,Direct,43,68,102.853586
+cifar10,Raw upload: streaming only,Direct,43,69,104.366139
+cifar10,Raw upload: streaming only,Direct,43,70,105.878692
+cifar10,Raw upload: streaming only,Direct,43,71,107.391245
+cifar10,Raw upload: streaming only,Direct,43,72,108.903798
+cifar10,Raw upload: streaming only,Direct,43,73,110.416351
+cifar10,Raw upload: streaming only,Direct,43,74,111.928904
+cifar10,Raw upload: streaming only,Direct,43,75,113.441457
+cifar10,Raw upload: streaming only,Direct,43,76,114.95401
+cifar10,Raw upload: streaming only,Direct,43,77,116.466563
+cifar10,Raw upload: streaming only,Direct,43,78,117.979116
+cifar10,Raw upload: streaming only,Direct,43,79,119.491669
+cifar10,Raw upload: streaming only,Direct,43,80,121.004222
+cifar10,Raw upload: streaming only,Direct,44,0,0.0
+cifar10,Raw upload: streaming only,Direct,44,1,1.512551
+cifar10,Raw upload: streaming only,Direct,44,2,3.025102
+cifar10,Raw upload: streaming only,Direct,44,3,4.537653
+cifar10,Raw upload: streaming only,Direct,44,4,6.050204
+cifar10,Raw upload: streaming only,Direct,44,5,7.562755
+cifar10,Raw upload: streaming only,Direct,44,6,9.075306
+cifar10,Raw upload: streaming only,Direct,44,7,10.587857
+cifar10,Raw upload: streaming only,Direct,44,8,12.100408
+cifar10,Raw upload: streaming only,Direct,44,9,13.61296
+cifar10,Raw upload: streaming only,Direct,44,10,15.125512
+cifar10,Raw upload: streaming only,Direct,44,11,16.638065
+cifar10,Raw upload: streaming only,Direct,44,12,18.150618
+cifar10,Raw upload: streaming only,Direct,44,13,19.663171
+cifar10,Raw upload: streaming only,Direct,44,14,21.175724
+cifar10,Raw upload: streaming only,Direct,44,15,22.688277
+cifar10,Raw upload: streaming only,Direct,44,16,24.20083
+cifar10,Raw upload: streaming only,Direct,44,17,25.713383
+cifar10,Raw upload: streaming only,Direct,44,18,27.225936
+cifar10,Raw upload: streaming only,Direct,44,19,28.738489
+cifar10,Raw upload: streaming only,Direct,44,20,30.251042
+cifar10,Raw upload: streaming only,Direct,44,21,31.763595
+cifar10,Raw upload: streaming only,Direct,44,22,33.276148
+cifar10,Raw upload: streaming only,Direct,44,23,34.788701
+cifar10,Raw upload: streaming only,Direct,44,24,36.301254
+cifar10,Raw upload: streaming only,Direct,44,25,37.813807
+cifar10,Raw upload: streaming only,Direct,44,26,39.32636
+cifar10,Raw upload: streaming only,Direct,44,27,40.838913
+cifar10,Raw upload: streaming only,Direct,44,28,42.351466
+cifar10,Raw upload: streaming only,Direct,44,29,43.864019
+cifar10,Raw upload: streaming only,Direct,44,30,45.376572
+cifar10,Raw upload: streaming only,Direct,44,31,46.889125
+cifar10,Raw upload: streaming only,Direct,44,32,48.401678
+cifar10,Raw upload: streaming only,Direct,44,33,49.914231
+cifar10,Raw upload: streaming only,Direct,44,34,51.426784
+cifar10,Raw upload: streaming only,Direct,44,35,52.939337
+cifar10,Raw upload: streaming only,Direct,44,36,54.45189
+cifar10,Raw upload: streaming only,Direct,44,37,55.964443
+cifar10,Raw upload: streaming only,Direct,44,38,57.476996
+cifar10,Raw upload: streaming only,Direct,44,39,58.989549
+cifar10,Raw upload: streaming only,Direct,44,40,60.502102
+cifar10,Raw upload: streaming only,Direct,44,41,62.014655
+cifar10,Raw upload: streaming only,Direct,44,42,63.527208
+cifar10,Raw upload: streaming only,Direct,44,43,65.039761
+cifar10,Raw upload: streaming only,Direct,44,44,66.552314
+cifar10,Raw upload: streaming only,Direct,44,45,68.064867
+cifar10,Raw upload: streaming only,Direct,44,46,69.57742
+cifar10,Raw upload: streaming only,Direct,44,47,71.089973
+cifar10,Raw upload: streaming only,Direct,44,48,72.602526
+cifar10,Raw upload: streaming only,Direct,44,49,74.115079
+cifar10,Raw upload: streaming only,Direct,44,50,75.627632
+cifar10,Raw upload: streaming only,Direct,44,51,77.140185
+cifar10,Raw upload: streaming only,Direct,44,52,78.652738
+cifar10,Raw upload: streaming only,Direct,44,53,80.165291
+cifar10,Raw upload: streaming only,Direct,44,54,81.677844
+cifar10,Raw upload: streaming only,Direct,44,55,83.190397
+cifar10,Raw upload: streaming only,Direct,44,56,84.70295
+cifar10,Raw upload: streaming only,Direct,44,57,86.215503
+cifar10,Raw upload: streaming only,Direct,44,58,87.728056
+cifar10,Raw upload: streaming only,Direct,44,59,89.240609
+cifar10,Raw upload: streaming only,Direct,44,60,90.753162
+cifar10,Raw upload: streaming only,Direct,44,61,92.265715
+cifar10,Raw upload: streaming only,Direct,44,62,93.778268
+cifar10,Raw upload: streaming only,Direct,44,63,95.290821
+cifar10,Raw upload: streaming only,Direct,44,64,96.803374
+cifar10,Raw upload: streaming only,Direct,44,65,98.315927
+cifar10,Raw upload: streaming only,Direct,44,66,99.82848
+cifar10,Raw upload: streaming only,Direct,44,67,101.341033
+cifar10,Raw upload: streaming only,Direct,44,68,102.853586
+cifar10,Raw upload: streaming only,Direct,44,69,104.366139
+cifar10,Raw upload: streaming only,Direct,44,70,105.878692
+cifar10,Raw upload: streaming only,Direct,44,71,107.391245
+cifar10,Raw upload: streaming only,Direct,44,72,108.903798
+cifar10,Raw upload: streaming only,Direct,44,73,110.416351
+cifar10,Raw upload: streaming only,Direct,44,74,111.928904
+cifar10,Raw upload: streaming only,Direct,44,75,113.441457
+cifar10,Raw upload: streaming only,Direct,44,76,114.95401
+cifar10,Raw upload: streaming only,Direct,44,77,116.466563
+cifar10,Raw upload: streaming only,Direct,44,78,117.979116
+cifar10,Raw upload: streaming only,Direct,44,79,119.491669
+cifar10,Raw upload: streaming only,Direct,44,80,121.004222
+cifar100,Raw upload: streaming only,Direct,42,0,0.0
+cifar100,Raw upload: streaming only,Direct,42,1,1.512552
+cifar100,Raw upload: streaming only,Direct,42,2,3.025104
+cifar100,Raw upload: streaming only,Direct,42,3,4.537656
+cifar100,Raw upload: streaming only,Direct,42,4,6.050208
+cifar100,Raw upload: streaming only,Direct,42,5,7.56276
+cifar100,Raw upload: streaming only,Direct,42,6,9.075312
+cifar100,Raw upload: streaming only,Direct,42,7,10.587864
+cifar100,Raw upload: streaming only,Direct,42,8,12.100416
+cifar100,Raw upload: streaming only,Direct,42,9,13.612969
+cifar100,Raw upload: streaming only,Direct,42,10,15.125522
+cifar100,Raw upload: streaming only,Direct,42,11,16.638076
+cifar100,Raw upload: streaming only,Direct,42,12,18.15063
+cifar100,Raw upload: streaming only,Direct,42,13,19.663184
+cifar100,Raw upload: streaming only,Direct,42,14,21.175738
+cifar100,Raw upload: streaming only,Direct,42,15,22.688292
+cifar100,Raw upload: streaming only,Direct,42,16,24.200846
+cifar100,Raw upload: streaming only,Direct,42,17,25.7134
+cifar100,Raw upload: streaming only,Direct,42,18,27.225954
+cifar100,Raw upload: streaming only,Direct,42,19,28.738508
+cifar100,Raw upload: streaming only,Direct,42,20,30.251062
+cifar100,Raw upload: streaming only,Direct,42,21,31.763616
+cifar100,Raw upload: streaming only,Direct,42,22,33.27617
+cifar100,Raw upload: streaming only,Direct,42,23,34.788724
+cifar100,Raw upload: streaming only,Direct,42,24,36.301278
+cifar100,Raw upload: streaming only,Direct,42,25,37.813832
+cifar100,Raw upload: streaming only,Direct,42,26,39.326386
+cifar100,Raw upload: streaming only,Direct,42,27,40.83894
+cifar100,Raw upload: streaming only,Direct,42,28,42.351494
+cifar100,Raw upload: streaming only,Direct,42,29,43.864048
+cifar100,Raw upload: streaming only,Direct,42,30,45.376602
+cifar100,Raw upload: streaming only,Direct,42,31,46.889156
+cifar100,Raw upload: streaming only,Direct,42,32,48.40171
+cifar100,Raw upload: streaming only,Direct,42,33,49.914264
+cifar100,Raw upload: streaming only,Direct,42,34,51.426818
+cifar100,Raw upload: streaming only,Direct,42,35,52.939372
+cifar100,Raw upload: streaming only,Direct,42,36,54.451926
+cifar100,Raw upload: streaming only,Direct,42,37,55.96448
+cifar100,Raw upload: streaming only,Direct,42,38,57.477034
+cifar100,Raw upload: streaming only,Direct,42,39,58.989588
+cifar100,Raw upload: streaming only,Direct,42,40,60.502142
+cifar100,Raw upload: streaming only,Direct,42,41,62.014696
+cifar100,Raw upload: streaming only,Direct,42,42,63.52725
+cifar100,Raw upload: streaming only,Direct,42,43,65.039804
+cifar100,Raw upload: streaming only,Direct,42,44,66.552358
+cifar100,Raw upload: streaming only,Direct,42,45,68.064912
+cifar100,Raw upload: streaming only,Direct,42,46,69.577466
+cifar100,Raw upload: streaming only,Direct,42,47,71.09002
+cifar100,Raw upload: streaming only,Direct,42,48,72.602574
+cifar100,Raw upload: streaming only,Direct,42,49,74.115128
+cifar100,Raw upload: streaming only,Direct,42,50,75.627682
+cifar100,Raw upload: streaming only,Direct,42,51,77.140236
+cifar100,Raw upload: streaming only,Direct,42,52,78.65279
+cifar100,Raw upload: streaming only,Direct,42,53,80.165344
+cifar100,Raw upload: streaming only,Direct,42,54,81.677898
+cifar100,Raw upload: streaming only,Direct,42,55,83.190452
+cifar100,Raw upload: streaming only,Direct,42,56,84.703006
+cifar100,Raw upload: streaming only,Direct,42,57,86.21556
+cifar100,Raw upload: streaming only,Direct,42,58,87.728114
+cifar100,Raw upload: streaming only,Direct,42,59,89.240668
+cifar100,Raw upload: streaming only,Direct,42,60,90.753222
+cifar100,Raw upload: streaming only,Direct,42,61,92.265776
+cifar100,Raw upload: streaming only,Direct,42,62,93.77833
+cifar100,Raw upload: streaming only,Direct,42,63,95.290884
+cifar100,Raw upload: streaming only,Direct,42,64,96.803438
+cifar100,Raw upload: streaming only,Direct,42,65,98.315992
+cifar100,Raw upload: streaming only,Direct,42,66,99.828546
+cifar100,Raw upload: streaming only,Direct,42,67,101.3411
+cifar100,Raw upload: streaming only,Direct,42,68,102.853654
+cifar100,Raw upload: streaming only,Direct,42,69,104.366208
+cifar100,Raw upload: streaming only,Direct,42,70,105.878762
+cifar100,Raw upload: streaming only,Direct,42,71,107.391316
+cifar100,Raw upload: streaming only,Direct,42,72,108.90387
+cifar100,Raw upload: streaming only,Direct,42,73,110.416424
+cifar100,Raw upload: streaming only,Direct,42,74,111.928978
+cifar100,Raw upload: streaming only,Direct,42,75,113.441532
+cifar100,Raw upload: streaming only,Direct,42,76,114.954086
+cifar100,Raw upload: streaming only,Direct,42,77,116.46664
+cifar100,Raw upload: streaming only,Direct,42,78,117.979194
+cifar100,Raw upload: streaming only,Direct,42,79,119.491748
+cifar100,Raw upload: streaming only,Direct,42,80,121.001216
+cifar100,Raw upload: streaming only,Direct,43,0,0.0
+cifar100,Raw upload: streaming only,Direct,43,1,1.512552
+cifar100,Raw upload: streaming only,Direct,43,2,3.025104
+cifar100,Raw upload: streaming only,Direct,43,3,4.537656
+cifar100,Raw upload: streaming only,Direct,43,4,6.050208
+cifar100,Raw upload: streaming only,Direct,43,5,7.56276
+cifar100,Raw upload: streaming only,Direct,43,6,9.075312
+cifar100,Raw upload: streaming only,Direct,43,7,10.587864
+cifar100,Raw upload: streaming only,Direct,43,8,12.100416
+cifar100,Raw upload: streaming only,Direct,43,9,13.612969
+cifar100,Raw upload: streaming only,Direct,43,10,15.125522
+cifar100,Raw upload: streaming only,Direct,43,11,16.638076
+cifar100,Raw upload: streaming only,Direct,43,12,18.15063
+cifar100,Raw upload: streaming only,Direct,43,13,19.663184
+cifar100,Raw upload: streaming only,Direct,43,14,21.175738
+cifar100,Raw upload: streaming only,Direct,43,15,22.688292
+cifar100,Raw upload: streaming only,Direct,43,16,24.200846
+cifar100,Raw upload: streaming only,Direct,43,17,25.7134
+cifar100,Raw upload: streaming only,Direct,43,18,27.225954
+cifar100,Raw upload: streaming only,Direct,43,19,28.738508
+cifar100,Raw upload: streaming only,Direct,43,20,30.251062
+cifar100,Raw upload: streaming only,Direct,43,21,31.763616
+cifar100,Raw upload: streaming only,Direct,43,22,33.27617
+cifar100,Raw upload: streaming only,Direct,43,23,34.788724
+cifar100,Raw upload: streaming only,Direct,43,24,36.301278
+cifar100,Raw upload: streaming only,Direct,43,25,37.813832
+cifar100,Raw upload: streaming only,Direct,43,26,39.326386
+cifar100,Raw upload: streaming only,Direct,43,27,40.83894
+cifar100,Raw upload: streaming only,Direct,43,28,42.351494
+cifar100,Raw upload: streaming only,Direct,43,29,43.864048
+cifar100,Raw upload: streaming only,Direct,43,30,45.376602
+cifar100,Raw upload: streaming only,Direct,43,31,46.889156
+cifar100,Raw upload: streaming only,Direct,43,32,48.40171
+cifar100,Raw upload: streaming only,Direct,43,33,49.914264
+cifar100,Raw upload: streaming only,Direct,43,34,51.426818
+cifar100,Raw upload: streaming only,Direct,43,35,52.939372
+cifar100,Raw upload: streaming only,Direct,43,36,54.451926
+cifar100,Raw upload: streaming only,Direct,43,37,55.96448
+cifar100,Raw upload: streaming only,Direct,43,38,57.477034
+cifar100,Raw upload: streaming only,Direct,43,39,58.989588
+cifar100,Raw upload: streaming only,Direct,43,40,60.502142
+cifar100,Raw upload: streaming only,Direct,43,41,62.014696
+cifar100,Raw upload: streaming only,Direct,43,42,63.52725
+cifar100,Raw upload: streaming only,Direct,43,43,65.039804
+cifar100,Raw upload: streaming only,Direct,43,44,66.552358
+cifar100,Raw upload: streaming only,Direct,43,45,68.064912
+cifar100,Raw upload: streaming only,Direct,43,46,69.577466
+cifar100,Raw upload: streaming only,Direct,43,47,71.09002
+cifar100,Raw upload: streaming only,Direct,43,48,72.602574
+cifar100,Raw upload: streaming only,Direct,43,49,74.115128
+cifar100,Raw upload: streaming only,Direct,43,50,75.627682
+cifar100,Raw upload: streaming only,Direct,43,51,77.140236
+cifar100,Raw upload: streaming only,Direct,43,52,78.65279
+cifar100,Raw upload: streaming only,Direct,43,53,80.165344
+cifar100,Raw upload: streaming only,Direct,43,54,81.677898
+cifar100,Raw upload: streaming only,Direct,43,55,83.190452
+cifar100,Raw upload: streaming only,Direct,43,56,84.703006
+cifar100,Raw upload: streaming only,Direct,43,57,86.21556
+cifar100,Raw upload: streaming only,Direct,43,58,87.728114
+cifar100,Raw upload: streaming only,Direct,43,59,89.240668
+cifar100,Raw upload: streaming only,Direct,43,60,90.753222
+cifar100,Raw upload: streaming only,Direct,43,61,92.265776
+cifar100,Raw upload: streaming only,Direct,43,62,93.77833
+cifar100,Raw upload: streaming only,Direct,43,63,95.290884
+cifar100,Raw upload: streaming only,Direct,43,64,96.803438
+cifar100,Raw upload: streaming only,Direct,43,65,98.315992
+cifar100,Raw upload: streaming only,Direct,43,66,99.828546
+cifar100,Raw upload: streaming only,Direct,43,67,101.3411
+cifar100,Raw upload: streaming only,Direct,43,68,102.853654
+cifar100,Raw upload: streaming only,Direct,43,69,104.366208
+cifar100,Raw upload: streaming only,Direct,43,70,105.878762
+cifar100,Raw upload: streaming only,Direct,43,71,107.391316
+cifar100,Raw upload: streaming only,Direct,43,72,108.90387
+cifar100,Raw upload: streaming only,Direct,43,73,110.416424
+cifar100,Raw upload: streaming only,Direct,43,74,111.928978
+cifar100,Raw upload: streaming only,Direct,43,75,113.441532
+cifar100,Raw upload: streaming only,Direct,43,76,114.954086
+cifar100,Raw upload: streaming only,Direct,43,77,116.46664
+cifar100,Raw upload: streaming only,Direct,43,78,117.979194
+cifar100,Raw upload: streaming only,Direct,43,79,119.491748
+cifar100,Raw upload: streaming only,Direct,43,80,121.001216
+cifar100,Raw upload: streaming only,Direct,44,0,0.0
+cifar100,Raw upload: streaming only,Direct,44,1,1.512552
+cifar100,Raw upload: streaming only,Direct,44,2,3.025104
+cifar100,Raw upload: streaming only,Direct,44,3,4.537656
+cifar100,Raw upload: streaming only,Direct,44,4,6.050208
+cifar100,Raw upload: streaming only,Direct,44,5,7.56276
+cifar100,Raw upload: streaming only,Direct,44,6,9.075312
+cifar100,Raw upload: streaming only,Direct,44,7,10.587864
+cifar100,Raw upload: streaming only,Direct,44,8,12.100416
+cifar100,Raw upload: streaming only,Direct,44,9,13.612969
+cifar100,Raw upload: streaming only,Direct,44,10,15.125522
+cifar100,Raw upload: streaming only,Direct,44,11,16.638076
+cifar100,Raw upload: streaming only,Direct,44,12,18.15063
+cifar100,Raw upload: streaming only,Direct,44,13,19.663184
+cifar100,Raw upload: streaming only,Direct,44,14,21.175738
+cifar100,Raw upload: streaming only,Direct,44,15,22.688292
+cifar100,Raw upload: streaming only,Direct,44,16,24.200846
+cifar100,Raw upload: streaming only,Direct,44,17,25.7134
+cifar100,Raw upload: streaming only,Direct,44,18,27.225954
+cifar100,Raw upload: streaming only,Direct,44,19,28.738508
+cifar100,Raw upload: streaming only,Direct,44,20,30.251062
+cifar100,Raw upload: streaming only,Direct,44,21,31.763616
+cifar100,Raw upload: streaming only,Direct,44,22,33.27617
+cifar100,Raw upload: streaming only,Direct,44,23,34.788724
+cifar100,Raw upload: streaming only,Direct,44,24,36.301278
+cifar100,Raw upload: streaming only,Direct,44,25,37.813832
+cifar100,Raw upload: streaming only,Direct,44,26,39.326386
+cifar100,Raw upload: streaming only,Direct,44,27,40.83894
+cifar100,Raw upload: streaming only,Direct,44,28,42.351494
+cifar100,Raw upload: streaming only,Direct,44,29,43.864048
+cifar100,Raw upload: streaming only,Direct,44,30,45.376602
+cifar100,Raw upload: streaming only,Direct,44,31,46.889156
+cifar100,Raw upload: streaming only,Direct,44,32,48.40171
+cifar100,Raw upload: streaming only,Direct,44,33,49.914264
+cifar100,Raw upload: streaming only,Direct,44,34,51.426818
+cifar100,Raw upload: streaming only,Direct,44,35,52.939372
+cifar100,Raw upload: streaming only,Direct,44,36,54.451926
+cifar100,Raw upload: streaming only,Direct,44,37,55.96448
+cifar100,Raw upload: streaming only,Direct,44,38,57.477034
+cifar100,Raw upload: streaming only,Direct,44,39,58.989588
+cifar100,Raw upload: streaming only,Direct,44,40,60.502142
+cifar100,Raw upload: streaming only,Direct,44,41,62.014696
+cifar100,Raw upload: streaming only,Direct,44,42,63.52725
+cifar100,Raw upload: streaming only,Direct,44,43,65.039804
+cifar100,Raw upload: streaming only,Direct,44,44,66.552358
+cifar100,Raw upload: streaming only,Direct,44,45,68.064912
+cifar100,Raw upload: streaming only,Direct,44,46,69.577466
+cifar100,Raw upload: streaming only,Direct,44,47,71.09002
+cifar100,Raw upload: streaming only,Direct,44,48,72.602574
+cifar100,Raw upload: streaming only,Direct,44,49,74.115128
+cifar100,Raw upload: streaming only,Direct,44,50,75.627682
+cifar100,Raw upload: streaming only,Direct,44,51,77.140236
+cifar100,Raw upload: streaming only,Direct,44,52,78.65279
+cifar100,Raw upload: streaming only,Direct,44,53,80.165344
+cifar100,Raw upload: streaming only,Direct,44,54,81.677898
+cifar100,Raw upload: streaming only,Direct,44,55,83.190452
+cifar100,Raw upload: streaming only,Direct,44,56,84.703006
+cifar100,Raw upload: streaming only,Direct,44,57,86.21556
+cifar100,Raw upload: streaming only,Direct,44,58,87.728114
+cifar100,Raw upload: streaming only,Direct,44,59,89.240668
+cifar100,Raw upload: streaming only,Direct,44,60,90.753222
+cifar100,Raw upload: streaming only,Direct,44,61,92.265776
+cifar100,Raw upload: streaming only,Direct,44,62,93.77833
+cifar100,Raw upload: streaming only,Direct,44,63,95.290884
+cifar100,Raw upload: streaming only,Direct,44,64,96.803438
+cifar100,Raw upload: streaming only,Direct,44,65,98.315992
+cifar100,Raw upload: streaming only,Direct,44,66,99.828546
+cifar100,Raw upload: streaming only,Direct,44,67,101.3411
+cifar100,Raw upload: streaming only,Direct,44,68,102.853654
+cifar100,Raw upload: streaming only,Direct,44,69,104.366208
+cifar100,Raw upload: streaming only,Direct,44,70,105.878762
+cifar100,Raw upload: streaming only,Direct,44,71,107.391316
+cifar100,Raw upload: streaming only,Direct,44,72,108.90387
+cifar100,Raw upload: streaming only,Direct,44,73,110.416424
+cifar100,Raw upload: streaming only,Direct,44,74,111.928978
+cifar100,Raw upload: streaming only,Direct,44,75,113.441532
+cifar100,Raw upload: streaming only,Direct,44,76,114.954086
+cifar100,Raw upload: streaming only,Direct,44,77,116.46664
+cifar100,Raw upload: streaming only,Direct,44,78,117.979194
+cifar100,Raw upload: streaming only,Direct,44,79,119.491748
+cifar100,Raw upload: streaming only,Direct,44,80,121.001216
+cifar10,Raw upload: Base + streaming,Direct + Base,42,0,30.243215
+cifar10,Raw upload: Base + streaming,Direct + Base,42,1,31.755766
+cifar10,Raw upload: Base + streaming,Direct + Base,42,2,33.268317
+cifar10,Raw upload: Base + streaming,Direct + Base,42,3,34.780868
+cifar10,Raw upload: Base + streaming,Direct + Base,42,4,36.293419
+cifar10,Raw upload: Base + streaming,Direct + Base,42,5,37.80597
+cifar10,Raw upload: Base + streaming,Direct + Base,42,6,39.318521
+cifar10,Raw upload: Base + streaming,Direct + Base,42,7,40.831072
+cifar10,Raw upload: Base + streaming,Direct + Base,42,8,42.343623
+cifar10,Raw upload: Base + streaming,Direct + Base,42,9,43.856175
+cifar10,Raw upload: Base + streaming,Direct + Base,42,10,45.368727
+cifar10,Raw upload: Base + streaming,Direct + Base,42,11,46.88128
+cifar10,Raw upload: Base + streaming,Direct + Base,42,12,48.393833
+cifar10,Raw upload: Base + streaming,Direct + Base,42,13,49.906386
+cifar10,Raw upload: Base + streaming,Direct + Base,42,14,51.418939
+cifar10,Raw upload: Base + streaming,Direct + Base,42,15,52.931492
+cifar10,Raw upload: Base + streaming,Direct + Base,42,16,54.444045
+cifar10,Raw upload: Base + streaming,Direct + Base,42,17,55.956598
+cifar10,Raw upload: Base + streaming,Direct + Base,42,18,57.469151
+cifar10,Raw upload: Base + streaming,Direct + Base,42,19,58.981704
+cifar10,Raw upload: Base + streaming,Direct + Base,42,20,60.494257
+cifar10,Raw upload: Base + streaming,Direct + Base,42,21,62.00681
+cifar10,Raw upload: Base + streaming,Direct + Base,42,22,63.519363
+cifar10,Raw upload: Base + streaming,Direct + Base,42,23,65.031916
+cifar10,Raw upload: Base + streaming,Direct + Base,42,24,66.544469
+cifar10,Raw upload: Base + streaming,Direct + Base,42,25,68.057022
+cifar10,Raw upload: Base + streaming,Direct + Base,42,26,69.569575
+cifar10,Raw upload: Base + streaming,Direct + Base,42,27,71.082128
+cifar10,Raw upload: Base + streaming,Direct + Base,42,28,72.594681
+cifar10,Raw upload: Base + streaming,Direct + Base,42,29,74.107234
+cifar10,Raw upload: Base + streaming,Direct + Base,42,30,75.619787
+cifar10,Raw upload: Base + streaming,Direct + Base,42,31,77.13234
+cifar10,Raw upload: Base + streaming,Direct + Base,42,32,78.644893
+cifar10,Raw upload: Base + streaming,Direct + Base,42,33,80.157446
+cifar10,Raw upload: Base + streaming,Direct + Base,42,34,81.669999
+cifar10,Raw upload: Base + streaming,Direct + Base,42,35,83.182552
+cifar10,Raw upload: Base + streaming,Direct + Base,42,36,84.695105
+cifar10,Raw upload: Base + streaming,Direct + Base,42,37,86.207658
+cifar10,Raw upload: Base + streaming,Direct + Base,42,38,87.720211
+cifar10,Raw upload: Base + streaming,Direct + Base,42,39,89.232764
+cifar10,Raw upload: Base + streaming,Direct + Base,42,40,90.745317
+cifar10,Raw upload: Base + streaming,Direct + Base,42,41,92.25787
+cifar10,Raw upload: Base + streaming,Direct + Base,42,42,93.770423
+cifar10,Raw upload: Base + streaming,Direct + Base,42,43,95.282976
+cifar10,Raw upload: Base + streaming,Direct + Base,42,44,96.795529
+cifar10,Raw upload: Base + streaming,Direct + Base,42,45,98.308082
+cifar10,Raw upload: Base + streaming,Direct + Base,42,46,99.820635
+cifar10,Raw upload: Base + streaming,Direct + Base,42,47,101.333188
+cifar10,Raw upload: Base + streaming,Direct + Base,42,48,102.845741
+cifar10,Raw upload: Base + streaming,Direct + Base,42,49,104.358294
+cifar10,Raw upload: Base + streaming,Direct + Base,42,50,105.870847
+cifar10,Raw upload: Base + streaming,Direct + Base,42,51,107.3834
+cifar10,Raw upload: Base + streaming,Direct + Base,42,52,108.895953
+cifar10,Raw upload: Base + streaming,Direct + Base,42,53,110.408506
+cifar10,Raw upload: Base + streaming,Direct + Base,42,54,111.921059
+cifar10,Raw upload: Base + streaming,Direct + Base,42,55,113.433612
+cifar10,Raw upload: Base + streaming,Direct + Base,42,56,114.946165
+cifar10,Raw upload: Base + streaming,Direct + Base,42,57,116.458718
+cifar10,Raw upload: Base + streaming,Direct + Base,42,58,117.971271
+cifar10,Raw upload: Base + streaming,Direct + Base,42,59,119.483824
+cifar10,Raw upload: Base + streaming,Direct + Base,42,60,120.996377
+cifar10,Raw upload: Base + streaming,Direct + Base,42,61,122.50893
+cifar10,Raw upload: Base + streaming,Direct + Base,42,62,124.021483
+cifar10,Raw upload: Base + streaming,Direct + Base,42,63,125.534036
+cifar10,Raw upload: Base + streaming,Direct + Base,42,64,127.046589
+cifar10,Raw upload: Base + streaming,Direct + Base,42,65,128.559142
+cifar10,Raw upload: Base + streaming,Direct + Base,42,66,130.071695
+cifar10,Raw upload: Base + streaming,Direct + Base,42,67,131.584248
+cifar10,Raw upload: Base + streaming,Direct + Base,42,68,133.096801
+cifar10,Raw upload: Base + streaming,Direct + Base,42,69,134.609354
+cifar10,Raw upload: Base + streaming,Direct + Base,42,70,136.121907
+cifar10,Raw upload: Base + streaming,Direct + Base,42,71,137.63446
+cifar10,Raw upload: Base + streaming,Direct + Base,42,72,139.147013
+cifar10,Raw upload: Base + streaming,Direct + Base,42,73,140.659566
+cifar10,Raw upload: Base + streaming,Direct + Base,42,74,142.172119
+cifar10,Raw upload: Base + streaming,Direct + Base,42,75,143.684672
+cifar10,Raw upload: Base + streaming,Direct + Base,42,76,145.197225
+cifar10,Raw upload: Base + streaming,Direct + Base,42,77,146.709778
+cifar10,Raw upload: Base + streaming,Direct + Base,42,78,148.222331
+cifar10,Raw upload: Base + streaming,Direct + Base,42,79,149.734884
+cifar10,Raw upload: Base + streaming,Direct + Base,42,80,151.247437
+cifar10,Raw upload: Base + streaming,Direct + Base,43,0,30.243215
+cifar10,Raw upload: Base + streaming,Direct + Base,43,1,31.755766
+cifar10,Raw upload: Base + streaming,Direct + Base,43,2,33.268317
+cifar10,Raw upload: Base + streaming,Direct + Base,43,3,34.780868
+cifar10,Raw upload: Base + streaming,Direct + Base,43,4,36.293419
+cifar10,Raw upload: Base + streaming,Direct + Base,43,5,37.80597
+cifar10,Raw upload: Base + streaming,Direct + Base,43,6,39.318521
+cifar10,Raw upload: Base + streaming,Direct + Base,43,7,40.831072
+cifar10,Raw upload: Base + streaming,Direct + Base,43,8,42.343623
+cifar10,Raw upload: Base + streaming,Direct + Base,43,9,43.856175
+cifar10,Raw upload: Base + streaming,Direct + Base,43,10,45.368727
+cifar10,Raw upload: Base + streaming,Direct + Base,43,11,46.88128
+cifar10,Raw upload: Base + streaming,Direct + Base,43,12,48.393833
+cifar10,Raw upload: Base + streaming,Direct + Base,43,13,49.906386
+cifar10,Raw upload: Base + streaming,Direct + Base,43,14,51.418939
+cifar10,Raw upload: Base + streaming,Direct + Base,43,15,52.931492
+cifar10,Raw upload: Base + streaming,Direct + Base,43,16,54.444045
+cifar10,Raw upload: Base + streaming,Direct + Base,43,17,55.956598
+cifar10,Raw upload: Base + streaming,Direct + Base,43,18,57.469151
+cifar10,Raw upload: Base + streaming,Direct + Base,43,19,58.981704
+cifar10,Raw upload: Base + streaming,Direct + Base,43,20,60.494257
+cifar10,Raw upload: Base + streaming,Direct + Base,43,21,62.00681
+cifar10,Raw upload: Base + streaming,Direct + Base,43,22,63.519363
+cifar10,Raw upload: Base + streaming,Direct + Base,43,23,65.031916
+cifar10,Raw upload: Base + streaming,Direct + Base,43,24,66.544469
+cifar10,Raw upload: Base + streaming,Direct + Base,43,25,68.057022
+cifar10,Raw upload: Base + streaming,Direct + Base,43,26,69.569575
+cifar10,Raw upload: Base + streaming,Direct + Base,43,27,71.082128
+cifar10,Raw upload: Base + streaming,Direct + Base,43,28,72.594681
+cifar10,Raw upload: Base + streaming,Direct + Base,43,29,74.107234
+cifar10,Raw upload: Base + streaming,Direct + Base,43,30,75.619787
+cifar10,Raw upload: Base + streaming,Direct + Base,43,31,77.13234
+cifar10,Raw upload: Base + streaming,Direct + Base,43,32,78.644893
+cifar10,Raw upload: Base + streaming,Direct + Base,43,33,80.157446
+cifar10,Raw upload: Base + streaming,Direct + Base,43,34,81.669999
+cifar10,Raw upload: Base + streaming,Direct + Base,43,35,83.182552
+cifar10,Raw upload: Base + streaming,Direct + Base,43,36,84.695105
+cifar10,Raw upload: Base + streaming,Direct + Base,43,37,86.207658
+cifar10,Raw upload: Base + streaming,Direct + Base,43,38,87.720211
+cifar10,Raw upload: Base + streaming,Direct + Base,43,39,89.232764
+cifar10,Raw upload: Base + streaming,Direct + Base,43,40,90.745317
+cifar10,Raw upload: Base + streaming,Direct + Base,43,41,92.25787
+cifar10,Raw upload: Base + streaming,Direct + Base,43,42,93.770423
+cifar10,Raw upload: Base + streaming,Direct + Base,43,43,95.282976
+cifar10,Raw upload: Base + streaming,Direct + Base,43,44,96.795529
+cifar10,Raw upload: Base + streaming,Direct + Base,43,45,98.308082
+cifar10,Raw upload: Base + streaming,Direct + Base,43,46,99.820635
+cifar10,Raw upload: Base + streaming,Direct + Base,43,47,101.333188
+cifar10,Raw upload: Base + streaming,Direct + Base,43,48,102.845741
+cifar10,Raw upload: Base + streaming,Direct + Base,43,49,104.358294
+cifar10,Raw upload: Base + streaming,Direct + Base,43,50,105.870847
+cifar10,Raw upload: Base + streaming,Direct + Base,43,51,107.3834
+cifar10,Raw upload: Base + streaming,Direct + Base,43,52,108.895953
+cifar10,Raw upload: Base + streaming,Direct + Base,43,53,110.408506
+cifar10,Raw upload: Base + streaming,Direct + Base,43,54,111.921059
+cifar10,Raw upload: Base + streaming,Direct + Base,43,55,113.433612
+cifar10,Raw upload: Base + streaming,Direct + Base,43,56,114.946165
+cifar10,Raw upload: Base + streaming,Direct + Base,43,57,116.458718
+cifar10,Raw upload: Base + streaming,Direct + Base,43,58,117.971271
+cifar10,Raw upload: Base + streaming,Direct + Base,43,59,119.483824
+cifar10,Raw upload: Base + streaming,Direct + Base,43,60,120.996377
+cifar10,Raw upload: Base + streaming,Direct + Base,43,61,122.50893
+cifar10,Raw upload: Base + streaming,Direct + Base,43,62,124.021483
+cifar10,Raw upload: Base + streaming,Direct + Base,43,63,125.534036
+cifar10,Raw upload: Base + streaming,Direct + Base,43,64,127.046589
+cifar10,Raw upload: Base + streaming,Direct + Base,43,65,128.559142
+cifar10,Raw upload: Base + streaming,Direct + Base,43,66,130.071695
+cifar10,Raw upload: Base + streaming,Direct + Base,43,67,131.584248
+cifar10,Raw upload: Base + streaming,Direct + Base,43,68,133.096801
+cifar10,Raw upload: Base + streaming,Direct + Base,43,69,134.609354
+cifar10,Raw upload: Base + streaming,Direct + Base,43,70,136.121907
+cifar10,Raw upload: Base + streaming,Direct + Base,43,71,137.63446
+cifar10,Raw upload: Base + streaming,Direct + Base,43,72,139.147013
+cifar10,Raw upload: Base + streaming,Direct + Base,43,73,140.659566
+cifar10,Raw upload: Base + streaming,Direct + Base,43,74,142.172119
+cifar10,Raw upload: Base + streaming,Direct + Base,43,75,143.684672
+cifar10,Raw upload: Base + streaming,Direct + Base,43,76,145.197225
+cifar10,Raw upload: Base + streaming,Direct + Base,43,77,146.709778
+cifar10,Raw upload: Base + streaming,Direct + Base,43,78,148.222331
+cifar10,Raw upload: Base + streaming,Direct + Base,43,79,149.734884
+cifar10,Raw upload: Base + streaming,Direct + Base,43,80,151.247437
+cifar10,Raw upload: Base + streaming,Direct + Base,44,0,30.243215
+cifar10,Raw upload: Base + streaming,Direct + Base,44,1,31.755766
+cifar10,Raw upload: Base + streaming,Direct + Base,44,2,33.268317
+cifar10,Raw upload: Base + streaming,Direct + Base,44,3,34.780868
+cifar10,Raw upload: Base + streaming,Direct + Base,44,4,36.293419
+cifar10,Raw upload: Base + streaming,Direct + Base,44,5,37.80597
+cifar10,Raw upload: Base + streaming,Direct + Base,44,6,39.318521
+cifar10,Raw upload: Base + streaming,Direct + Base,44,7,40.831072
+cifar10,Raw upload: Base + streaming,Direct + Base,44,8,42.343623
+cifar10,Raw upload: Base + streaming,Direct + Base,44,9,43.856175
+cifar10,Raw upload: Base + streaming,Direct + Base,44,10,45.368727
+cifar10,Raw upload: Base + streaming,Direct + Base,44,11,46.88128
+cifar10,Raw upload: Base + streaming,Direct + Base,44,12,48.393833
+cifar10,Raw upload: Base + streaming,Direct + Base,44,13,49.906386
+cifar10,Raw upload: Base + streaming,Direct + Base,44,14,51.418939
+cifar10,Raw upload: Base + streaming,Direct + Base,44,15,52.931492
+cifar10,Raw upload: Base + streaming,Direct + Base,44,16,54.444045
+cifar10,Raw upload: Base + streaming,Direct + Base,44,17,55.956598
+cifar10,Raw upload: Base + streaming,Direct + Base,44,18,57.469151
+cifar10,Raw upload: Base + streaming,Direct + Base,44,19,58.981704
+cifar10,Raw upload: Base + streaming,Direct + Base,44,20,60.494257
+cifar10,Raw upload: Base + streaming,Direct + Base,44,21,62.00681
+cifar10,Raw upload: Base + streaming,Direct + Base,44,22,63.519363
+cifar10,Raw upload: Base + streaming,Direct + Base,44,23,65.031916
+cifar10,Raw upload: Base + streaming,Direct + Base,44,24,66.544469
+cifar10,Raw upload: Base + streaming,Direct + Base,44,25,68.057022
+cifar10,Raw upload: Base + streaming,Direct + Base,44,26,69.569575
+cifar10,Raw upload: Base + streaming,Direct + Base,44,27,71.082128
+cifar10,Raw upload: Base + streaming,Direct + Base,44,28,72.594681
+cifar10,Raw upload: Base + streaming,Direct + Base,44,29,74.107234
+cifar10,Raw upload: Base + streaming,Direct + Base,44,30,75.619787
+cifar10,Raw upload: Base + streaming,Direct + Base,44,31,77.13234
+cifar10,Raw upload: Base + streaming,Direct + Base,44,32,78.644893
+cifar10,Raw upload: Base + streaming,Direct + Base,44,33,80.157446
+cifar10,Raw upload: Base + streaming,Direct + Base,44,34,81.669999
+cifar10,Raw upload: Base + streaming,Direct + Base,44,35,83.182552
+cifar10,Raw upload: Base + streaming,Direct + Base,44,36,84.695105
+cifar10,Raw upload: Base + streaming,Direct + Base,44,37,86.207658
+cifar10,Raw upload: Base + streaming,Direct + Base,44,38,87.720211
+cifar10,Raw upload: Base + streaming,Direct + Base,44,39,89.232764
+cifar10,Raw upload: Base + streaming,Direct + Base,44,40,90.745317
+cifar10,Raw upload: Base + streaming,Direct + Base,44,41,92.25787
+cifar10,Raw upload: Base + streaming,Direct + Base,44,42,93.770423
+cifar10,Raw upload: Base + streaming,Direct + Base,44,43,95.282976
+cifar10,Raw upload: Base + streaming,Direct + Base,44,44,96.795529
+cifar10,Raw upload: Base + streaming,Direct + Base,44,45,98.308082
+cifar10,Raw upload: Base + streaming,Direct + Base,44,46,99.820635
+cifar10,Raw upload: Base + streaming,Direct + Base,44,47,101.333188
+cifar10,Raw upload: Base + streaming,Direct + Base,44,48,102.845741
+cifar10,Raw upload: Base + streaming,Direct + Base,44,49,104.358294
+cifar10,Raw upload: Base + streaming,Direct + Base,44,50,105.870847
+cifar10,Raw upload: Base + streaming,Direct + Base,44,51,107.3834
+cifar10,Raw upload: Base + streaming,Direct + Base,44,52,108.895953
+cifar10,Raw upload: Base + streaming,Direct + Base,44,53,110.408506
+cifar10,Raw upload: Base + streaming,Direct + Base,44,54,111.921059
+cifar10,Raw upload: Base + streaming,Direct + Base,44,55,113.433612
+cifar10,Raw upload: Base + streaming,Direct + Base,44,56,114.946165
+cifar10,Raw upload: Base + streaming,Direct + Base,44,57,116.458718
+cifar10,Raw upload: Base + streaming,Direct + Base,44,58,117.971271
+cifar10,Raw upload: Base + streaming,Direct + Base,44,59,119.483824
+cifar10,Raw upload: Base + streaming,Direct + Base,44,60,120.996377
+cifar10,Raw upload: Base + streaming,Direct + Base,44,61,122.50893
+cifar10,Raw upload: Base + streaming,Direct + Base,44,62,124.021483
+cifar10,Raw upload: Base + streaming,Direct + Base,44,63,125.534036
+cifar10,Raw upload: Base + streaming,Direct + Base,44,64,127.046589
+cifar10,Raw upload: Base + streaming,Direct + Base,44,65,128.559142
+cifar10,Raw upload: Base + streaming,Direct + Base,44,66,130.071695
+cifar10,Raw upload: Base + streaming,Direct + Base,44,67,131.584248
+cifar10,Raw upload: Base + streaming,Direct + Base,44,68,133.096801
+cifar10,Raw upload: Base + streaming,Direct + Base,44,69,134.609354
+cifar10,Raw upload: Base + streaming,Direct + Base,44,70,136.121907
+cifar10,Raw upload: Base + streaming,Direct + Base,44,71,137.63446
+cifar10,Raw upload: Base + streaming,Direct + Base,44,72,139.147013
+cifar10,Raw upload: Base + streaming,Direct + Base,44,73,140.659566
+cifar10,Raw upload: Base + streaming,Direct + Base,44,74,142.172119
+cifar10,Raw upload: Base + streaming,Direct + Base,44,75,143.684672
+cifar10,Raw upload: Base + streaming,Direct + Base,44,76,145.197225
+cifar10,Raw upload: Base + streaming,Direct + Base,44,77,146.709778
+cifar10,Raw upload: Base + streaming,Direct + Base,44,78,148.222331
+cifar10,Raw upload: Base + streaming,Direct + Base,44,79,149.734884
+cifar10,Raw upload: Base + streaming,Direct + Base,44,80,151.247437
+cifar100,Raw upload: Base + streaming,Direct + Base,42,0,30.246299
+cifar100,Raw upload: Base + streaming,Direct + Base,42,1,31.758848
+cifar100,Raw upload: Base + streaming,Direct + Base,42,2,33.271397
+cifar100,Raw upload: Base + streaming,Direct + Base,42,3,34.783946
+cifar100,Raw upload: Base + streaming,Direct + Base,42,4,36.296495
+cifar100,Raw upload: Base + streaming,Direct + Base,42,5,37.809044
+cifar100,Raw upload: Base + streaming,Direct + Base,42,6,39.321593
+cifar100,Raw upload: Base + streaming,Direct + Base,42,7,40.834142
+cifar100,Raw upload: Base + streaming,Direct + Base,42,8,42.346691
+cifar100,Raw upload: Base + streaming,Direct + Base,42,9,43.859241
+cifar100,Raw upload: Base + streaming,Direct + Base,42,10,45.371791
+cifar100,Raw upload: Base + streaming,Direct + Base,42,11,46.884342
+cifar100,Raw upload: Base + streaming,Direct + Base,42,12,48.396893
+cifar100,Raw upload: Base + streaming,Direct + Base,42,13,49.909444
+cifar100,Raw upload: Base + streaming,Direct + Base,42,14,51.421995
+cifar100,Raw upload: Base + streaming,Direct + Base,42,15,52.934546
+cifar100,Raw upload: Base + streaming,Direct + Base,42,16,54.447097
+cifar100,Raw upload: Base + streaming,Direct + Base,42,17,55.959648
+cifar100,Raw upload: Base + streaming,Direct + Base,42,18,57.472199
+cifar100,Raw upload: Base + streaming,Direct + Base,42,19,58.98475
+cifar100,Raw upload: Base + streaming,Direct + Base,42,20,60.497301
+cifar100,Raw upload: Base + streaming,Direct + Base,42,21,62.009852
+cifar100,Raw upload: Base + streaming,Direct + Base,42,22,63.522403
+cifar100,Raw upload: Base + streaming,Direct + Base,42,23,65.034954
+cifar100,Raw upload: Base + streaming,Direct + Base,42,24,66.547505
+cifar100,Raw upload: Base + streaming,Direct + Base,42,25,68.060056
+cifar100,Raw upload: Base + streaming,Direct + Base,42,26,69.572607
+cifar100,Raw upload: Base + streaming,Direct + Base,42,27,71.085158
+cifar100,Raw upload: Base + streaming,Direct + Base,42,28,72.597709
+cifar100,Raw upload: Base + streaming,Direct + Base,42,29,74.11026
+cifar100,Raw upload: Base + streaming,Direct + Base,42,30,75.622811
+cifar100,Raw upload: Base + streaming,Direct + Base,42,31,77.135362
+cifar100,Raw upload: Base + streaming,Direct + Base,42,32,78.647913
+cifar100,Raw upload: Base + streaming,Direct + Base,42,33,80.160464
+cifar100,Raw upload: Base + streaming,Direct + Base,42,34,81.673015
+cifar100,Raw upload: Base + streaming,Direct + Base,42,35,83.185566
+cifar100,Raw upload: Base + streaming,Direct + Base,42,36,84.698117
+cifar100,Raw upload: Base + streaming,Direct + Base,42,37,86.210668
+cifar100,Raw upload: Base + streaming,Direct + Base,42,38,87.723219
+cifar100,Raw upload: Base + streaming,Direct + Base,42,39,89.23577
+cifar100,Raw upload: Base + streaming,Direct + Base,42,40,90.748321
+cifar100,Raw upload: Base + streaming,Direct + Base,42,41,92.260872
+cifar100,Raw upload: Base + streaming,Direct + Base,42,42,93.773423
+cifar100,Raw upload: Base + streaming,Direct + Base,42,43,95.285974
+cifar100,Raw upload: Base + streaming,Direct + Base,42,44,96.798525
+cifar100,Raw upload: Base + streaming,Direct + Base,42,45,98.311076
+cifar100,Raw upload: Base + streaming,Direct + Base,42,46,99.823627
+cifar100,Raw upload: Base + streaming,Direct + Base,42,47,101.336178
+cifar100,Raw upload: Base + streaming,Direct + Base,42,48,102.848729
+cifar100,Raw upload: Base + streaming,Direct + Base,42,49,104.36128
+cifar100,Raw upload: Base + streaming,Direct + Base,42,50,105.873831
+cifar100,Raw upload: Base + streaming,Direct + Base,42,51,107.386382
+cifar100,Raw upload: Base + streaming,Direct + Base,42,52,108.898933
+cifar100,Raw upload: Base + streaming,Direct + Base,42,53,110.411484
+cifar100,Raw upload: Base + streaming,Direct + Base,42,54,111.924035
+cifar100,Raw upload: Base + streaming,Direct + Base,42,55,113.436586
+cifar100,Raw upload: Base + streaming,Direct + Base,42,56,114.949137
+cifar100,Raw upload: Base + streaming,Direct + Base,42,57,116.461688
+cifar100,Raw upload: Base + streaming,Direct + Base,42,58,117.974239
+cifar100,Raw upload: Base + streaming,Direct + Base,42,59,119.48679
+cifar100,Raw upload: Base + streaming,Direct + Base,42,60,120.999341
+cifar100,Raw upload: Base + streaming,Direct + Base,42,61,122.511892
+cifar100,Raw upload: Base + streaming,Direct + Base,42,62,124.024443
+cifar100,Raw upload: Base + streaming,Direct + Base,42,63,125.536994
+cifar100,Raw upload: Base + streaming,Direct + Base,42,64,127.049545
+cifar100,Raw upload: Base + streaming,Direct + Base,42,65,128.562096
+cifar100,Raw upload: Base + streaming,Direct + Base,42,66,130.074647
+cifar100,Raw upload: Base + streaming,Direct + Base,42,67,131.587198
+cifar100,Raw upload: Base + streaming,Direct + Base,42,68,133.099749
+cifar100,Raw upload: Base + streaming,Direct + Base,42,69,134.6123
+cifar100,Raw upload: Base + streaming,Direct + Base,42,70,136.124851
+cifar100,Raw upload: Base + streaming,Direct + Base,42,71,137.637402
+cifar100,Raw upload: Base + streaming,Direct + Base,42,72,139.149953
+cifar100,Raw upload: Base + streaming,Direct + Base,42,73,140.662504
+cifar100,Raw upload: Base + streaming,Direct + Base,42,74,142.175055
+cifar100,Raw upload: Base + streaming,Direct + Base,42,75,143.687606
+cifar100,Raw upload: Base + streaming,Direct + Base,42,76,145.200157
+cifar100,Raw upload: Base + streaming,Direct + Base,42,77,146.712708
+cifar100,Raw upload: Base + streaming,Direct + Base,42,78,148.225259
+cifar100,Raw upload: Base + streaming,Direct + Base,42,79,149.73781
+cifar100,Raw upload: Base + streaming,Direct + Base,42,80,151.247275
+cifar100,Raw upload: Base + streaming,Direct + Base,43,0,30.246299
+cifar100,Raw upload: Base + streaming,Direct + Base,43,1,31.758848
+cifar100,Raw upload: Base + streaming,Direct + Base,43,2,33.271397
+cifar100,Raw upload: Base + streaming,Direct + Base,43,3,34.783946
+cifar100,Raw upload: Base + streaming,Direct + Base,43,4,36.296495
+cifar100,Raw upload: Base + streaming,Direct + Base,43,5,37.809044
+cifar100,Raw upload: Base + streaming,Direct + Base,43,6,39.321593
+cifar100,Raw upload: Base + streaming,Direct + Base,43,7,40.834142
+cifar100,Raw upload: Base + streaming,Direct + Base,43,8,42.346691
+cifar100,Raw upload: Base + streaming,Direct + Base,43,9,43.859241
+cifar100,Raw upload: Base + streaming,Direct + Base,43,10,45.371791
+cifar100,Raw upload: Base + streaming,Direct + Base,43,11,46.884342
+cifar100,Raw upload: Base + streaming,Direct + Base,43,12,48.396893
+cifar100,Raw upload: Base + streaming,Direct + Base,43,13,49.909444
+cifar100,Raw upload: Base + streaming,Direct + Base,43,14,51.421995
+cifar100,Raw upload: Base + streaming,Direct + Base,43,15,52.934546
+cifar100,Raw upload: Base + streaming,Direct + Base,43,16,54.447097
+cifar100,Raw upload: Base + streaming,Direct + Base,43,17,55.959648
+cifar100,Raw upload: Base + streaming,Direct + Base,43,18,57.472199
+cifar100,Raw upload: Base + streaming,Direct + Base,43,19,58.98475
+cifar100,Raw upload: Base + streaming,Direct + Base,43,20,60.497301
+cifar100,Raw upload: Base + streaming,Direct + Base,43,21,62.009852
+cifar100,Raw upload: Base + streaming,Direct + Base,43,22,63.522403
+cifar100,Raw upload: Base + streaming,Direct + Base,43,23,65.034954
+cifar100,Raw upload: Base + streaming,Direct + Base,43,24,66.547505
+cifar100,Raw upload: Base + streaming,Direct + Base,43,25,68.060056
+cifar100,Raw upload: Base + streaming,Direct + Base,43,26,69.572607
+cifar100,Raw upload: Base + streaming,Direct + Base,43,27,71.085158
+cifar100,Raw upload: Base + streaming,Direct + Base,43,28,72.597709
+cifar100,Raw upload: Base + streaming,Direct + Base,43,29,74.11026
+cifar100,Raw upload: Base + streaming,Direct + Base,43,30,75.622811
+cifar100,Raw upload: Base + streaming,Direct + Base,43,31,77.135362
+cifar100,Raw upload: Base + streaming,Direct + Base,43,32,78.647913
+cifar100,Raw upload: Base + streaming,Direct + Base,43,33,80.160464
+cifar100,Raw upload: Base + streaming,Direct + Base,43,34,81.673015
+cifar100,Raw upload: Base + streaming,Direct + Base,43,35,83.185566
+cifar100,Raw upload: Base + streaming,Direct + Base,43,36,84.698117
+cifar100,Raw upload: Base + streaming,Direct + Base,43,37,86.210668
+cifar100,Raw upload: Base + streaming,Direct + Base,43,38,87.723219
+cifar100,Raw upload: Base + streaming,Direct + Base,43,39,89.23577
+cifar100,Raw upload: Base + streaming,Direct + Base,43,40,90.748321
+cifar100,Raw upload: Base + streaming,Direct + Base,43,41,92.260872
+cifar100,Raw upload: Base + streaming,Direct + Base,43,42,93.773423
+cifar100,Raw upload: Base + streaming,Direct + Base,43,43,95.285974
+cifar100,Raw upload: Base + streaming,Direct + Base,43,44,96.798525
+cifar100,Raw upload: Base + streaming,Direct + Base,43,45,98.311076
+cifar100,Raw upload: Base + streaming,Direct + Base,43,46,99.823627
+cifar100,Raw upload: Base + streaming,Direct + Base,43,47,101.336178
+cifar100,Raw upload: Base + streaming,Direct + Base,43,48,102.848729
+cifar100,Raw upload: Base + streaming,Direct + Base,43,49,104.36128
+cifar100,Raw upload: Base + streaming,Direct + Base,43,50,105.873831
+cifar100,Raw upload: Base + streaming,Direct + Base,43,51,107.386382
+cifar100,Raw upload: Base + streaming,Direct + Base,43,52,108.898933
+cifar100,Raw upload: Base + streaming,Direct + Base,43,53,110.411484
+cifar100,Raw upload: Base + streaming,Direct + Base,43,54,111.924035
+cifar100,Raw upload: Base + streaming,Direct + Base,43,55,113.436586
+cifar100,Raw upload: Base + streaming,Direct + Base,43,56,114.949137
+cifar100,Raw upload: Base + streaming,Direct + Base,43,57,116.461688
+cifar100,Raw upload: Base + streaming,Direct + Base,43,58,117.974239
+cifar100,Raw upload: Base + streaming,Direct + Base,43,59,119.48679
+cifar100,Raw upload: Base + streaming,Direct + Base,43,60,120.999341
+cifar100,Raw upload: Base + streaming,Direct + Base,43,61,122.511892
+cifar100,Raw upload: Base + streaming,Direct + Base,43,62,124.024443
+cifar100,Raw upload: Base + streaming,Direct + Base,43,63,125.536994
+cifar100,Raw upload: Base + streaming,Direct + Base,43,64,127.049545
+cifar100,Raw upload: Base + streaming,Direct + Base,43,65,128.562096
+cifar100,Raw upload: Base + streaming,Direct + Base,43,66,130.074647
+cifar100,Raw upload: Base + streaming,Direct + Base,43,67,131.587198
+cifar100,Raw upload: Base + streaming,Direct + Base,43,68,133.099749
+cifar100,Raw upload: Base + streaming,Direct + Base,43,69,134.6123
+cifar100,Raw upload: Base + streaming,Direct + Base,43,70,136.124851
+cifar100,Raw upload: Base + streaming,Direct + Base,43,71,137.637402
+cifar100,Raw upload: Base + streaming,Direct + Base,43,72,139.149953
+cifar100,Raw upload: Base + streaming,Direct + Base,43,73,140.662504
+cifar100,Raw upload: Base + streaming,Direct + Base,43,74,142.175055
+cifar100,Raw upload: Base + streaming,Direct + Base,43,75,143.687606
+cifar100,Raw upload: Base + streaming,Direct + Base,43,76,145.200157
+cifar100,Raw upload: Base + streaming,Direct + Base,43,77,146.712708
+cifar100,Raw upload: Base + streaming,Direct + Base,43,78,148.225259
+cifar100,Raw upload: Base + streaming,Direct + Base,43,79,149.73781
+cifar100,Raw upload: Base + streaming,Direct + Base,43,80,151.247275
+cifar100,Raw upload: Base + streaming,Direct + Base,44,0,30.246299
+cifar100,Raw upload: Base + streaming,Direct + Base,44,1,31.758848
+cifar100,Raw upload: Base + streaming,Direct + Base,44,2,33.271397
+cifar100,Raw upload: Base + streaming,Direct + Base,44,3,34.783946
+cifar100,Raw upload: Base + streaming,Direct + Base,44,4,36.296495
+cifar100,Raw upload: Base + streaming,Direct + Base,44,5,37.809044
+cifar100,Raw upload: Base + streaming,Direct + Base,44,6,39.321593
+cifar100,Raw upload: Base + streaming,Direct + Base,44,7,40.834142
+cifar100,Raw upload: Base + streaming,Direct + Base,44,8,42.346691
+cifar100,Raw upload: Base + streaming,Direct + Base,44,9,43.859241
+cifar100,Raw upload: Base + streaming,Direct + Base,44,10,45.371791
+cifar100,Raw upload: Base + streaming,Direct + Base,44,11,46.884342
+cifar100,Raw upload: Base + streaming,Direct + Base,44,12,48.396893
+cifar100,Raw upload: Base + streaming,Direct + Base,44,13,49.909444
+cifar100,Raw upload: Base + streaming,Direct + Base,44,14,51.421995
+cifar100,Raw upload: Base + streaming,Direct + Base,44,15,52.934546
+cifar100,Raw upload: Base + streaming,Direct + Base,44,16,54.447097
+cifar100,Raw upload: Base + streaming,Direct + Base,44,17,55.959648
+cifar100,Raw upload: Base + streaming,Direct + Base,44,18,57.472199
+cifar100,Raw upload: Base + streaming,Direct + Base,44,19,58.98475
+cifar100,Raw upload: Base + streaming,Direct + Base,44,20,60.497301
+cifar100,Raw upload: Base + streaming,Direct + Base,44,21,62.009852
+cifar100,Raw upload: Base + streaming,Direct + Base,44,22,63.522403
+cifar100,Raw upload: Base + streaming,Direct + Base,44,23,65.034954
+cifar100,Raw upload: Base + streaming,Direct + Base,44,24,66.547505
+cifar100,Raw upload: Base + streaming,Direct + Base,44,25,68.060056
+cifar100,Raw upload: Base + streaming,Direct + Base,44,26,69.572607
+cifar100,Raw upload: Base + streaming,Direct + Base,44,27,71.085158
+cifar100,Raw upload: Base + streaming,Direct + Base,44,28,72.597709
+cifar100,Raw upload: Base + streaming,Direct + Base,44,29,74.11026
+cifar100,Raw upload: Base + streaming,Direct + Base,44,30,75.622811
+cifar100,Raw upload: Base + streaming,Direct + Base,44,31,77.135362
+cifar100,Raw upload: Base + streaming,Direct + Base,44,32,78.647913
+cifar100,Raw upload: Base + streaming,Direct + Base,44,33,80.160464
+cifar100,Raw upload: Base + streaming,Direct + Base,44,34,81.673015
+cifar100,Raw upload: Base + streaming,Direct + Base,44,35,83.185566
+cifar100,Raw upload: Base + streaming,Direct + Base,44,36,84.698117
+cifar100,Raw upload: Base + streaming,Direct + Base,44,37,86.210668
+cifar100,Raw upload: Base + streaming,Direct + Base,44,38,87.723219
+cifar100,Raw upload: Base + streaming,Direct + Base,44,39,89.23577
+cifar100,Raw upload: Base + streaming,Direct + Base,44,40,90.748321
+cifar100,Raw upload: Base + streaming,Direct + Base,44,41,92.260872
+cifar100,Raw upload: Base + streaming,Direct + Base,44,42,93.773423
+cifar100,Raw upload: Base + streaming,Direct + Base,44,43,95.285974
+cifar100,Raw upload: Base + streaming,Direct + Base,44,44,96.798525
+cifar100,Raw upload: Base + streaming,Direct + Base,44,45,98.311076
+cifar100,Raw upload: Base + streaming,Direct + Base,44,46,99.823627
+cifar100,Raw upload: Base + streaming,Direct + Base,44,47,101.336178
+cifar100,Raw upload: Base + streaming,Direct + Base,44,48,102.848729
+cifar100,Raw upload: Base + streaming,Direct + Base,44,49,104.36128
+cifar100,Raw upload: Base + streaming,Direct + Base,44,50,105.873831
+cifar100,Raw upload: Base + streaming,Direct + Base,44,51,107.386382
+cifar100,Raw upload: Base + streaming,Direct + Base,44,52,108.898933
+cifar100,Raw upload: Base + streaming,Direct + Base,44,53,110.411484
+cifar100,Raw upload: Base + streaming,Direct + Base,44,54,111.924035
+cifar100,Raw upload: Base + streaming,Direct + Base,44,55,113.436586
+cifar100,Raw upload: Base + streaming,Direct + Base,44,56,114.949137
+cifar100,Raw upload: Base + streaming,Direct + Base,44,57,116.461688
+cifar100,Raw upload: Base + streaming,Direct + Base,44,58,117.974239
+cifar100,Raw upload: Base + streaming,Direct + Base,44,59,119.48679
+cifar100,Raw upload: Base + streaming,Direct + Base,44,60,120.999341
+cifar100,Raw upload: Base + streaming,Direct + Base,44,61,122.511892
+cifar100,Raw upload: Base + streaming,Direct + Base,44,62,124.024443
+cifar100,Raw upload: Base + streaming,Direct + Base,44,63,125.536994
+cifar100,Raw upload: Base + streaming,Direct + Base,44,64,127.049545
+cifar100,Raw upload: Base + streaming,Direct + Base,44,65,128.562096
+cifar100,Raw upload: Base + streaming,Direct + Base,44,66,130.074647
+cifar100,Raw upload: Base + streaming,Direct + Base,44,67,131.587198
+cifar100,Raw upload: Base + streaming,Direct + Base,44,68,133.099749
+cifar100,Raw upload: Base + streaming,Direct + Base,44,69,134.6123
+cifar100,Raw upload: Base + streaming,Direct + Base,44,70,136.124851
+cifar100,Raw upload: Base + streaming,Direct + Base,44,71,137.637402
+cifar100,Raw upload: Base + streaming,Direct + Base,44,72,139.149953
+cifar100,Raw upload: Base + streaming,Direct + Base,44,73,140.662504
+cifar100,Raw upload: Base + streaming,Direct + Base,44,74,142.175055
+cifar100,Raw upload: Base + streaming,Direct + Base,44,75,143.687606
+cifar100,Raw upload: Base + streaming,Direct + Base,44,76,145.200157
+cifar100,Raw upload: Base + streaming,Direct + Base,44,77,146.712708
+cifar100,Raw upload: Base + streaming,Direct + Base,44,78,148.225259
+cifar100,Raw upload: Base + streaming,Direct + Base,44,79,149.73781
+cifar100,Raw upload: Base + streaming,Direct + Base,44,80,151.247275

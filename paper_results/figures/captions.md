@@ -1,82 +1,97 @@
 # Figure captions
 
-所有图的 PDF 为矢量、PNG 为 300 dpi；曲线只用 `raw_runs` 的 run JSON
-重建，不读取 checkpoint、不需要 GPU。误差带/误差条均为 3 个 seed
-（42/43/44）的样本标准差（ddof=1）。
+All figures are exported as vector PDF and 300 dpi PNG, sized for a
+double-column width of about 7.2 in with 8–10 pt labels. Curves are not
+smoothed and no test peak is selected. Unless stated otherwise, shaded
+bands and error bars are ±1 sample standard deviation (ddof=1) over seeds
+42/43/44.
 
 ## Fig. 1 — Main online accuracy
 
 Round-end test accuracy on CIFAR-10 (a) and CIFAR-100 (b). Each point is
-the test accuracy measured at the end of a streaming round (rounds 0–79,
-0-based); the shaded band is ±1 sample standard deviation over seeds
-42/43/44. The y-axis covers the observed mean ± std range of each dataset
-and is not forced to 0–100. DM-Multi, ExStream and KIP use different line
-styles; Direct upload + Base is shown as a reference. Curves are not
-smoothed.
+the test accuracy measured at the end of a streaming round (rounds 0–79);
+the shaded band is the sample standard deviation over the three seeds.
+The y-axis covers the observed mean ± SD range of each dataset and is not
+forced to 0–100. DM-Multi, ExStream, KIP, and Direct + Base use distinct
+colors, line styles, and sparse markers.
 
 ## Fig. 2 — Mechanism ablations
 
-Mechanism ablations for VAE + DM-Multi on CIFAR-10 (a) and CIFAR-100 (b):
-Full, Frozen encoder, Without alignment, and Current-batch
-representatives. **Current-batch representatives** rebuilds the
-representative set every round from the current batch and uses the
-current-batch class quotas; it still keeps VAE replay, so the encoder
-trajectory matches Full. Shaded bands are ±1 sample standard deviation
-over the three seeds. The CIFAR-100 current-only curve uses the q>n-fixed
-`ablate_current_qfix` rerun; the pre-fix result is archived in
+Mechanism ablations for DM-Multi on CIFAR-10 (a) and CIFAR-100 (b): Full
+(DM-Multi), Frozen encoder, Without alignment, and Current-batch
+representatives. Current-batch representatives rebuilds the representative
+set every round from the current batch and uses the current-batch class
+quotas; it still keeps VAE replay, so its encoder trajectory matches Full.
+The CIFAR-100 current-only curve uses the q>n-fixed `ablate_current_qfix`
+rerun; the pre-fix result is archived in
 `ablations/current_only_legacy_c100.csv` and flagged in `manifest.csv`.
-All 80 rounds are shown without truncation.
+Shaded bands are ±1 sample SD over the three seeds.
 
-## Fig. 3 — Alignment diagnostics and paired difference
+## Fig. 3 — Alignment diagnostics and paired accuracy gain
 
-(a,b) Held-out anchor MSE before and after diagonal-affine alignment at
-each encoder-update round, on a linear y-axis; bands are ±1 sample
-standard deviation over seeds 42/43/44. (c,d) Seed-paired difference
-between Full and Without alignment, labelled **Full minus
-without-alignment accuracy (pp)**. The two runs share the data stream and
-the VAE trajectory; differences are computed per seed and then averaged,
-the zero line is kept, and all points are aligned by the true round
-number (no array-position truncation). Shading is the sample standard
-deviation of the three paired differences. Vertical ticks mark all 40 encoder
-update rounds (no subsetting).
+Top row: held-out anchor feature MSE before and after diagonal-affine
+alignment, evaluated on held-out anchors that were not used to fit the
+mapping. The y-axis is linear and labeled Held-out feature MSE. Bottom
+row: accuracy gain of Full over Without alignment, computed as a per-seed
+paired difference on the same data stream and then summarized by its mean
+and sample SD across seeds. The zero baseline is kept. All points are
+aligned by the true streaming round. Short ticks near the x-axis mark
+encoder-update rounds; they are not error bars. A lower feature MSE does
+not imply that representation drift is completely eliminated, and the
+downstream gain is reported separately.
 
 ## Fig. 4 — Cumulative communication
 
-Cumulative **application-message content bytes** (theoretical
-serialization; MB = 10^6 bytes). The x-axis is the number of completed
-streaming rounds. Routes without an initial upload start at (0, 0);
-Direct upload + Base has already uploaded the Base set at 0 completed
-streaming rounds, so its curve starts at x = 0 with that upload included. The three latent routes overlap and share one legend entry.
-Features-only payload bytes and actual NPZ `file_bytes` are stored
-separately in `resources/resource_costs.csv`; the curves and the main
-table use theoretical application-message content bytes, not the actual
-serialized file size. End labels give the final MB. Each curve endpoint
-is asserted to equal the corresponding run's cumulative upload bytes and
-the main-table value.
+Cumulative upload versus completed streaming rounds. The quantity is
+application-message content bytes, with MB = 10^6 bytes; it is not the
+actual NPZ file size. Latent upload includes DM-Multi, ExStream, and KIP,
+whose curves overlap at the displayed precision. The two datasets also
+overlap at the displayed precision, so they are shown in one panel without
+altering any value. Raw upload: streaming only starts at zero. Raw upload:
+Base + streaming has already uploaded the Base set at 0 completed rounds,
+so its curve starts at x = 0 with that Base upload included. End labels
+give the actual cumulative MB. The total reduction should not be
+attributed solely to latent-vector compression.
 
-## Fig. 5 — Staged compute
+## Fig. 5 — Estimated staged compute
 
-Corrected staged compute (TFLOPs; 1 MAC = 2 FLOPs). Top: full compute
-including Base model training and all online stages. Bottom:
-decomposition of online stages **excluding VAE training** (online
-encoding, alignment, representative update, cloud training); this is not
-the total online cost. DM-Multi is used consistently (not “DM”). Stage colors are shared across rows; bar tops give
-the bar total. Missing stages are not plotted as zero: each route's stage
-values are required to exist, and structural zeros (e.g., cloud initial
-fitting under `init_fit=false`, or raw-route stages with no encoder) are
-true protocol zeros, not missing data. See `resources/flops_audit.csv` for
-old/new stage values, counting method, coverage and correction reason, and
-`resources/flops_validation.csv` for the small-scale analytic-vs-operator
-comparison.
+Estimated compute (TFLOPs) with 1 MAC = 2 FLOPs. The nine accounting
+stages are grouped into four display categories: Initialization (Base
+training, initial encoding, KMeans representative construction, cloud
+initial fitting), Online representation (online VAE training, online
+encoding, alignment), Representative update, and Cloud training. Top row:
+complete cost including Initialization and online VAE training. Bottom
+row: **Online stages excluding VAE training**; it excludes Initialization
+and online VAE training, but still includes VAE encoding and alignment.
+Colors have the same meaning in both rows. Bar tops show only the total;
+linear zero-based axes are used, and no broken axis is applied. The
+original nine stages remain in the resource table, and
+`resources/grouped_compute.csv` records the four-group aggregation. The
+values combine operator counting with analytic estimates for operations
+not covered by the operator counter, so they are estimated compute; no
+measured energy reduction is claimed.
 
-## Fig. 6 — Representative budget trade-off
+## Fig. 6 — DM-Multi representative budget
 
-DM-Multi representative budget trade-off. Points are mean online average accuracy
-versus cumulative application-message content (MB = 10^6 bytes); error
-bars are ±1 sample standard deviation over seeds 42/43/44 and small dots
-show individual seeds. DM-Multi uses a VAE encoder with an MLP cloud
-head; the Direct + Base reference uses a small ResNet. M = 245/490/980.
-Under the fixed 10 epochs per round, the number of cloud update steps
-differs across budgets (800/1600/3200), so this is not a fixed-compute
-comparison; we do not select a "best" budget based on the test mean
-alone.
+Representative-budget experiment for DM-Multi on CIFAR-10 (a) and
+CIFAR-100 (b). Points are mean online average accuracy versus cumulative
+upload (MB = 10^6 bytes); error bars are ±1 sample SD over the three
+seeds, and small dots show individual seeds. M = 245/490/980; the M=245
+and M=490 labels are offset to avoid overlap. Direct + Base is shown as a
+reference with a small ResNet. Epochs per round are fixed at 10, so the
+number of cloud optimizer steps differs across budgets (800/1600/3200);
+this is not a fixed-compute comparison.
+
+## Fig. 7 — Training fit and test generalization
+
+Training and test losses for DM-Multi, ExStream, KIP, and Direct + Base.
+Top row: training cross-entropy at the last epoch of each streaming round.
+This value is the sample-weighted average computed during parameter
+updates in that epoch; it is **not** a re-evaluation of the fixed
+round-end model on the training set. Bottom row: round-end test NLL. The
+two rows use linear zero-based axes and ±1 sample SD bands over seeds
+42/43/44; the bands are mean ± SD, not confidence intervals.
+Direct + Base Base-pretraining epochs are not mixed into the online
+round axis. Methods see different training data, so training CE describes
+the fitting process and is not by itself a method-ranking criterion; no
+checkpoint is selected by test loss.

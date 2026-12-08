@@ -28,6 +28,9 @@ VARIANTS = ["dm_multi", "exstream", "kip",
             "m245", "m490", "m980"]
 SHARED_VAE = ["dm_multi", "exstream", "kip", "full", "no_alignment",
               "current_only", "current_only_legacy", "m245", "m490", "m980"]
+MAIN4 = ["dm_multi", "exstream", "kip", "direct_upload_base"]
+NAME = {"dm_multi": "DM-Multi", "exstream": "ExStream", "kip": "KIP",
+        "direct_upload_base": "Direct + Base"}
 
 
 def _hashes(o):
@@ -489,6 +492,100 @@ def main():
     check("figures_no_measure_units", "measure_units" not in fig_src)
     check("figures_no_stream_facts", "stream_facts" not in fig_src)
     check("figures_no_causalstream", "CausalStream" not in fig_src)
+
+    # 11) Fig.5 分组守恒：9 项 -> 4 组 -> Total
+    gc_path = os.path.join(C.OUT, "resources", "grouped_compute.csv")
+    fs_path = os.path.join(C.OUT, "resources", "flops_stages.csv")
+    if os.path.exists(gc_path) and os.path.exists(fs_path):
+        with open(gc_path, newline="", encoding="utf-8") as f:
+            gc = list(csv.DictReader(f))
+        with open(fs_path, newline="", encoding="utf-8") as f:
+            fs = list(csv.DictReader(f))
+        check("grouped_compute_rows", len(gc) == 90, str(len(gc)))
+        fstage = {(r["dataset"], r["route"]): float(r["tflops_mean"])
+                  for r in fs if r["stage"] == "total"}
+        gmap = {(r["dataset"], r["route"], r["scope"], r["group_key"]):
+                float(r["tflops_mean"]) for r in gc}
+        for ds in C.DATASETS:
+            for route in ("dm_multi", "exstream", "kip",
+                          "direct_upload_no_base", "direct_upload_base"):
+                full = sum(gmap[(ds, route, "full", k)]
+                           for k in ("A", "B", "C", "D"))
+                check(f"grouped_full_sum_{ds}_{route}",
+                      abs(full - gmap[(ds, route, "full", "T")]) < 1e-9)
+                check(f"grouped_full_total_{ds}_{route}",
+                      abs(full - fstage[(ds, route)]) < 1e-9)
+                online = sum(gmap[(ds, route, "online_excl_vae", k)]
+                             for k in ("B", "C", "D"))
+                check(f"grouped_online_sum_{ds}_{route}",
+                      abs(online - gmap[
+                          (ds, route, "online_excl_vae", "T")]) < 1e-9)
+    else:
+        check("grouped_compute_exists", False)
+
+    # 12) Fig.7 逐点对应原始日志：80 轮、10 epoch、loss 有限
+    fig7_path = os.path.join(C.OUT, "figures", "data",
+                             "fig7_training_generalization.csv")
+    if os.path.exists(fig7_path):
+        with open(fig7_path, newline="", encoding="utf-8") as f:
+            f7 = list(csv.DictReader(f))
+        check("fig7_rows", len(f7) == 2 * 4 * 80, str(len(f7)))
+        fmap = {(r["dataset"], r["method"], int(r["round"])): r
+                for r in f7}
+        for ds in C.DATASETS:
+            for route in MAIN4:
+                for seed in C.SEEDS:
+                    o = objects[(ds, route, seed)]
+                    rr = {int(x["round"]): x for x in o["rounds"]
+                          if int(x.get("round", -1)) >= 0}
+                    for t, r in rr.items():
+                        pe = r.get("per_epoch")
+                        check(f"fig7_epochs_{ds}_{route}_{seed}_{t}",
+                              isinstance(pe, list) and len(pe) == 10)
+                        check(f"fig7_finite_{ds}_{route}_{seed}_{t}",
+                              np.isfinite(float(pe[-1]["train_loss"]))
+                              and np.isfinite(float(r["test_loss"])))
+                for t in (0, 79):
+                    tr = np.mean([
+                        {int(x["round"]): x for x in objects[
+                            (ds, route, s)]["rounds"]
+                         if int(x.get("round", -1)) >= 0}[t][
+                            "per_epoch"][-1]["train_loss"]
+                        for s in C.SEEDS])
+                    te = np.mean([
+                        {int(x["round"]): x for x in objects[
+                            (ds, route, s)]["rounds"]
+                         if int(x.get("round", -1)) >= 0}[t]["test_loss"]
+                        for s in C.SEEDS])
+                    row = fmap[(ds, NAME[route], t)]
+                    check(f"fig7_train_mean_{ds}_{route}_{t}",
+                          abs(tr - float(row["train_ce_mean"])) < 1e-6,
+                          f"{tr} != {row['train_ce_mean']}")
+                    check(f"fig7_test_mean_{ds}_{route}_{t}",
+                          abs(te - float(row["test_nll_mean"])) < 1e-6,
+                          f"{te} != {row['test_nll_mean']}")
+    else:
+        check("fig7_data_exists", False)
+
+    # 13) Fig.4 绘图数据终点 = 通信表累计
+    fig4_path = os.path.join(C.OUT, "figures", "data",
+                             "fig4_cumulative_communication.csv")
+    if os.path.exists(fig4_path):
+        with open(fig4_path, newline="", encoding="utf-8") as f:
+            f4 = list(csv.DictReader(f))
+        name_route = {v: k for k, v in NAME.items()}
+        name_route["Direct"] = "direct_upload_no_base"
+        for r in f4:
+            if int(r["completed_rounds"]) != 80:
+                continue
+            route = name_route[r["method"]]
+            o = objects[(r["dataset"], route, int(r["seed"]))]
+            want = C.run_metrics(o)["comm_total_bytes"] / 1e6
+            check(f"fig4_endpoint_{r['dataset']}_{route}_{r['seed']}",
+                  abs(float(r["cumulative_mb"]) - want) < 1e-9,
+                  f"{r['cumulative_mb']} != {want}")
+    else:
+        check("fig4_data_exists", False)
 
     report["n_checks"] = len(report["checks"])
     report["n_failures"] = len(report["failures"])

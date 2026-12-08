@@ -42,16 +42,16 @@ downstream gain is reported separately.
 
 ## Fig. 4 — Cumulative communication
 
-Cumulative upload versus completed streaming rounds. The quantity is
-application-message content bytes, with MB = 10^6 bytes; it is not the
-actual NPZ file size. Latent upload includes DM-Multi, ExStream, and KIP,
-whose curves overlap at the displayed precision. The two datasets also
-overlap at the displayed precision, so they are shown in one panel without
-altering any value. Raw upload: streaming only starts at zero. Raw upload:
-Base + streaming has already uploaded the Base set at 0 completed rounds,
-so its curve starts at x = 0 with that Base upload included. End labels
-give the actual cumulative MB. The total reduction should not be
-attributed solely to latent-vector compression.
+Cumulative upload versus completed streaming rounds for Latent upload and
+Direct + Base. The quantity is application-message content bytes, with
+MB = 10^6 bytes; it is not the actual NPZ file size. Latent upload includes
+DM-Multi, ExStream, and KIP, whose curves overlap at the displayed
+precision. CIFAR-10 and CIFAR-100 also overlap at the displayed precision,
+so they are shown in one panel without altering any value. Direct + Base
+uploads raw pixels, and its curve starts at x = 0 with the one-time Base
+upload already included (30.2 MB); Latent upload starts at zero. End labels
+give the actual cumulative MB. The cumulative reduction relative to
+Direct + Base should not be attributed solely to latent-vector compression.
 
 ## Fig. 5 — Estimated staged compute
 
@@ -63,7 +63,11 @@ encoding, alignment), Representative update, and Cloud training. Top row:
 complete cost including Initialization and online VAE training. Bottom
 row: **Online stages excluding VAE training**; it excludes Initialization
 and online VAE training, but still includes VAE encoding and alignment.
-Colors have the same meaning in both rows. Bar tops show only the total;
+The bottom row also contains a zero-based zoom inset for the three latent
+methods, labeled "Latent methods (zoom)"; its three bars correspond, left
+to right, to DM-Multi, ExStream, and KIP. The main axes retain the full
+four-method comparison. Colors have the same meaning in both rows and in
+the inset. Bar tops show only the total;
 linear zero-based axes are used, and no broken axis is applied. The
 original nine stages remain in the resource table, and
 `resources/grouped_compute.csv` records the four-group aggregation. The

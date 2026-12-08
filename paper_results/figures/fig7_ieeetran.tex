@@ -1,0 +1,20 @@
+% IEEEtran full-width figure for Fig. 7.
+% The PDF is exported at 7.16 in, matching the IEEEtran \textwidth in the
+% target layout; \includegraphics[width=\textwidth] therefore does not rescale
+% the 9-10 pt labels. PNG is for preview only.
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig7_training_generalization.pdf}
+  \caption{Training and test losses for DM-Multi, ExStream, KIP, and
+  Direct + Base. Top row: training cross-entropy at the last epoch of each
+  streaming round. This value is the sample-weighted average computed during
+  parameter updates in that epoch; it is \emph{not} a re-evaluation of the
+  fixed round-end model on the training set. Bottom row: round-end test NLL.
+  The two rows use linear zero-based axes and $\pm1$ sample SD bands over
+  seeds 42/43/44; the bands are mean $\pm$ SD, not confidence intervals.
+  Direct + Base Base-pretraining epochs are not mixed into the online round
+  axis. Methods see different training data, so training CE describes the
+  fitting process and is not by itself a method-ranking criterion; no
+  checkpoint is selected by test loss.}
+  \label{fig:training_generalization}
+\end{figure*}

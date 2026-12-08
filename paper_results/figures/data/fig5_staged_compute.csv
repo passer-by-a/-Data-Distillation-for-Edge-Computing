@@ -26,15 +26,6 @@ cifar10,online_excl_vae,KIP,B,Online representation,37.91217688576,0.0,3
 cifar10,online_excl_vae,KIP,C,Representative update,7.670986768293341,1.0877919644084146e-15,3
 cifar10,online_excl_vae,KIP,D,Cloud training,0.834125824,0.0,3
 cifar10,online_excl_vae,KIP,T,Total,46.41728947805334,0.0,3
-cifar10,full,Direct,A,Initialization,0.0,0.0,3
-cifar10,full,Direct,B,Online representation,0.0,0.0,3
-cifar10,full,Direct,C,Representative update,0.0,0.0,3
-cifar10,full,Direct,D,Cloud training,989.280854016,0.0,3
-cifar10,full,Direct,T,Total,989.280854016,0.0,3
-cifar10,online_excl_vae,Direct,B,Online representation,0.0,0.0,3
-cifar10,online_excl_vae,Direct,C,Representative update,0.0,0.0,3
-cifar10,online_excl_vae,Direct,D,Cloud training,989.280854016,0.0,3
-cifar10,online_excl_vae,Direct,T,Total,989.280854016,0.0,3
 cifar10,full,Direct + Base,A,Initialization,741.960640512,1.3923737144427707e-13,3
 cifar10,full,Direct + Base,B,Online representation,0.0,0.0,3
 cifar10,full,Direct + Base,C,Representative update,0.0,0.0,3
@@ -71,15 +62,6 @@ cifar100,online_excl_vae,KIP,B,Online representation,37.889881014272,0.0,3
 cifar100,online_excl_vae,KIP,C,Representative update,8.531265362293343,0.0,3
 cifar100,online_excl_vae,KIP,D,Cloud training,0.942505984,0.0,3
 cifar100,online_excl_vae,KIP,T,Total,47.36365236056534,0.0,3
-cifar100,full,Direct,A,Initialization,0.0,0.0,3
-cifar100,full,Direct,B,Online representation,0.0,0.0,3
-cifar100,full,Direct,C,Representative update,0.0,0.0,3
-cifar100,full,Direct,D,Cloud training,989.30980595712,1.3923737144427707e-13,3
-cifar100,full,Direct,T,Total,989.30980595712,1.3923737144427707e-13,3
-cifar100,online_excl_vae,Direct,B,Online representation,0.0,0.0,3
-cifar100,online_excl_vae,Direct,C,Representative update,0.0,0.0,3
-cifar100,online_excl_vae,Direct,D,Cloud training,989.30980595712,1.3923737144427707e-13,3
-cifar100,online_excl_vae,Direct,T,Total,989.30980595712,1.3923737144427707e-13,3
 cifar100,full,Direct + Base,A,Initialization,742.07699748864,1.3923737144427707e-13,3
 cifar100,full,Direct + Base,B,Online representation,0.0,0.0,3
 cifar100,full,Direct + Base,C,Representative update,0.0,0.0,3

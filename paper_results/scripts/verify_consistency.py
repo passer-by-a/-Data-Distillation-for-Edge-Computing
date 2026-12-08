@@ -250,8 +250,7 @@ def main():
         with open(main_path, newline="", encoding="utf-8") as f:
             main = {(r["dataset"], r["route"]): r for r in csv.DictReader(f)}
         for ds in C.DATASETS:
-            for route in ("dm_multi", "exstream", "kip",
-                          "direct_upload_no_base", "direct_upload_base"):
+            for route in MAIN4:
                 row = main.get((ds, route))
                 if row is None:
                     check(f"main_comm_row_{ds}_{route}", False, "missing")
@@ -574,7 +573,6 @@ def main():
         with open(fig4_path, newline="", encoding="utf-8") as f:
             f4 = list(csv.DictReader(f))
         name_route = {v: k for k, v in NAME.items()}
-        name_route["Direct"] = "direct_upload_no_base"
         for r in f4:
             if int(r["completed_rounds"]) != 80:
                 continue
@@ -586,6 +584,62 @@ def main():
                   f"{r['cumulative_mb']} != {want}")
     else:
         check("fig4_data_exists", False)
+
+    # 14) 图 PDF：固定 7.16 in 宽，字体已嵌入且为实际安装的 Arial
+    fig_names = ["fig1_main_online_accuracy", "fig2_ablation_curves",
+                 "fig3_alignment", "fig4_cumulative_communication",
+                 "fig5_staged_compute", "fig6_budget_tradeoff",
+                 "fig7_training_generalization"]
+    try:
+        from pypdf import PdfReader
+    except ImportError:
+        check("pdf_font_tool_available", False, "pypdf 未安装")
+        PdfReader = None
+    if PdfReader is not None:
+        for nm in fig_names:
+            path = os.path.join(C.OUT, "figures", nm + ".pdf")
+            check(f"pdf_exists_{nm}", os.path.exists(path))
+            if not os.path.exists(path):
+                continue
+            reader = PdfReader(path)
+            width_in = float(reader.pages[0].mediabox.width) / 72.0
+            check(f"pdf_width_{nm}", abs(width_in - 7.16) < 0.02,
+                  f"{width_in:.3f} in")
+            fonts = []
+            for page in reader.pages:
+                res = page.get("/Resources")
+                if res is None:
+                    continue
+                fdict = res.get("/Font")
+                if fdict is None:
+                    continue
+                for _, ref in fdict.items():
+                    stack = [ref.get_object()]
+                    while stack:
+                        cur = stack.pop()
+                        fonts.append(cur)
+                        desc = cur.get("/DescendantFonts")
+                        if desc:
+                            stack.extend(x.get_object() for x in desc)
+            base_names, embedded, has_desc, type3 = set(), True, False, False
+            for f in fonts:
+                base = f.get("/BaseFont")
+                if base:
+                    base_names.add(str(base))
+                if f.get("/Subtype") == "/Type3":
+                    type3 = True
+                desc = f.get("/FontDescriptor")
+                if desc is not None:
+                    has_desc = True
+                    desc = desc.get_object()
+                    if not any(k in desc for k in
+                               ("/FontFile", "/FontFile2", "/FontFile3")):
+                        embedded = False
+            check(f"pdf_fonts_embedded_{nm}",
+                  has_desc and embedded and not type3, f"{sorted(base_names)}")
+            check(f"pdf_fonts_arial_{nm}",
+                  bool(base_names) and all("Arial" in x for x in base_names),
+                  f"{sorted(base_names)}")
 
     report["n_checks"] = len(report["checks"])
     report["n_failures"] = len(report["failures"])

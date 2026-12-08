@@ -5296,11 +5296,6 @@
    "detail": "40.722487666666666 != 40.722487666666666"
   },
   {
-   "check": "main_comm_endpoint_cifar10_direct_upload_no_base",
-   "ok": true,
-   "detail": "121.004222 != 121.004222"
-  },
-  {
    "check": "main_comm_endpoint_cifar10_direct_upload_base",
    "ok": true,
    "detail": "151.247437 != 151.247437"
@@ -5319,11 +5314,6 @@
    "check": "main_comm_endpoint_cifar100_kip",
    "ok": true,
    "detail": "40.722489333333336 != 40.722489333333336"
-  },
-  {
-   "check": "main_comm_endpoint_cifar100_direct_upload_no_base",
-   "ok": true,
-   "detail": "121.001216 != 121.001216"
   },
   {
    "check": "main_comm_endpoint_cifar100_direct_upload_base",
@@ -59456,36 +59446,6 @@
    "detail": "40.722494 != 40.722494"
   },
   {
-   "check": "fig4_endpoint_cifar10_direct_upload_no_base_42",
-   "ok": true,
-   "detail": "121.004222 != 121.004222"
-  },
-  {
-   "check": "fig4_endpoint_cifar10_direct_upload_no_base_43",
-   "ok": true,
-   "detail": "121.004222 != 121.004222"
-  },
-  {
-   "check": "fig4_endpoint_cifar10_direct_upload_no_base_44",
-   "ok": true,
-   "detail": "121.004222 != 121.004222"
-  },
-  {
-   "check": "fig4_endpoint_cifar100_direct_upload_no_base_42",
-   "ok": true,
-   "detail": "121.001216 != 121.001216"
-  },
-  {
-   "check": "fig4_endpoint_cifar100_direct_upload_no_base_43",
-   "ok": true,
-   "detail": "121.001216 != 121.001216"
-  },
-  {
-   "check": "fig4_endpoint_cifar100_direct_upload_no_base_44",
-   "ok": true,
-   "detail": "121.001216 != 121.001216"
-  },
-  {
    "check": "fig4_endpoint_cifar10_direct_upload_base_42",
    "ok": true,
    "detail": "151.247437 != 151.247437"
@@ -59514,9 +59474,149 @@
    "check": "fig4_endpoint_cifar100_direct_upload_base_44",
    "ok": true,
    "detail": "151.247275 != 151.247275"
+  },
+  {
+   "check": "pdf_exists_fig1_main_online_accuracy",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "pdf_width_fig1_main_online_accuracy",
+   "ok": true,
+   "detail": "7.160 in"
+  },
+  {
+   "check": "pdf_fonts_embedded_fig1_main_online_accuracy",
+   "ok": true,
+   "detail": "['/GOFYPY+ArialMT']"
+  },
+  {
+   "check": "pdf_fonts_arial_fig1_main_online_accuracy",
+   "ok": true,
+   "detail": "['/GOFYPY+ArialMT']"
+  },
+  {
+   "check": "pdf_exists_fig2_ablation_curves",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "pdf_width_fig2_ablation_curves",
+   "ok": true,
+   "detail": "7.160 in"
+  },
+  {
+   "check": "pdf_fonts_embedded_fig2_ablation_curves",
+   "ok": true,
+   "detail": "['/GOFYPY+ArialMT']"
+  },
+  {
+   "check": "pdf_fonts_arial_fig2_ablation_curves",
+   "ok": true,
+   "detail": "['/GOFYPY+ArialMT']"
+  },
+  {
+   "check": "pdf_exists_fig3_alignment",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "pdf_width_fig3_alignment",
+   "ok": true,
+   "detail": "7.160 in"
+  },
+  {
+   "check": "pdf_fonts_embedded_fig3_alignment",
+   "ok": true,
+   "detail": "['/GOFYPY+ArialMT']"
+  },
+  {
+   "check": "pdf_fonts_arial_fig3_alignment",
+   "ok": true,
+   "detail": "['/GOFYPY+ArialMT']"
+  },
+  {
+   "check": "pdf_exists_fig4_cumulative_communication",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "pdf_width_fig4_cumulative_communication",
+   "ok": true,
+   "detail": "7.160 in"
+  },
+  {
+   "check": "pdf_fonts_embedded_fig4_cumulative_communication",
+   "ok": true,
+   "detail": "['/GOFYPY+ArialMT']"
+  },
+  {
+   "check": "pdf_fonts_arial_fig4_cumulative_communication",
+   "ok": true,
+   "detail": "['/GOFYPY+ArialMT']"
+  },
+  {
+   "check": "pdf_exists_fig5_staged_compute",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "pdf_width_fig5_staged_compute",
+   "ok": true,
+   "detail": "7.160 in"
+  },
+  {
+   "check": "pdf_fonts_embedded_fig5_staged_compute",
+   "ok": true,
+   "detail": "['/GOFYPY+ArialMT']"
+  },
+  {
+   "check": "pdf_fonts_arial_fig5_staged_compute",
+   "ok": true,
+   "detail": "['/GOFYPY+ArialMT']"
+  },
+  {
+   "check": "pdf_exists_fig6_budget_tradeoff",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "pdf_width_fig6_budget_tradeoff",
+   "ok": true,
+   "detail": "7.160 in"
+  },
+  {
+   "check": "pdf_fonts_embedded_fig6_budget_tradeoff",
+   "ok": true,
+   "detail": "['/GOFYPY+ArialMT']"
+  },
+  {
+   "check": "pdf_fonts_arial_fig6_budget_tradeoff",
+   "ok": true,
+   "detail": "['/GOFYPY+ArialMT']"
+  },
+  {
+   "check": "pdf_exists_fig7_training_generalization",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "pdf_width_fig7_training_generalization",
+   "ok": true,
+   "detail": "7.160 in"
+  },
+  {
+   "check": "pdf_fonts_embedded_fig7_training_generalization",
+   "ok": true,
+   "detail": "['/GOFYPY+ArialMT']"
+  },
+  {
+   "check": "pdf_fonts_arial_fig7_training_generalization",
+   "ok": true,
+   "detail": "['/GOFYPY+ArialMT']"
   }
  ],
  "failures": [],
- "n_checks": 11903,
+ "n_checks": 11923,
  "n_failures": 0
 }

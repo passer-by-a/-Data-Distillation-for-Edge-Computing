@@ -36,11 +36,11 @@ TAGS = {
 }
 
 LABELS = {
-    "dm_multi": "VAE + DM-Multi",
-    "exstream": "VAE + ExStream",
-    "kip": "VAE + KIP",
-    "direct_upload_no_base": "Direct upload (no Base)",
-    "direct_upload_base": "Direct upload + Base",
+    "dm_multi": "DM-Multi",
+    "exstream": "ExStream",
+    "kip": "KIP",
+    "direct_upload_no_base": "Direct",
+    "direct_upload_base": "Direct + Base",
     "full": "full",
     "frozen_encoder": "frozen_encoder",
     "no_alignment": "no_alignment",

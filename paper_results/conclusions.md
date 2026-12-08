@@ -3,7 +3,7 @@
 范围：CIFAR-10 / CIFAR-100，IID，80 轮，3 seeds（42/43/44），
 均值 ± 样本标准差（ddof=1）。所有数字来自 `main/`、`ablations/`、
 `budgets/`、`resources/`、`alignment/` 与 `figures/` 的逐 seed 记录；
-`verify_consistency.py` 的 11,903 项严格核查全部通过（数据流唯一、
+`verify_consistency.py` 的 11,923 项严格核查全部通过（数据流唯一、
 seeds/轮次完整、编码器指纹全轮集合、ExStream 逐轮计数、Base/stream/
 val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
 绘图只读 `raw_runs`，不需要 checkpoint 或 GPU。
@@ -29,12 +29,10 @@ val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
 | C10 | DM-Multi | 77.03±0.42 | 79.31±1.34 | 79.34±1.37 | 1.42±0.18 | 40.72 MB |
 | C10 | ExStream | 76.86±0.29 | **80.22±0.15** | **80.25±0.12** | **1.03±0.04** | 40.72 MB |
 | C10 | KIP | **77.34±0.35** | 79.56±0.53 | 79.40±0.55 | 2.33±0.20 | 40.72 MB |
-| C10 | Direct, no Base | 61.47±0.03 | 70.29±1.51 | 70.37±1.40 | 1.01±0.07 | 121.00 MB |
 | C10 | Direct + Base | 70.38±0.11 | 74.25±1.59 | 74.26±1.60 | 0.92±0.07 | 151.25 MB |
 | C100 | DM-Multi | 33.83±0.36 | 37.27±1.05 | 37.01±1.13 | 5.48±0.19 | 40.72 MB |
 | C100 | ExStream | **35.22±0.28** | **39.62±0.82** | **39.07±0.87** | 4.37±0.12 | 40.72 MB |
 | C100 | KIP | 31.48±0.04 | 34.00±0.55 | 32.79±0.74 | 7.37±0.25 | 40.72 MB |
-| C100 | Direct, no Base | 23.60±0.10 | 32.37±0.89 | 31.53±0.73 | 2.80±0.07 | 121.00 MB |
 | C100 | Direct + Base | 33.60±0.19 | 38.82±0.77 | 38.22±0.62 | **2.54±0.07** | 151.25 MB |
 
 支持的结论：
@@ -45,15 +43,13 @@ val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
   KIP 在 C100 明显最弱（31.48 online / 34.00 末轮）。
 - 三条 latent 路线的上传量相同（40.72 MB），因此上述差异不是通信预算
   造成的。
-- Direct + Base 相对 Direct 无 Base 明显提升（C10 online +8.91、
-  final +3.96；C100 online +10.00、final +6.45），但仍低于 ExStream：
-  C10 低 5.97 pp，C100 低 0.80 pp，同时上传量高 3.71 倍
-  （151.25 vs 40.72 MB）。
+- Direct + Base 仍低于 ExStream：C10 末轮低 5.97 pp、C100 低 0.80 pp，
+  同时上传量高 3.71 倍（151.25 vs 40.72 MB）。
 - **Direct + Base 在 C100 末轮高于 DM-Multi（38.82 vs 37.27），也高于
   KIP（34.00）**；因此不能笼统声称“latent 路线在所有设置都优于直传”。
   能支持的是：**ExStream 在更低通信下优于直传；DM-Multi/KIP 在 C100 不优于
   直传。**
-- NLL 与 accuracy 不一致：Direct 路线的 NLL 更低（尤其 C100 2.54），
+- NLL 与 accuracy 不一致：Direct + Base 的 NLL 更低（尤其 C100 2.54），
   但 accuracy 更低。NLL 说明校准差异，不能替代 accuracy 结论。
 - 通信口径：表中上传量是 application-message content bytes
   （`theoretical_bytes`，MB=10^6），包含 Base 初始化上传（Direct + Base
@@ -152,14 +148,14 @@ val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
   KIP 1.850，DM-Multi 1.895–1.925）；其中 Base VAE 0.499、在线 VAE 更新
   1.303、在线编码约 0.03、对齐 0.008、代表更新 0.0002–0.083、
   云端训练 <0.001 PFLOPs。主要成本在边缘的 VAE 训练与编码。
-- Direct 无 Base 约 0.989 PFLOPs，Direct + Base 约 1.731 PFLOPs。
-  ExStream 总计算比 Direct + Base 高约 5%（1.821 vs 1.731），
+- Direct + Base 约 1.731 PFLOPs；ExStream 总计算比 Direct + Base 高约 5%
+  （1.821 vs 1.731），
   并不更省计算；不能声称总计算降低。
 - 上传量（application-message content bytes，MB=10^6，含 Base 初始化）：
-  latent 40.72 MB；Direct 无 Base 121.00 MB；Direct + Base 151.25 MB
+  latent 40.72 MB；Direct + Base 151.25 MB
   （含 30.2 MB Base 像素）。latent 约为直传的 27%。
-  features-only 为 40.14 / 120.42 / 150.53 MB；NPZ `file_bytes` 为
-  40.94 / 121.22 / 151.47 MB，分列保存，不把 theoretical 当文件大小。
+  features-only 为 40.14 / 150.53 MB；NPZ `file_bytes` 为
+  40.94 / 151.47 MB，分列保存，不把 theoretical 当文件大小。
 - Fig.5 上排是含 Base 与在线阶段的完整计算；下排是
   **online stages excluding VAE training** 的分解，明确排除在线 VAE
   训练，不称作在线总成本。阶段颜色统一、柱顶标总量；缺数据不画成零。

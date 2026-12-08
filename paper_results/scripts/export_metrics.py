@@ -13,6 +13,8 @@ import _audit
 
 MAIN_ROUTES = ["dm_multi", "exstream", "kip",
                "direct_upload_no_base", "direct_upload_base"]
+# 论文主表/主文图只展示 Direct + Base；无 Base 直传仅保留在历史资源中。
+DISPLAY_ROUTES = ["dm_multi", "exstream", "kip", "direct_upload_base"]
 ABLATIONS = ["full", "frozen_encoder", "no_alignment", "current_only"]
 BUDGETS = [("245", "m245"), ("490", "m490"), ("980", "m980")]
 EXPORT_VERSION = "paper_export_v2"
@@ -263,7 +265,7 @@ def write_manifest(per_run, units):
 def main_table(rows):
     out = []
     for ds in C.DATASETS:
-        for route in MAIN_ROUTES:
+        for route in DISPLAY_ROUTES:
             rr = [r for r in rows if r["dataset"] == ds and
                   r["route_key"] == route and r["kind"] == "main"]
             if not rr:
@@ -363,7 +365,7 @@ def budget_table(rows):
 
 def resource_table(rows):
     out = []
-    routes = MAIN_ROUTES
+    routes = DISPLAY_ROUTES
     for ds in C.DATASETS:
         for route in routes:
             rr = [r for r in rows if r["dataset"] == ds

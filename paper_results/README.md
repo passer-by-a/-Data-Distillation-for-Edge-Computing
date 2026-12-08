@@ -34,7 +34,8 @@ ExStream r0 重复计数修复在 v1 已通过 `exfix` 批次重跑，并进入�
 ## 1. 代码、版本与环境
 
 - 实验执行版本按 run 分列记录在 `manifest.csv`：
-  - 新批次（ExStream `exfix`、消融、预算、Direct 直传）：
+  - 新批次（ExStream `exfix`、消融、预算、Direct + Base 直传；
+    无 Base 直传仅作历史归档）：
     `experiment_version=paper_run_2026-12-07`，基准 commit `6f622bf`，
     dirty 补丁 `patches/experiment_code_6f622bf_to_e696d96.patch`。
   - 历史批次（DM-Multi / KIP 主结果、full、M=490）：
@@ -99,7 +100,7 @@ ExStream r0 重复计数修复在 v1 已通过 `exfix` 批次重跑，并进入�
 |---|---|
 | DM-Multi / KIP 主结果（`hist490ep10_noinit`） | 复用已有 3-seed 结果；标记 `legacy_unknown` |
 | ExStream 主结果 | 重跑为 `hist490ep10_noinit_exfix`：修复空初始化 r0 批次被初始化与常规插入重复计数（旧结果 counts_sum 首轮 980、末轮 39690） |
-| Direct upload 无 Base（旧 `raw_resnet_ep10_noinit`） | 保留；由于旧结果缺逐轮 val，按新 tag `direct_upload_no_base` 重跑 3 seeds，用于主表 |
+| Direct upload 无 Base（旧 `raw_resnet_ep10_noinit`） | 保留为历史资源；数据仍在 `raw_runs/` 与逐 seed 指标中，但不进入主表/主文图 |
 | Direct + Base | 新增 `direct_upload_base`：与 VAE 相同 Base 图像、Base 训练 30 epoch、小 ResNet、随后同一 80 轮增量协议；Base 像素上传单独计入初始化通信 |
 | 机制消融 | 新增 `ablate_frozen` / `ablate_noalign` / `ablate_current`；full 复用 DM-Multi 主结果 |
 | 预算 M=245 / 980 | 新增 `budget245` / `budget980`；M=490 复用主结果 |
@@ -154,7 +155,7 @@ run JSON 不记录逐代表位移；`alignment/current_only_quotas.csv` 保存�
 | `raw_runs/index.csv` | 原始 JSON.gz 的 sha256、字节数、路径 | 全部 |
 | `configs/main/*.yaml` | 主协议配置 | — |
 | `configs/effective/*.json` | 每个 run 的实际完整配置 | 全部 |
-| `main/main_results.*`, `tables/main.csv` | 主表：3 VAE 方法 + 两种 Direct upload；通信为 application-message content bytes | `hist490ep10_noinit`、`hist490ep10_noinit_exfix`、`direct_upload_no_base`、`direct_upload_base` |
+| `main/main_results.*`, `tables/main.csv` | 主表：3 个潜空间方法 + Direct + Base；通信为 application-message content bytes。无 Base 直传仅保留为历史资源，不进入主表 | `hist490ep10_noinit`、`hist490ep10_noinit_exfix`、`direct_upload_base` |
 | `main/rounds_long.csv` | 逐轮长表（dataset/method/variant/seed/round/acc/f1/test_nll/val_acc/encoder_sha1/n_current/n_replay/实际编码数/云端 epoch/step/sample/三种通信字节） | 12 个角色 × 2 数据集 × 3 seeds × 80 轮 |
 | `main/per_seed_metrics.csv` | 逐 seed 指标（含曲线外全部字段、通信分列） | 全部 |
 | `ablations/ablation_results.*` | 4 组消融 + 相对 full 的配对差（C100 current_only 用 qfix） | `ablate_*` + `ablate_current_qfix` + full |
@@ -173,18 +174,24 @@ run JSON 不记录逐代表位移；`alignment/current_only_quotas.csv` 保存�
 | `alignment/anchor_coverage*.csv` | 逐更新轮、逐类锚点覆盖（重放数据流与 replay 种子重建） | full DM-Multi 3 seeds |
 | `alignment/paired_accuracy_diff.csv` | 逐 seed、逐轮 full − no_alignment 准确率差 | full / no_alignment |
 | `alignment/current_only_quotas.csv` | current_only 逐轮配额、与 Full 固定配额/当前类计数的 L1 差、DM-Multi 损失项 | current_only / full |
-| `verification_report.json` | 严格核查：seeds/轮次、指纹全轮集合、ExStream 逐轮计数、索引隔离、字节守恒、长表/审计完整性（当前 11,903 项、0 失败） | 全部 |
+| `verification_report.json` | 严格核查：seeds/轮次、指纹全轮集合、ExStream 逐轮计数、索引隔离、字节守恒、长表/审计完整性、PDF 宽度/字体嵌入（当前 11,923 项、0 失败） | 全部 |
 | `resources/normalization_stats.csv` + `normalization/*.npz` | 实际冻结归一化的 mean/std（由 Base VAE + r0 重建，未参与训练） | 主表 DM-Multi 3 seeds |
 | `figures/fig1_main_online_accuracy.*` | 主实验 round-end test accuracy（DM-Multi / ExStream / KIP / Direct + Base） | 主表 tags |
 | `figures/fig2_ablation_curves.*` | full / frozen / no_alignment / Current-batch representatives（C100 用 qfix） | `ablate_*` + `ablate_current_qfix` + full |
 | `figures/fig3_alignment.*` | held-out feature MSE（Before/After）+ 逐 seed 配对 Accuracy gain；短刻度为 encoder 更新 |
-| `figures/fig4_cumulative_communication.*` | 单面板累计 upload；C10/C100 在显示精度内重合，Base 在 0 轮计入 |
-| `figures/fig5_staged_compute.*` | 4 组 estimated compute（完整 / Online stages excluding VAE training） | 主表 tags |
+| `figures/fig4_cumulative_communication.*` | 单面板累计 upload（Latent upload + Direct + Base）；C10/C100 在显示精度内重合，Direct + Base 在 0 轮含一次 Base 上传 |
+| `figures/fig5_staged_compute.*` | 4 组 estimated compute（完整 / Online stages excluding VAE training）；下排含潜空间三方法零起点放大插图 | 主表 tags |
 | `figures/fig6_budget_tradeoff.*` | DM-Multi 的 M=245/490/980 通信—online acc 权衡（逐 seed 散点） | `budget245/980` + M=490 |
 | `figures/fig7_training_generalization.*` | 每轮最后 epoch 训练 CE + 轮末 test NLL | 主表 tags |
 | `figures/data/*.csv` | 每张图对应的绘图数据（mean/std、逐 seed 点、逐轮值） | 主表 tags |
 | `figures/captions.md` | 七张图的英文图注 | — |
+| `figures/fig7_ieeetran.tex` | Fig.7 的 IEEEtran `figure*` 插入片段（`width=\textwidth`；PDF 7.16 in，不缩放字体） | — |
 | `tables/*.tex` | 可直接复制的 LaTeX（booktabs） | 以上聚合 |
+
+所有图按 7.16 in 双栏宽导出矢量 PDF（300 dpi PNG 仅用于预览），
+统一使用实际安装的 Arial、刻度/图例约 9 pt、坐标与子图标题约 9–10 pt；
+`verify_consistency.py` 检查 PDF 页面宽度、字体嵌入与 Arial 名称，
+缺少字体时绘图脚本直接报错，不回退到其他字体。
 
 ## 5. 成本统计口径
 
@@ -243,7 +250,8 @@ run JSON 不记录逐代表位移；`alignment/current_only_quotas.csv` 保存�
   在 `resource_costs.csv` / `rounds_long.csv` 中分列保存；
   `theoretical_bytes` 不是实际序列化文件大小。
 - MB = 10^6 bytes。主表与 Fig.4 的累计量包含 Base 初始化上传
-  （Direct + Base 的起点即 30.2 MB）；无 Base 路线从 (0,0) 开始。
+  （Direct + Base 在 0 轮已含一次 30.2 MB 的 Base 上传）；Latent upload
+  从 (0,0) 开始。
 - 每条曲线的末端都断言等于对应 run 的 `cumulative_upload_bytes`；
   `verify_consistency.py` 进一步断言主表 `comm_mb` 与逐 seed 累计完全一致。
 - Fig.4 将 CIFAR-10/CIFAR-100 合并为一个面板：两者在当前显示精度

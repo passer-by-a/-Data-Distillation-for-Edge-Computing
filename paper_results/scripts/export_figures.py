@@ -12,17 +12,30 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib import font_manager as fm
+from matplotlib.patches import Rectangle
 
 import _common as C
 import _audit
 
+# 论文图统一使用实际安装的 Arial；找不到时直接报错，禁止静默回退。
+FONT_FAMILY = "Arial"
+FONT_PATH = fm.findfont(
+    fm.FontProperties(family=FONT_FAMILY), fallback_to_default=False)
+if fm.FontProperties(fname=FONT_PATH).get_name() != FONT_FAMILY:
+    raise RuntimeError(
+        f"未找到实际安装的 {FONT_FAMILY}，当前解析到 {FONT_PATH}")
+FIG_WIDTH = 7.16
+
 plt.rcParams.update({
+    "font.family": "sans-serif",
+    "font.sans-serif": [FONT_FAMILY],
     "font.size": 9,
     "axes.titlesize": 9.5,
-    "axes.labelsize": 9,
-    "legend.fontsize": 8,
-    "xtick.labelsize": 8,
-    "ytick.labelsize": 8,
+    "axes.labelsize": 9.5,
+    "legend.fontsize": 9,
+    "xtick.labelsize": 9,
+    "ytick.labelsize": 9,
     "axes.grid": True,
     "grid.alpha": 0.22,
     "grid.linewidth": 0.5,
@@ -40,7 +53,6 @@ STYLE = {
     "dm_multi": dict(color="#0072B2", ls="-", marker="o"),
     "exstream": dict(color="#009E73", ls="--", marker="s"),
     "kip": dict(color="#D55E00", ls="-.", marker="^"),
-    "direct_upload_no_base": dict(color="#4D4D4D", ls=":", marker="v"),
     "direct_upload_base": dict(color="#000000", ls=(0, (5, 1)), marker="D"),
     "full": dict(color="#0072B2", ls="-", marker="o"),
     "frozen_encoder": dict(color="#E69F00", ls="--", marker="s"),
@@ -51,7 +63,6 @@ LABEL = {
     "dm_multi": "DM-Multi",
     "exstream": "ExStream",
     "kip": "KIP",
-    "direct_upload_no_base": "Direct",
     "direct_upload_base": "Direct + Base",
     "full": "Full (DM-Multi)",
     "frozen_encoder": "Frozen encoder",
@@ -88,8 +99,9 @@ def _curves(ds, route, key="acc"):
 def _save(fig, name):
     os.makedirs(os.path.join(C.OUT, "figures"), exist_ok=True)
     base = os.path.join(C.OUT, "figures", name)
-    fig.savefig(base + ".pdf", bbox_inches="tight")
-    fig.savefig(base + ".png", dpi=300, bbox_inches="tight")
+    # 不做 tight bbox 裁剪：输出宽度固定为 FIG_WIDTH，插入 \textwidth 时不缩放字体。
+    fig.savefig(base + ".pdf")
+    fig.savefig(base + ".png", dpi=300)
     plt.close(fig)
     print("figure", base)
 
@@ -132,7 +144,7 @@ def _plot_curve(ax, x, m, s, route, label=None, lw=1.35):
 
 
 def fig_main():
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.0), sharey=False)
+    fig, axes = plt.subplots(1, 2, figsize=(FIG_WIDTH, 3.0), sharey=False)
     routes = ["dm_multi", "exstream", "kip", "direct_upload_base"]
     data_rows = []
     for j, ds in enumerate(C.DATASETS):
@@ -157,14 +169,14 @@ def fig_main():
     axes[0].set_ylabel("Round-end test accuracy (%)")
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=4, frameon=False,
-               bbox_to_anchor=(0.5, -0.02))
-    fig.tight_layout(rect=(0, 0.10, 1, 1))
+               bbox_to_anchor=(0.5, 0.01))
+    fig.tight_layout(rect=(0, 0.15, 1, 1))
     _write_fig_data("fig1_main_online_accuracy", data_rows)
     _save(fig, "fig1_main_online_accuracy")
 
 
 def fig_ablation():
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.0), sharey=False)
+    fig, axes = plt.subplots(1, 2, figsize=(FIG_WIDTH, 3.0), sharey=False)
     routes = ["full", "frozen_encoder", "no_alignment", "current_only"]
     data_rows = []
     for j, ds in enumerate(C.DATASETS):
@@ -188,8 +200,8 @@ def fig_ablation():
     axes[0].set_ylabel("Round-end test accuracy (%)")
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=2, frameon=False,
-               bbox_to_anchor=(0.5, -0.02))
-    fig.tight_layout(rect=(0, 0.16, 1, 1))
+               bbox_to_anchor=(0.5, 0.01))
+    fig.tight_layout(rect=(0, 0.21, 1, 1))
     _write_fig_data("fig2_ablation_curves", data_rows)
     _save(fig, "fig2_ablation_curves")
 
@@ -255,7 +267,7 @@ def _paired_curve(ds):
 
 
 def fig_alignment():
-    fig, axes = plt.subplots(2, 2, figsize=(7.2, 4.8), sharex="col")
+    fig, axes = plt.subplots(2, 2, figsize=(FIG_WIDTH, 4.8), sharex="col")
     data_rows = []
     for j, ds in enumerate(C.DATASETS):
         rounds, b, a = _align_series(ds)
@@ -277,8 +289,9 @@ def fig_alignment():
               max((mb + sb).max(), (ma + sa).max()), floor_zero=True)
         ax.set_title(f"({chr(97 + j)}) {ds.replace('cifar', 'CIFAR-')}")
         ax.set_ylabel("Held-out feature MSE")
+        ax.tick_params(axis="x", labelbottom=False)
         if j == 0:
-            ax.legend(frameon=False, loc="upper right", fontsize=8)
+            ax.legend(frameon=False, loc="upper right", fontsize=9)
         for k, t in enumerate(x):
             data_rows.append({
                 "dataset": ds, "panel": "heldout_mse", "round": int(t),
@@ -302,8 +315,9 @@ def fig_alignment():
                 marker="|", color="#D55E00", ms=5, mew=1.0)
         ax.set_xlim(0, C.NUM_ROUNDS - 1)
         ax.set_xticks([0, 20, 40, 60, 79])
+        ax.tick_params(axis="x", labelbottom=True)
         ax.set_xlabel("Streaming round")
-        ax.set_ylabel("Accuracy gain (pp)", fontsize=9)
+        ax.set_ylabel("Accuracy gain (pp)", fontsize=9.5)
         ax.set_title(f"({chr(99 + j)}) {ds.replace('cifar', 'CIFAR-')}")
         for t in xr:
             data_rows.append({
@@ -349,15 +363,13 @@ def fig_comm():
     """合并两个数据集：在当前显示精度下通信曲线重合。"""
     categories = [
         ("Latent upload", ["dm_multi", "exstream", "kip"],
-         "Latent upload (DM-Multi / ExStream / KIP)", "#0072B2", "-"),
-        ("Raw upload: streaming only", ["direct_upload_no_base"],
-         "Raw upload: streaming only", "#4D4D4D", ":"),
-        ("Raw upload: Base + streaming", ["direct_upload_base"],
-         "Raw upload: Base + streaming", "#000000", (0, (5, 1))),
+         "Latent upload", "#0072B2", "-", "o"),
+        ("Direct + Base", ["direct_upload_base"],
+         "Direct + Base", "#000000", (0, (5, 1)), "D"),
     ]
     data_rows = []
     category_curves = {}
-    for name, routes, _, _, _ in categories:
+    for name, routes, _, _, _, _ in categories:
         per_ds = {}
         for ds in C.DATASETS:
             curves = []
@@ -388,12 +400,13 @@ def fig_comm():
                 f"{name}: C10/C100 通信差 {diff} MB 超过显示精度，不能合并")
         category_curves[name] = per_ds
 
-    fig, ax = plt.subplots(figsize=(7.2, 3.0))
-    for name, routes, label, color, ls in categories:
+    fig, ax = plt.subplots(figsize=(FIG_WIDTH, 3.0))
+    for name, routes, label, color, ls, marker in categories:
         first = True
         for ds in C.DATASETS:
             xs, ys = category_curves[name][ds]
             ax.plot(xs, ys.mean(0), color=color, ls=ls, lw=1.35,
+                    marker=marker, markevery=MARK_EVERY, ms=3.0,
                     label=label if first else None)
             first = False
         # 末端标注：类别内所有 dataset/seed 端点四舍五入到 0.1 MB 一致
@@ -406,16 +419,16 @@ def fig_comm():
             raise ValueError(f"{name}: 末端 MB 在 0.1 MB 精度下不一致")
         ax.annotate(f"{vals.mean():.1f} MB", xy=(80, vals.mean()),
                     xytext=(-4, 6), textcoords="offset points",
-                    ha="right", fontsize=8)
+                    ha="right", fontsize=9)
     ax.set_xlim(0, 80)
     ax.set_xticks([0, 20, 40, 60, 80])
     ax.set_xlabel("Completed streaming rounds")
     ax.set_ylabel("Cumulative upload (MB)")
-    ax.set_ylim(0, 162)
+    ax.set_ylim(0, 170)
     h, l = ax.get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=3, frameon=False,
-               bbox_to_anchor=(0.5, -0.02))
-    fig.tight_layout(rect=(0, 0.10, 1, 1))
+    fig.legend(h, l, loc="lower center", ncol=2, frameon=False,
+               bbox_to_anchor=(0.5, 0.01))
+    fig.tight_layout(rect=(0, 0.15, 1, 1))
     _write_fig_data("fig4_cumulative_communication", data_rows)
     _save(fig, "fig4_cumulative_communication")
 
@@ -435,7 +448,7 @@ GROUP_COLOR = {
 }
 ROUTE_SHORT = {
     "dm_multi": "DM-Multi", "exstream": "ExStream", "kip": "KIP",
-    "direct_upload_no_base": "Direct", "direct_upload_base": "Direct + Base",
+    "direct_upload_base": "Direct + Base",
 }
 
 
@@ -465,7 +478,7 @@ def _stacked_groups(ax, x, data, routes, keys, scope):
         bottom += vals
     for i, v in enumerate(bottom):
         txt = f"{v:.1f}" if v < 100 else f"{v:.0f}"
-        ax.text(x[i], v, txt, ha="center", va="bottom", fontsize=8)
+        ax.text(x[i], v, txt, ha="center", va="bottom", fontsize=9)
     ax.set_xticks(x)
     ax.set_xticklabels([ROUTE_SHORT[r] for r in routes],
                        rotation=18, ha="right")
@@ -474,9 +487,42 @@ def _stacked_groups(ax, x, data, routes, keys, scope):
     return bottom
 
 
+def _latent_zoom(ax, data, routes):
+    """下排插图中放大三个潜空间方法的非 VAE 在线成本。"""
+    x = np.arange(len(routes))
+    # 灰色卡片把刻度标签一起框住，避免插图标签落在主图中显得悬空。
+    card = Rectangle((0.17, 0.455), 0.59, 0.475, transform=ax.transAxes,
+                     facecolor="#F2F2F2", edgecolor="0.45", linewidth=0.8,
+                     zorder=4)
+    ax.add_patch(card)
+    ins = ax.inset_axes([0.22, 0.47, 0.47, 0.40], zorder=5)
+    ins.set_facecolor("none")
+    ins.set_zorder(5)
+    bottom = np.zeros(len(routes))
+    for k in ("B", "C", "D"):
+        vals = np.asarray([
+            data[(r, "online_excl_vae")][k]["mean"] for r in routes])
+        ins.bar(x, vals, 0.62, bottom=bottom, color=GROUP_COLOR[k],
+                edgecolor="white", linewidth=0.4)
+        bottom += vals
+    for i, v in enumerate(bottom):
+        ins.text(x[i], v, f"{v:.1f}", ha="center", va="bottom",
+                 fontsize=9)
+    ins.set_xticks([])
+    ins.tick_params(axis="y", labelsize=9)
+    ins.set_ylim(0, float(bottom.max()) * 1.22)
+    ins.set_title("Latent methods (zoom)", fontsize=9, pad=1)
+    ins.grid(axis="y", alpha=0.22)
+    ins.set_axisbelow(True)
+    for name, s in ins.spines.items():
+        s.set_color("0.65")
+        s.set_linewidth(0.5)
+        if name in ("top", "right"):
+            s.set_visible(False)
+
+
 def fig_compute():
-    routes = ["dm_multi", "exstream", "kip",
-              "direct_upload_no_base", "direct_upload_base"]
+    routes = ["dm_multi", "exstream", "kip", "direct_upload_base"]
     grouped = _load_grouped_compute()
     data_rows = []
     for ds in C.DATASETS:
@@ -514,7 +560,7 @@ def fig_compute():
                         f"Fig.5 {ds}/{route}/{scope}: {ssum} != "
                         f"{got['T']['mean']}")
 
-    fig, axes = plt.subplots(2, 2, figsize=(7.2, 5.6),
+    fig, axes = plt.subplots(2, 2, figsize=(FIG_WIDTH, 5.6),
                              gridspec_kw={"height_ratios": [1.3, 1]})
     x = np.arange(len(routes))
     for j, ds in enumerate(C.DATASETS):
@@ -525,25 +571,26 @@ def fig_compute():
         tot = _stacked_groups(ax, x, data, routes, GROUP_ORDER, "full")
         ax.set_ylabel("Estimated compute (TFLOPs)")
         ax.set_title(f"({chr(97 + j)}) {ds.replace('cifar', 'CIFAR-')}",
-                     fontsize=9)
+                     fontsize=9.5)
         ax.set_ylim(0, float(tot.max()) * 1.16)
         ax = axes[1, j]
         tot2 = _stacked_groups(ax, x, data, routes, ["B", "C", "D"],
                                "online_excl_vae")
+        _latent_zoom(ax, data, ["dm_multi", "exstream", "kip"])
         ax.set_ylabel("Estimated compute (TFLOPs)")
         ax.set_title(f"({chr(99 + j)}) {ds.replace('cifar', 'CIFAR-')}\n"
-                     "Online stages excluding VAE training", fontsize=8.5)
+                     "Online stages excluding VAE training", fontsize=9.5)
         ax.set_ylim(0, float(tot2.max()) * 1.18)
     h, l = axes[0, 0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=4, frameon=False,
-               bbox_to_anchor=(0.5, -0.03))
-    fig.tight_layout(rect=(0, 0.12, 1, 1))
+               bbox_to_anchor=(0.5, 0.012))
+    fig.tight_layout(rect=(0, 0.10, 1, 1))
     _write_fig_data("fig5_staged_compute", data_rows)
     _save(fig, "fig5_staged_compute")
 
 
 def fig_budget():
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.2))
+    fig, axes = plt.subplots(1, 2, figsize=(FIG_WIDTH, 3.2))
     markers = {"245": "o", "490": "s", "980": "^"}
     offsets = {"245": (7, 8), "490": (7, -14), "980": (8, 9)}
     halign = {"245": "left", "490": "left", "980": "left"}
@@ -564,7 +611,7 @@ def fig_budget():
             ax.scatter(xs, ys, s=11, color="#0072B2", alpha=0.65,
                        edgecolors="white", linewidths=0.4, zorder=3)
             ax.annotate(f"M={label}", (xm, ym), textcoords="offset points",
-                        xytext=offsets[label], fontsize=8,
+                        xytext=offsets[label], fontsize=8.5,
                         ha=halign[label])
             for seed, x, y in zip(C.SEEDS, xs, ys):
                 data_rows.append({
@@ -585,7 +632,7 @@ def fig_budget():
                    edgecolors="white", linewidths=0.4, zorder=3)
         ax.annotate("Direct + Base\n(small ResNet)", (xm, ym),
                     textcoords="offset points", xytext=(-8, 10),
-                    ha="right", fontsize=8)
+                    ha="right", fontsize=8.5)
         for seed, x, y in zip(C.SEEDS, xs, ys):
             data_rows.append({
                 "dataset": ds, "method": "Direct + Base",
@@ -601,8 +648,8 @@ def fig_budget():
         ax.grid(alpha=0.22)
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=2, frameon=False,
-               bbox_to_anchor=(0.5, -0.04))
-    fig.tight_layout(rect=(0, 0.18, 1, 1))
+               bbox_to_anchor=(0.5, 0.01))
+    fig.tight_layout(rect=(0, 0.20, 1, 1))
     _write_fig_data("fig6_budget_tradeoff", data_rows)
     _save(fig, "fig6_budget_tradeoff")
 
@@ -639,7 +686,7 @@ def _loss_curves(ds, route):
 
 def fig_training():
     routes = ["dm_multi", "exstream", "kip", "direct_upload_base"]
-    fig, axes = plt.subplots(2, 2, figsize=(7.2, 4.8), sharex="col")
+    fig, axes = plt.subplots(2, 2, figsize=(FIG_WIDTH, 4.8), sharex="col")
     data_rows = []
     x = np.arange(C.NUM_ROUNDS)
     for j, ds in enumerate(C.DATASETS):
@@ -664,15 +711,16 @@ def fig_training():
             _ylim(ax, min(vals), max(vals), floor_zero=True)
             ax.set_xlim(0, C.NUM_ROUNDS - 1)
             ax.set_xticks([0, 20, 40, 60, 79])
-            ax.set_xlabel("Streaming round")
-            ax.set_ylabel("Training CE (last epoch)" if key == "train"
+            if row == 1:
+                ax.set_xlabel("Streaming round")
+            ax.set_ylabel("Training CE" if key == "train"
                           else "Test NLL")
             ax.set_title(f"({chr(97 + row * 2 + j)}) "
                          f"{ds.replace('cifar', 'CIFAR-')}")
     h, l = axes[0, 0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=4, frameon=False,
-               bbox_to_anchor=(0.5, -0.02))
-    fig.tight_layout(rect=(0.02, 0.10, 1, 1))
+               bbox_to_anchor=(0.5, 0.01))
+    fig.tight_layout(rect=(0.02, 0.09, 1, 1))
     _write_fig_data("fig7_training_generalization", data_rows)
     _save(fig, "fig7_training_generalization")
 

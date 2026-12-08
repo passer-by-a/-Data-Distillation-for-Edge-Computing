@@ -1,0 +1,101 @@
+dataset,route,label,stage,n,tflops_mean,tflops_std
+cifar10,dm_multi,VAE + DM-Multi,base_model,3,498.896681472,0.0
+cifar10,dm_multi,VAE + DM-Multi,init_encode,3,0.12414746624,0.0
+cifar10,dm_multi,VAE + DM-Multi,init_rep_build,3,0.0,0.0
+cifar10,dm_multi,VAE + DM-Multi,cloud_init_fit,3,0.0,0.0
+cifar10,dm_multi,VAE + DM-Multi,online_vae_train,3,1303.240310784,0.0
+cifar10,dm_multi,VAE + DM-Multi,online_encode,3,29.80425957376,4.351167857633658e-15
+cifar10,dm_multi,VAE + DM-Multi,alignment,3,8.107917312,0.0
+cifar10,dm_multi,VAE + DM-Multi,rep_update,3,53.69468289024,8.702335715267317e-15
+cifar10,dm_multi,VAE + DM-Multi,online_cloud,3,0.834125824,0.0
+cifar10,dm_multi,VAE + DM-Multi,total,3,1894.70212532224,0.0
+cifar10,exstream,VAE + ExStream,base_model,3,498.896681472,0.0
+cifar10,exstream,VAE + ExStream,init_encode,3,0.12414746624,0.0
+cifar10,exstream,VAE + ExStream,init_rep_build,3,0.0,0.0
+cifar10,exstream,VAE + ExStream,cloud_init_fit,3,0.0,0.0
+cifar10,exstream,VAE + ExStream,online_vae_train,3,1303.240310784,0.0
+cifar10,exstream,VAE + ExStream,online_encode,3,9.9317972992,0.0
+cifar10,exstream,VAE + ExStream,alignment,3,8.107917312,0.0
+cifar10,exstream,VAE + ExStream,rep_update,3,0.194824827709,0.0
+cifar10,exstream,VAE + ExStream,online_cloud,3,0.834125824,0.0
+cifar10,exstream,VAE + ExStream,total,3,1821.329804985149,0.0
+cifar10,kip,VAE + KIP,base_model,3,498.896681472,0.0
+cifar10,kip,VAE + KIP,init_encode,3,0.12414746624,0.0
+cifar10,kip,VAE + KIP,init_rep_build,3,0.0,0.0
+cifar10,kip,VAE + KIP,cloud_init_fit,3,0.0,0.0
+cifar10,kip,VAE + KIP,online_vae_train,3,1303.240310784,0.0
+cifar10,kip,VAE + KIP,online_encode,3,29.80425957376,4.351167857633658e-15
+cifar10,kip,VAE + KIP,alignment,3,8.107917312,0.0
+cifar10,kip,VAE + KIP,rep_update,3,7.670986768293341,1.0877919644084146e-15
+cifar10,kip,VAE + KIP,online_cloud,3,0.834125824,0.0
+cifar10,kip,VAE + KIP,total,3,1848.6784292002933,0.0
+cifar10,direct_upload_no_base,Direct upload (no Base),base_model,3,0.0,0.0
+cifar10,direct_upload_no_base,Direct upload (no Base),init_encode,3,0.0,0.0
+cifar10,direct_upload_no_base,Direct upload (no Base),init_rep_build,3,0.0,0.0
+cifar10,direct_upload_no_base,Direct upload (no Base),cloud_init_fit,3,0.0,0.0
+cifar10,direct_upload_no_base,Direct upload (no Base),online_vae_train,3,0.0,0.0
+cifar10,direct_upload_no_base,Direct upload (no Base),online_encode,3,0.0,0.0
+cifar10,direct_upload_no_base,Direct upload (no Base),alignment,3,0.0,0.0
+cifar10,direct_upload_no_base,Direct upload (no Base),rep_update,3,0.0,0.0
+cifar10,direct_upload_no_base,Direct upload (no Base),online_cloud,3,989.280854016,0.0
+cifar10,direct_upload_no_base,Direct upload (no Base),total,3,989.280854016,0.0
+cifar10,direct_upload_base,Direct upload + Base,base_model,3,741.960640512,1.3923737144427707e-13
+cifar10,direct_upload_base,Direct upload + Base,init_encode,3,0.0,0.0
+cifar10,direct_upload_base,Direct upload + Base,init_rep_build,3,0.0,0.0
+cifar10,direct_upload_base,Direct upload + Base,cloud_init_fit,3,0.0,0.0
+cifar10,direct_upload_base,Direct upload + Base,online_vae_train,3,0.0,0.0
+cifar10,direct_upload_base,Direct upload + Base,online_encode,3,0.0,0.0
+cifar10,direct_upload_base,Direct upload + Base,alignment,3,0.0,0.0
+cifar10,direct_upload_base,Direct upload + Base,rep_update,3,0.0,0.0
+cifar10,direct_upload_base,Direct upload + Base,online_cloud,3,989.280854016,0.0
+cifar10,direct_upload_base,Direct upload + Base,total,3,1731.241494528,0.0
+cifar100,dm_multi,VAE + DM-Multi,base_model,3,498.95775097344,0.0
+cifar100,dm_multi,VAE + DM-Multi,init_encode,3,0.12414746624,0.0
+cifar100,dm_multi,VAE + DM-Multi,init_rep_build,3,6.144e-07,0.0
+cifar100,dm_multi,VAE + DM-Multi,cloud_init_fit,3,0.0,0.0
+cifar100,dm_multi,VAE + DM-Multi,online_vae_train,3,1303.266852864,0.0
+cifar100,dm_multi,VAE + DM-Multi,online_encode,3,29.781963702272,4.351167857633658e-15
+cifar100,dm_multi,VAE + DM-Multi,alignment,3,8.107917312,0.0
+cifar100,dm_multi,VAE + DM-Multi,rep_update,3,83.488803913728,0.0
+cifar100,dm_multi,VAE + DM-Multi,online_cloud,3,0.942505984,0.0
+cifar100,dm_multi,VAE + DM-Multi,total,3,1924.66994283008,0.0
+cifar100,exstream,VAE + ExStream,base_model,3,498.95775097344,0.0
+cifar100,exstream,VAE + ExStream,init_encode,3,0.12414746624,0.0
+cifar100,exstream,VAE + ExStream,init_rep_build,3,6.144e-07,0.0
+cifar100,exstream,VAE + ExStream,cloud_init_fit,3,0.0,0.0
+cifar100,exstream,VAE + ExStream,online_vae_train,3,1303.266852864,0.0
+cifar100,exstream,VAE + ExStream,online_encode,3,9.931543937024,0.0
+cifar100,exstream,VAE + ExStream,alignment,3,8.107917312,0.0
+cifar100,exstream,VAE + ExStream,rep_update,3,0.002364155087,0.0
+cifar100,exstream,VAE + ExStream,online_cloud,3,0.942505984,0.0
+cifar100,exstream,VAE + ExStream,total,3,1821.333083306191,0.0
+cifar100,kip,VAE + KIP,base_model,3,498.95775097344,0.0
+cifar100,kip,VAE + KIP,init_encode,3,0.12414746624,0.0
+cifar100,kip,VAE + KIP,init_rep_build,3,6.144e-07,0.0
+cifar100,kip,VAE + KIP,cloud_init_fit,3,0.0,0.0
+cifar100,kip,VAE + KIP,online_vae_train,3,1303.266852864,0.0
+cifar100,kip,VAE + KIP,online_encode,3,29.781963702272,4.351167857633658e-15
+cifar100,kip,VAE + KIP,alignment,3,8.107917312,0.0
+cifar100,kip,VAE + KIP,rep_update,3,8.531265362293343,0.0
+cifar100,kip,VAE + KIP,online_cloud,3,0.942505984,0.0
+cifar100,kip,VAE + KIP,total,3,1849.7124042786452,0.0
+cifar100,direct_upload_no_base,Direct upload (no Base),base_model,3,0.0,0.0
+cifar100,direct_upload_no_base,Direct upload (no Base),init_encode,3,0.0,0.0
+cifar100,direct_upload_no_base,Direct upload (no Base),init_rep_build,3,0.0,0.0
+cifar100,direct_upload_no_base,Direct upload (no Base),cloud_init_fit,3,0.0,0.0
+cifar100,direct_upload_no_base,Direct upload (no Base),online_vae_train,3,0.0,0.0
+cifar100,direct_upload_no_base,Direct upload (no Base),online_encode,3,0.0,0.0
+cifar100,direct_upload_no_base,Direct upload (no Base),alignment,3,0.0,0.0
+cifar100,direct_upload_no_base,Direct upload (no Base),rep_update,3,0.0,0.0
+cifar100,direct_upload_no_base,Direct upload (no Base),online_cloud,3,989.30980595712,1.3923737144427707e-13
+cifar100,direct_upload_no_base,Direct upload (no Base),total,3,989.30980595712,1.3923737144427707e-13
+cifar100,direct_upload_base,Direct upload + Base,base_model,3,742.07699748864,1.3923737144427707e-13
+cifar100,direct_upload_base,Direct upload + Base,init_encode,3,0.0,0.0
+cifar100,direct_upload_base,Direct upload + Base,init_rep_build,3,0.0,0.0
+cifar100,direct_upload_base,Direct upload + Base,cloud_init_fit,3,0.0,0.0
+cifar100,direct_upload_base,Direct upload + Base,online_vae_train,3,0.0,0.0
+cifar100,direct_upload_base,Direct upload + Base,online_encode,3,0.0,0.0
+cifar100,direct_upload_base,Direct upload + Base,alignment,3,0.0,0.0
+cifar100,direct_upload_base,Direct upload + Base,rep_update,3,0.0,0.0
+cifar100,direct_upload_base,Direct upload + Base,online_cloud,3,989.30980595712,1.3923737144427707e-13
+cifar100,direct_upload_base,Direct upload + Base,total,3,1731.38680344576,0.0

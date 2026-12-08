@@ -24,7 +24,7 @@ CIFAR-100 & Direct upload + Base & 3 & $42.31_{\pm 1.00}$ & $33.60_{\pm 0.19}$ &
 \begin{table}[t]
 \centering
 \small
-\caption{Mechanism ablations for VAE + DM-Multi. Deltas are seed-paired differences against full. current_only denotes Current-batch representatives (it keeps VAE replay and rebuilds the representative set with current-batch class quotas). The CIFAR-100 current_only final round is affected by the pre-fix q>n resampling bug; see manifest.csv known_issue and the rerun scope in README.}
+\caption{Mechanism ablations for VAE + DM-Multi. Deltas are seed-paired differences against full. current_only denotes Current-batch representatives (it keeps VAE replay and rebuilds the representative set with current-batch class quotas). CIFAR-100 current_only uses the q>n-fixed ablate_current_qfix tag; the pre-fix result is archived in current_only_legacy_c100.csv and manifest.csv.}
 \label{tab:ablation}
 \begin{tabular}{lcccccc}
 \toprule
@@ -37,7 +37,7 @@ CIFAR-10 & current_only & 3 & $78.26_{\pm 0.26}$ & $80.95_{\pm 0.71}$ & $1.23_{\
 CIFAR-100 & full & 3 & $33.83_{\pm 0.36}$ & $37.27_{\pm 1.05}$ & $0.00_{\pm 0.00}$ & $0.00_{\pm 0.00}$ \\
 CIFAR-100 & frozen_encoder & 3 & $30.81_{\pm 0.99}$ & $32.64_{\pm 0.96}$ & $-3.02_{\pm 0.64}$ & $-4.63_{\pm 0.91}$ \\
 CIFAR-100 & no_alignment & 3 & $31.48_{\pm 0.45}$ & $34.61_{\pm 0.50}$ & $-2.36_{\pm 0.10}$ & $-2.66_{\pm 0.60}$ \\
-CIFAR-100 & current_only & 3 & $36.92_{\pm 0.21}$ & $41.63_{\pm 0.24}$ & $3.09_{\pm 0.22}$ & $4.36_{\pm 1.29}$ \\
+CIFAR-100 & current_only & 3 & $36.92_{\pm 0.20}$ & $41.70_{\pm 0.33}$ & $3.09_{\pm 0.22}$ & $4.43_{\pm 1.38}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -72,12 +72,12 @@ Dataset & Route & Init TFLOPs & Online TFLOPs & Init MB & Online MB & Base s & E
 \midrule
 CIFAR-10 & VAE + DM-Multi & $499_{\pm 0}$ & $1395.7_{\pm 0.0}$ & $0.0_{\pm 0.0}$ & $40.7_{\pm 0.0}$ & $0_{\pm 0}$ & $190_{\pm 6}$ & $25_{\pm 1}$ & $252_{\pm 6}$ & $1.19_{\pm 0.01}$ \\
 CIFAR-10 & VAE + ExStream & $499_{\pm 0}$ & $1322.3_{\pm 0.0}$ & $0.0_{\pm 0.0}$ & $40.7_{\pm 0.0}$ & $0_{\pm 0}$ & $232_{\pm 4}$ & $138_{\pm 1}$ & $455_{\pm 2}$ & $1.15_{\pm 0.01}$ \\
-CIFAR-10 & VAE + KIP & $499_{\pm 0}$ & $1349.6_{\pm 0.0}$ & $0.0_{\pm 0.0}$ & $40.7_{\pm 0.0}$ & $0_{\pm 0}$ & $198_{\pm 9}$ & $27_{\pm 4}$ & $266_{\pm 17}$ & $1.15_{\pm 0.01}$ \\
+CIFAR-10 & VAE + KIP & $499_{\pm 0}$ & $1349.7_{\pm 0.0}$ & $0.0_{\pm 0.0}$ & $40.7_{\pm 0.0}$ & $0_{\pm 0}$ & $198_{\pm 9}$ & $27_{\pm 4}$ & $266_{\pm 17}$ & $1.15_{\pm 0.01}$ \\
 CIFAR-10 & Direct upload (no Base) & $0_{\pm 0}$ & $989.3_{\pm 0.0}$ & $0.0_{\pm 0.0}$ & $121.0_{\pm 0.0}$ & $0_{\pm 0}$ & $0_{\pm 0}$ & $794_{\pm 45}$ & $875_{\pm 51}$ & $1.29_{\pm 0.00}$ \\
 CIFAR-10 & Direct upload + Base & $742_{\pm 0}$ & $989.3_{\pm 0.0}$ & $30.2_{\pm 0.0}$ & $121.0_{\pm 0.0}$ & $78_{\pm 0}$ & $0_{\pm 0}$ & $847_{\pm 13}$ & $1006_{\pm 0}$ & $1.41_{\pm 0.00}$ \\
 CIFAR-100 & VAE + DM-Multi & $499_{\pm 0}$ & $1425.6_{\pm 0.0}$ & $0.0_{\pm 0.0}$ & $40.7_{\pm 0.0}$ & $0_{\pm 0}$ & $193_{\pm 6}$ & $27_{\pm 1}$ & $269_{\pm 5}$ & $1.18_{\pm 0.01}$ \\
 CIFAR-100 & VAE + ExStream & $499_{\pm 0}$ & $1322.3_{\pm 0.0}$ & $0.0_{\pm 0.0}$ & $40.7_{\pm 0.0}$ & $0_{\pm 0}$ & $221_{\pm 1}$ & $138_{\pm 5}$ & $445_{\pm 6}$ & $1.15_{\pm 0.00}$ \\
-CIFAR-100 & VAE + KIP & $499_{\pm 0}$ & $1350.3_{\pm 0.0}$ & $0.0_{\pm 0.0}$ & $40.7_{\pm 0.0}$ & $0_{\pm 0}$ & $196_{\pm 3}$ & $27_{\pm 1}$ & $266_{\pm 4}$ & $1.17_{\pm 0.01}$ \\
+CIFAR-100 & VAE + KIP & $499_{\pm 0}$ & $1350.6_{\pm 0.0}$ & $0.0_{\pm 0.0}$ & $40.7_{\pm 0.0}$ & $0_{\pm 0}$ & $196_{\pm 3}$ & $27_{\pm 1}$ & $266_{\pm 4}$ & $1.17_{\pm 0.01}$ \\
 CIFAR-100 & Direct upload (no Base) & $0_{\pm 0}$ & $989.3_{\pm 0.0}$ & $0.0_{\pm 0.0}$ & $121.0_{\pm 0.0}$ & $0_{\pm 0}$ & $0_{\pm 0}$ & $841_{\pm 2}$ & $926_{\pm 2}$ & $1.29_{\pm 0.00}$ \\
 CIFAR-100 & Direct upload + Base & $742_{\pm 0}$ & $989.3_{\pm 0.0}$ & $30.2_{\pm 0.0}$ & $121.0_{\pm 0.0}$ & $74_{\pm 9}$ & $0_{\pm 0}$ & $790_{\pm 48}$ & $946_{\pm 58}$ & $1.41_{\pm 0.00}$ \\
 \bottomrule

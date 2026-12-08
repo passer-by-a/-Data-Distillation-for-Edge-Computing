@@ -1309,6 +1309,8 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
                     int(budget) - int(counts.sum())
             gen = torch.Generator().manual_seed(int(seed) + 7919 * (t + 1))
             feats, labs = [], []
+            sel_info = {"n_slots": 0, "n_available": 0, "n_extra": 0,
+                        "n_unique_selected": 0}
             for c, q in enumerate(quotas):
                 if q == 0:
                     continue
@@ -1316,6 +1318,14 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
                 pick = _pick_current_indices(idx, q, gen)
                 feats.append(cur_cls_f[pick.to(cur_cls_f.device)].cpu())
                 labs.append(torch.full((q,), c, dtype=torch.long))
+                sel_info["n_slots"] += int(q)
+                sel_info["n_available"] += int(len(idx))
+                sel_info["n_extra"] += max(0, int(q) - int(len(idx)))
+                sel_info["n_unique_selected"] += int(
+                    torch.unique(pick).numel())
+            sel_info["ok"] = (
+                sel_info["n_slots"] == int(budget)
+                and sel_info["n_unique_selected"] == sel_info["n_available"])
             feats = torch.cat(feats, 0)
             labs = torch.cat(labs, 0)
             memory = RepresentativeMemory(
@@ -1338,6 +1348,7 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
                 memory.features = out["features"]
                 distill_info = {**out["info"],
                                 "target_scope": "current_only",
+                                "selection": sel_info,
                                 "n_target": int(len(cur_cls_y))}
             elif distill == "kip":
                 kd = KIPDistiller(
@@ -1351,6 +1362,7 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
                 memory.features = out["features"]
                 distill_info = {**out["info"],
                                 "target_scope": "current_only",
+                                "selection": sel_info,
                                 "n_target": int(len(cur_cls_y))}
             elif distill == "exstream":
                 quota_labels = torch.cat(
@@ -1364,6 +1376,7 @@ def run_method(cfg, method, seed=None, verbose=True, save=True, resume=False,
                                   round_idx=t)
                 memory.features = res["features"].clone()
                 distill_info = {**res["info"], "mode": "current_only",
+                                "selection": sel_info,
                                 "n_target": int(len(cur_cls_y))}
             elif distill == "gcr":
                 core = GCRCoreset(

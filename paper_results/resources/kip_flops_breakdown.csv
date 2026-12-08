@@ -1,0 +1,3 @@
+dataset,route,n,kip_pre_eval_flops_tflops_mean,kip_pre_eval_flops_tflops_std,kip_step_flops_tflops_mean,kip_step_flops_tflops_std,kip_post_eval_flops_tflops_mean,kip_post_eval_flops_tflops_std,kip_bandwidth_flops_tflops_mean,kip_bandwidth_flops_tflops_std,kip_solve_flops_tflops_mean,kip_solve_flops_tflops_std,steps_total_mean,pre_evals_total,post_evals_total_mean,bandwidth_rows_a_mean,bandwidth_rows_b_mean
+cifar10,kip,3,0.16558281553333334,0.0,7.29995329466666,0.0,0.16558281553333334,0.0,0.03986784256,0.0,0.15494453333333338,0.0,1600.0,80.0,80.0,490.0,496.6000000000001
+cifar100,kip,3,0.18277616877333325,0.0,8.125874284266658,0.0,0.18277616877333325,0.0,0.03983874048,0.0,0.3070718933333332,0.0,1600.0,80.0,80.0,490.0,496.2375

@@ -20,10 +20,29 @@ EXPERIMENT_NEW_VERSION = "paper_run_2026-12-07"
 EXPERIMENT_NEW_COMMIT = "6f622bf"
 EXPERIMENT_NEW_PATCH = (
     "paper_results/patches/experiment_code_6f622bf_to_e696d96.patch")
+EXPERIMENT_QFIX_VERSION = "paper_run_2026-12-08_qfix"
+EXPERIMENT_QFIX_COMMIT = "40ab2de"
+EXPERIMENT_QFIX_PATCH = (
+    "paper_results/patches/current_only_selection_diagnostics.patch")
+EXPERIMENT_PRE_QFIX_VERSION = "paper_run_2026-12-07_pre_qfix"
 LEGACY_ROUTES = {"dm_multi", "kip", "full", "m490"}
 
 
 def _experiment_meta(route):
+    if route == "current_only":
+        return {"experiment_version": EXPERIMENT_QFIX_VERSION,
+                "experiment_commit": EXPERIMENT_QFIX_COMMIT,
+                "experiment_dirty": "true",
+                "experiment_patch": EXPERIMENT_QFIX_PATCH,
+                "experiment_note": "使用修复后的 _pick_current_indices；"
+                                   "selection 诊断不影响训练"}
+    if route == "current_only_legacy":
+        return {"experiment_version": EXPERIMENT_PRE_QFIX_VERSION,
+                "experiment_commit": EXPERIMENT_NEW_COMMIT,
+                "experiment_dirty": "true",
+                "experiment_patch": EXPERIMENT_NEW_PATCH,
+                "experiment_note": "修复前 q>n 选样；仅作旧结果归档，"
+                                   "不进入修正后的消融表/Fig.2"}
     if route in LEGACY_ROUTES:
         return {"experiment_version": "legacy_unknown",
                 "experiment_commit": "",
@@ -144,21 +163,19 @@ def collect_runs(units):
         variants.append(("budget", r, r))
     seen_run_ids = {}
     for ds in C.DATASETS:
-        for kind, route, role in variants:
+        ds_variants = list(variants)
+        if ds == "cifar100":
+            # 旧 q>n 选样结果仅归档，不进入修正后的消融表/Fig.2
+            ds_variants.append(
+                ("legacy", "current_only_legacy", "current_only_legacy"))
+        for kind, route, role in ds_variants:
             for seed in C.SEEDS:
                 o = C.load_run(ds, route, seed)
                 if o is None:
                     raise FileNotFoundError(
                         f"缺少 run: {ds}/{route}/seed{seed}")
                 _audit.validate_run(o, ds, route, seed)
-                path = (C.raw_path(ds, C.TAGS[route], seed)
-                        if route in ("direct_upload_no_base",
-                                     "direct_upload_base")
-                        else C.vae_path(
-                            ds, "dm_multi" if route in (
-                                "full", "frozen_encoder", "no_alignment",
-                                "current_only", "m245", "m490", "m980")
-                            else route, C.TAGS[route], seed))
+                path = C.run_path(ds, route, seed)
                 m = C.run_metrics(o)
                 m["path"] = os.path.relpath(path, C.ROOT)
                 m["route_key"] = route
@@ -180,9 +197,9 @@ def collect_runs(units):
                 m["complete"] = C.is_complete(o)
                 m["known_issue"] = (
                     "C100 current_only r79 used pre-fix q>n resampling; "
-                    "final-round metrics affected; no exact r78 state, "
-                    "full 80-round rerun required for seeds 42/43/44"
-                    if (ds == "cifar100" and route == "current_only")
+                    "archived only; superseded by ablate_current_qfix"
+                    if (ds == "cifar100"
+                        and route == "current_only_legacy")
                     else "")
                 m["export_commit"] = commit
                 m["export_worktree_dirty"] = dirty
@@ -296,10 +313,11 @@ def ablation_table(rows):
                 continue
             seeds = sorted(set(rr) & set(full))
             rec = {"dataset": ds, "group": route, "n": len(rr)}
-            rec["known_issue"] = (
-                "C100 current_only r79 affected by pre-fix q>n resampling; "
-                "full 80-round rerun required"
-                if (ds == "cifar100" and route == "current_only") else "")
+            if route == "current_only" and ds == "cifar10":
+                rec["source_tag"] = C.TAGS["current_only_legacy"]
+            else:
+                rec["source_tag"] = C.TAGS[route]
+            rec["known_issue"] = ""
             for key in ("online_avg", "final_acc", "final_f1", "final_nll"):
                 m, s = _ms([rr[x].get(key) for x in rr])
                 rec[f"{key}_mean"], rec[f"{key}_std"] = m, s
@@ -509,9 +527,9 @@ def write_tex_tables(main, abl, bud, res):
         "Mechanism ablations for VAE + DM-Multi. Deltas are seed-paired "
         "differences against full. current_only denotes Current-batch "
         "representatives (it keeps VAE replay and rebuilds the representative "
-        "set with current-batch class quotas). The CIFAR-100 current_only "
-        "final round is affected by the pre-fix q>n resampling bug; see "
-        "manifest.csv known_issue and the rerun scope in README.",
+        "set with current-batch class quotas). CIFAR-100 current_only uses the "
+        "q>n-fixed ablate_current_qfix tag; the pre-fix result is archived in "
+        "current_only_legacy_c100.csv and manifest.csv.",
         "tab:ablation",
         ["Dataset", "Group", "Seeds", "Online acc.", "Final acc.",
          "$\\Delta$ online", "$\\Delta$ final"], rows))
@@ -639,10 +657,13 @@ def write_flops_audit(rows, details):
                      "includes forward + input backward); use actual "
                      "C×qmax padded rows instead of budget"),
         "exstream": ("actual integer class quotas and logged n_inserted/"
-                     "n_merged; r0 initialization not counted as a regular "
-                     "insertion; KMeans build listed separately"),
-        "kip": ("added closed-form solve and its backward, plus bandwidth "
-                "estimation; torch.flop_counter does not count linalg.solve"),
+                     "n_merged; per-class insert/merge events reconstructed; "
+                     "r0 initialization not counted as a regular insertion; "
+                     "KMeans build listed separately"),
+        "kip": ("pre/post _terms each include linalg.solve; per-step count "
+                "uses actual n_done; bandwidth uses configured cap and "
+                "actual _stride_sample rows; linalg.solve is an analytic "
+                "supplement"),
         "direct_upload_no_base": "raw route has no encoder; pixel operations "
                                  "not counted",
         "direct_upload_base": "raw route has no encoder; pixel operations "
@@ -651,13 +672,14 @@ def write_flops_audit(rows, details):
     rep_cov = {
         "dm_multi": "MLP matmul/input-grad counted; elementwise mean/anchor "
                     "not counted (<0.2%)",
-        "exstream": "per-class insert/merge events reconstructed exactly from "
-                    "integer quotas and stream class counts, reconciled with "
-                    "logged totals; cdist analytic supplement; argmin/exp not "
-                    "counted",
-        "kip": "matmul + analytic LU solve/backward; exp/median sort not "
-               "counted (<1%); assumes no lstsq fallback (fallback is not "
-               "logged)",
+        "exstream": "FLOPs only for cdist matrix multiply, square and "
+                    "weighted-average arithmetic; data copies, index/gather "
+                    "and argmin comparisons tracked separately, not counted "
+                    "as FLOPs",
+        "kip": "operator-covered matmul (pre/post eval + each step) compared "
+               "separately; linalg.solve LU/triangular solves listed as "
+               "analytic supplement; exp/median sort not counted; assumes no "
+               "lstsq fallback (not logged)",
         "direct_upload_no_base": "ResNet conv/matmul counted",
         "direct_upload_base": "ResNet conv/matmul counted",
     }
@@ -749,12 +771,124 @@ def write_flops_details(details):
             "dm_qmax_max": int(max(qmax)) if qmax else None,
             "exstream_inserted_total": int(sum(ins)) if ins else None,
             "exstream_merged_total": int(sum(mer)) if mer else None,
+            "exstream_insert_copy_elems": d.get(
+                "exstream_insert_copy_elems"),
+            "exstream_insert_index_ops": d.get(
+                "exstream_insert_index_ops"),
+            "exstream_merge_compare_ops": d.get(
+                "exstream_merge_compare_ops"),
+            "exstream_merge_tflops": (
+                d["exstream_merge_flops"] / 1e12
+                if "exstream_merge_flops" in d else None),
             "kip_support_mean": float(np.mean(sup)) if sup else None,
             "kip_target_max": int(max(tgt)) if tgt else None,
             "kip_steps_total": int(sum(stp)) if stp else None,
+            "kip_pre_eval_tflops": (
+                d["kip_pre_eval_flops"] / 1e12
+                if "kip_pre_eval_flops" in d else None),
+            "kip_step_tflops": (
+                d["kip_step_flops"] / 1e12
+                if "kip_step_flops" in d else None),
+            "kip_post_eval_tflops": (
+                d["kip_post_eval_flops"] / 1e12
+                if "kip_post_eval_flops" in d else None),
+            "kip_bandwidth_tflops": (
+                d["kip_bandwidth_flops"] / 1e12
+                if "kip_bandwidth_flops" in d else None),
+            "kip_solve_tflops": (
+                d["kip_solve_flops"] / 1e12
+                if "kip_solve_flops" in d else None),
+            "kip_bandwidth_rows_a_mean": (
+                float(np.mean(d["kip_bw_rows_a"]))
+                if d.get("kip_bw_rows_a") else None),
+            "kip_bandwidth_rows_b_mean": (
+                float(np.mean(d["kip_bw_rows_b"]))
+                if d.get("kip_bw_rows_b") else None),
         })
         out.append(rec)
     path = os.path.join(C.OUT, "resources", "flops_details.csv")
+    _write_csv(path, out)
+    return out
+
+
+def write_flops_stages(rows):
+    """Fig.5 专用：按 dataset/route/stage 聚合的审计后 TFLOPs。"""
+    out = []
+    for ds in C.DATASETS:
+        for route in MAIN_ROUTES:
+            rr = [r for r in rows if r["dataset"] == ds
+                  and r["route_key"] == route and r["kind"] == "main"]
+            if len(rr) != 3:
+                raise ValueError(f"{ds}/{route}: 需要 3 个 seed，实际 {len(rr)}")
+            for stage in F.STAGES + ("total",):
+                m, s = C.mean_std([r[f"flops_{stage}_t"] for r in rr])
+                out.append({
+                    "dataset": ds, "route": route,
+                    "label": C.LABELS[route],
+                    "stage": stage, "n": len(rr),
+                    "tflops_mean": m, "tflops_std": s,
+                })
+    path = os.path.join(C.OUT, "resources", "flops_stages.csv")
+    _write_csv(path, out)
+    return out
+
+
+def write_kip_breakdown(details):
+    """KIP 的 pre-eval / per-step / post-eval / bandwidth / solve 分项。"""
+    out = []
+    for ds in C.DATASETS:
+        dd = [d for d in details if d["kind"] == "main"
+              and d.get("route") == "kip" and d.get("dataset") == ds]
+        if len(dd) != 3:
+            raise ValueError(f"{ds}/kip: 需要 3 个 seed，实际 {len(dd)}")
+        rec = {"dataset": ds, "route": "kip", "n": len(dd)}
+        for key in ("kip_pre_eval_flops", "kip_step_flops",
+                    "kip_post_eval_flops", "kip_bandwidth_flops",
+                    "kip_solve_flops"):
+            m, s = C.mean_std([d[key] for d in dd])
+            rec[f"{key}_tflops_mean"] = m / 1e12
+            rec[f"{key}_tflops_std"] = s / 1e12
+        rec["steps_total_mean"] = float(np.mean(
+            [sum(d.get("kip_steps") or []) for d in dd]))
+        rec["pre_evals_total"] = float(len(dd[0].get("kip_steps") or []))
+        rec["post_evals_total_mean"] = float(np.mean([
+            sum(1 for x in (d.get("kip_steps") or []) if x > 0)
+            for d in dd]))
+        rec["bandwidth_rows_a_mean"] = float(np.mean(
+            [np.mean(d.get("kip_bw_rows_a") or [0]) for d in dd]))
+        rec["bandwidth_rows_b_mean"] = float(np.mean(
+            [np.mean(d.get("kip_bw_rows_b") or [0]) for d in dd]))
+        out.append(rec)
+    path = os.path.join(C.OUT, "resources", "kip_flops_breakdown.csv")
+    _write_csv(path, out)
+    return out
+
+
+def write_exstream_breakdown(details):
+    """ExStream 内存/索引/比较操作与浮点算术分列（不把拷贝算 FLOPs）。"""
+    out = []
+    for ds in C.DATASETS:
+        dd = [d for d in details if d["kind"] == "main"
+              and d.get("route") == "exstream" and d.get("dataset") == ds]
+        if len(dd) != 3:
+            raise ValueError(f"{ds}/exstream: 需要 3 个 seed，实际 {len(dd)}")
+        for d in sorted(dd, key=lambda x: x["seed"]):
+            out.append({
+                "dataset": ds, "seed": d["seed"],
+                "inserted_total": int(sum(d.get("exstream_inserted") or [])),
+                "merged_total": int(sum(d.get("exstream_merged") or [])),
+                "insert_copy_elems": int(
+                    d.get("exstream_insert_copy_elems", 0)),
+                "insert_index_ops": int(
+                    d.get("exstream_insert_index_ops", 0)),
+                "merge_compare_ops": int(
+                    d.get("exstream_merge_compare_ops", 0)),
+                "insert_flops": 0.0,
+                "merge_tflops": (
+                    d.get("exstream_merge_flops", 0.0) / 1e12),
+                "note": "copy/index/compare are not FLOPs",
+            })
+    path = os.path.join(C.OUT, "resources", "exstream_memory_ops.csv")
     _write_csv(path, out)
     return out
 
@@ -764,6 +898,30 @@ def write_flops_validation():
     path = os.path.join(C.OUT, "resources", "flops_validation.csv")
     _write_csv(path, rows)
     return rows
+
+
+def write_legacy_current_only(rows):
+    """归档旧 C100 current_only（q>n 修复前）的逐 seed 结果与来源。"""
+    rr = [r for r in rows if r["kind"] == "legacy"
+          and r["route_key"] == "current_only_legacy"]
+    if len(rr) != 3:
+        raise ValueError(f"旧 C100 current_only 需要 3 个 seed，实际 {len(rr)}")
+    out = []
+    for r in sorted(rr, key=lambda x: x["seed"]):
+        out.append({
+            "dataset": r["dataset"], "seed": r["seed"],
+            "online_avg": r["online_avg"], "final_acc": r["final_acc"],
+            "final_f1": r["final_f1"], "final_nll": r["final_nll"],
+            "source_tag": C.TAGS["current_only_legacy"],
+            "experiment_version": r["experiment_version"],
+            "path": r["path"],
+            "known_issue": r["known_issue"],
+        })
+    _write_csv(os.path.join(C.OUT, "ablations",
+                            "current_only_legacy_c100.csv"), out)
+    _write_json(os.path.join(C.OUT, "ablations",
+                             "current_only_legacy_c100.json"), out)
+    return out
 
 
 def current_only_quota_table(objs):
@@ -786,6 +944,7 @@ def current_only_quota_table(objs):
                     raise ValueError(f"{ds}/current_only r{t}: 配额长度不一致")
                 cc = [int(x) for x in counts[t]]
                 di = r.get("distill") or {}
+                sel = di.get("selection") or {}
                 pc = di.get("per_class") or []
                 loss = float(np.mean([x["loss"] for x in pc])) if pc else None
                 mean_t = (float(np.mean([x["mean"] for x in pc]))
@@ -805,7 +964,15 @@ def current_only_quota_table(objs):
                     "distill_loss_mean": loss,
                     "distill_mean_term": mean_t,
                     "distill_anchor_term": anchor_t,
-                    "known_issue": ("q>n resampling at r79"
+                    "selection_n_available": sel.get("n_available"),
+                    "selection_n_slots": sel.get("n_slots"),
+                    "selection_n_extra": sel.get("n_extra"),
+                    "selection_n_unique": sel.get("n_unique_selected"),
+                    "selection_ok": sel.get("ok"),
+                    "source_tag": (
+                        C.TAGS["current_only_legacy"]
+                        if ds == "cifar10" else C.TAGS["current_only"]),
+                    "known_issue": ("q>n; fixed selection"
                                     if ds == "cifar100" and t == 79 else ""),
                 })
     path = os.path.join(C.OUT, "alignment", "current_only_quotas.csv")
@@ -827,6 +994,7 @@ def main():
     _write_csv(os.path.join(C.OUT, "ablations", "ablation_results.csv"),
                _flatten(abl))
     _write_json(os.path.join(C.OUT, "ablations", "ablation_results.json"), abl)
+    write_legacy_current_only(rows)
     _write_csv(os.path.join(C.OUT, "budgets", "budget_results.csv"),
                _flatten(bud))
     _write_json(os.path.join(C.OUT, "budgets", "budget_results.json"), bud)
@@ -872,6 +1040,9 @@ def main():
                per_run_res)
     write_flops_audit(rows, details)
     write_flops_details(details)
+    write_kip_breakdown(details)
+    write_exstream_breakdown(details)
+    write_flops_stages(rows)
     write_flops_validation()
     diag, diffs, asum = alignment_tables(objs)
     _write_csv(os.path.join(C.OUT, "alignment",

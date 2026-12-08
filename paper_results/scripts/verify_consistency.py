@@ -27,7 +27,7 @@ VARIANTS = ["dm_multi", "exstream", "kip",
             "full", "frozen_encoder", "no_alignment", "current_only",
             "m245", "m490", "m980"]
 SHARED_VAE = ["dm_multi", "exstream", "kip", "full", "no_alignment",
-              "current_only", "m245", "m490", "m980"]
+              "current_only", "current_only_legacy", "m245", "m490", "m980"]
 
 
 def _hashes(o):
@@ -103,7 +103,10 @@ def main():
     objects = {}
     for ds in C.DATASETS:
         ia = index[ds]
-        for route in VARIANTS:
+        ds_variants = list(VARIANTS)
+        if ds == "cifar100":
+            ds_variants.append("current_only_legacy")
+        for route in ds_variants:
             found = []
             for seed in C.SEEDS:
                 o = C.load_run(ds, route, seed)
@@ -177,6 +180,31 @@ def main():
                     bad.append((int(r["round"]), got, seen))
             check(f"exstream_counts_each_round_{ds}_{seed}", not bad,
                   f"bad={bad[:3]}")
+
+    # 3b) 修复后的 C100 current_only：q>n 保留全部原始索引
+    for seed in C.SEEDS:
+        o = objects.get(("cifar100", "current_only", seed))
+        if o is None:
+            check(f"qfix_run_exists_{seed}", False)
+            continue
+        bad = []
+        for r in [x for x in o["rounds"] if int(x["round"]) >= 0]:
+            di = r.get("distill") or {}
+            sel = di.get("selection") or {}
+            n = int(r["n_current"])
+            q = int(sel.get("n_slots", -1))
+            if not sel:
+                bad.append((int(r["round"]), "no_selection"))
+                continue
+            ok = (sel.get("ok") is True
+                  and q == 490
+                  and int(sel.get("n_available", -1)) == n
+                  and int(sel.get("n_unique_selected", -1)) == n
+                  and int(sel.get("n_extra", -1)) == max(0, q - n))
+            if not ok:
+                bad.append((int(r["round"]), sel))
+        check(f"qfix_selection_each_round_{seed}", not bad,
+              f"bad={bad[:2]}")
 
     # 4) 通信字节守恒、features/file 分列
     for (ds, route, seed), o in objects.items():
@@ -260,7 +288,7 @@ def main():
     if os.path.exists(manifest_path):
         with open(manifest_path, newline="", encoding="utf-8") as f:
             man = list(csv.DictReader(f))
-        check("manifest_rows", len(man) == 60, str(len(man)))
+        check("manifest_rows", len(man) == 63, str(len(man)))
         check("manifest_status", all(r["status"] == "complete" for r in man))
         for r in man:
             check(f"manifest_raw_path_{r['run_id']}",
@@ -270,9 +298,17 @@ def main():
             check(f"manifest_version_{r['run_id']}",
                   r["experiment_version"] != ""
                   and r["export_version"] == "paper_export_v2")
-            if r["dataset"] == "cifar100" and r["variant"] == "current_only":
-                check(f"known_issue_manifest_{r['seed']}",
+            if (r["dataset"] == "cifar100"
+                    and r["variant"] == "current_only_legacy"):
+                check(f"legacy_issue_manifest_{r['seed']}",
                       bool(r.get("known_issue")), r.get("known_issue"))
+            if (r["dataset"] == "cifar100"
+                    and r["variant"] == "current_only"):
+                check(f"qfix_tag_manifest_{r['seed']}",
+                      "ablate_current_qfix" in r["result_path"],
+                      r["result_path"])
+                check(f"qfix_no_issue_manifest_{r['seed']}",
+                      not r.get("known_issue"), r.get("known_issue"))
     else:
         check("manifest_exists", False)
 
@@ -281,7 +317,9 @@ def main():
     if os.path.exists(long_path):
         with open(long_path, newline="", encoding="utf-8") as f:
             lr = list(csv.DictReader(f))
-        expected = len(VARIANTS) * len(C.DATASETS) * len(C.SEEDS) * 80
+        expected_groups = (len(VARIANTS) * len(C.DATASETS)
+                           * len(C.SEEDS) + len(C.SEEDS))
+        expected = expected_groups * 80
         check("rounds_long_rows", len(lr) == expected,
               f"{len(lr)} != {expected}")
         required = ["dataset", "method", "variant", "seed", "round", "acc",
@@ -300,8 +338,7 @@ def main():
         for r in lr:
             key = (r["dataset"], r["variant"], int(r["seed"]))
             groups.setdefault(key, []).append(r)
-        check("rounds_long_groups", len(groups) ==
-              len(VARIANTS) * len(C.DATASETS) * len(C.SEEDS),
+        check("rounds_long_groups", len(groups) == expected_groups,
               str(len(groups)))
         for key, rs in groups.items():
             rounds = sorted(int(x["round"]) for x in rs)
@@ -335,7 +372,7 @@ def main():
         import hashlib
         with open(idx_path, newline="", encoding="utf-8") as f:
             idx = list(csv.DictReader(f))
-        check("raw_index_rows", len(idx) == 60, str(len(idx)))
+        check("raw_index_rows", len(idx) == 63, str(len(idx)))
         check("raw_index_unique", len({r["run_id"] for r in idx}) == len(idx))
         if os.path.exists(manifest_path):
             check("raw_index_matches_manifest",
@@ -394,13 +431,64 @@ def main():
             fv = list(csv.DictReader(f))
         check("flops_validation_rows", len(fv) == 4, str(len(fv)))
         for r in fv:
-            if r["relative_error"] == "":
+            if r["relative_error_covered"] == "":
                 continue
-            check(f"flops_validation_rel_{r['operator']}",
-                  float(r["relative_error"]) < 0.05,
-                  r["relative_error"])
+            check(f"flops_validation_covered_{r['operator']}",
+                  float(r["relative_error_covered"]) < 0.05,
+                  r["relative_error_covered"])
+        kip = [r for r in fv if r["operator"] == "kip_step_fwd_bwd"]
+        check("flops_validation_kip_supplement",
+              bool(kip) and float(kip[0]["analytic_supplement_flops"]) > 0,
+              str(kip))
+        cd = [r for r in fv if r["operator"] == "exstream_class_merge_cdist"]
+        check("flops_validation_cdist_supplement",
+              bool(cd) and float(cd[0]["analytic_supplement_flops"]) > 0)
     else:
         check("flops_validation_exists", False)
+
+    # 9b) KIP 分项与 ExStream 内存操作分列
+    kip_path = os.path.join(C.OUT, "resources", "kip_flops_breakdown.csv")
+    if os.path.exists(kip_path):
+        with open(kip_path, newline="", encoding="utf-8") as f:
+            kb = list(csv.DictReader(f))
+        check("kip_breakdown_rows", len(kb) == 2, str(len(kb)))
+        for r in kb:
+            for k in ("pre_eval", "step", "post_eval", "bandwidth", "solve"):
+                check(f"kip_breakdown_{r['dataset']}_{k}",
+                      float(r[f"kip_{k}_flops_tflops_mean"]) >= 0)
+            check(f"kip_breakdown_steps_{r['dataset']}",
+                  float(r["steps_total_mean"]) == 1600,
+                  r["steps_total_mean"])
+    else:
+        check("kip_breakdown_exists", False)
+    ex_path = os.path.join(C.OUT, "resources", "exstream_memory_ops.csv")
+    if os.path.exists(ex_path):
+        with open(ex_path, newline="", encoding="utf-8") as f:
+            ex = list(csv.DictReader(f))
+        check("exstream_memory_rows", len(ex) == 6, str(len(ex)))
+        check("exstream_memory_no_copy_flops",
+              all(float(r["insert_flops"]) == 0.0 for r in ex))
+        check("exstream_merge_flops_nonneg",
+              all(float(r["merge_tflops"]) >= 0 for r in ex))
+    else:
+        check("exstream_memory_exists", False)
+
+    # 10) 绘图只读审计后 CSV：不重新测量 FLOPs、不加载 CIFAR
+    stages_path = os.path.join(C.OUT, "resources", "flops_stages.csv")
+    if os.path.exists(stages_path):
+        with open(stages_path, newline="", encoding="utf-8") as f:
+            fs = list(csv.DictReader(f))
+        check("flops_stages_rows", len(fs) == 100, str(len(fs)))
+        check("flops_stages_positive",
+              all(float(r["tflops_mean"]) >= 0 for r in fs))
+    else:
+        check("flops_stages_exists", False)
+    fig_src = open(os.path.join(C.OUT, "scripts", "export_figures.py"),
+                   encoding="utf-8").read()
+    check("figures_no_flops_import", "import _flops" not in fig_src)
+    check("figures_no_measure_units", "measure_units" not in fig_src)
+    check("figures_no_stream_facts", "stream_facts" not in fig_src)
+    check("figures_no_causalstream", "CausalStream" not in fig_src)
 
     report["n_checks"] = len(report["checks"])
     report["n_failures"] = len(report["failures"])

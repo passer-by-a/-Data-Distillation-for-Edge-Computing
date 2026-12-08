@@ -26,7 +26,9 @@ TAGS = {
     "full": "hist490ep10_noinit",
     "frozen_encoder": "ablate_frozen",
     "no_alignment": "ablate_noalign",
-    "current_only": "ablate_current",
+    # 修复 q>n 选样后的 CIFAR-100 重跑；CIFAR-10 不受影响，仍用旧 tag
+    "current_only": "ablate_current_qfix",
+    "current_only_legacy": "ablate_current",
     # 预算
     "m245": "budget245",
     "m490": "hist490ep10_noinit",
@@ -43,6 +45,7 @@ LABELS = {
     "frozen_encoder": "frozen_encoder",
     "no_alignment": "no_alignment",
     "current_only": "current_only",
+    "current_only_legacy": "current_only_legacy",
 }
 
 
@@ -66,14 +69,23 @@ def load_json(path):
         return json.load(f)
 
 
-def load_run(ds, route, seed):
-    tag = TAGS[route]
+def run_path(ds, route, seed):
+    if route == "current_only_legacy" or (
+            route == "current_only" and ds == "cifar10"):
+        # CIFAR-10 当前批次每轮恰好 490 个样本，q>n 不触发；沿用旧 tag。
+        tag = TAGS["current_only_legacy"]
+    else:
+        tag = TAGS[route]
     if route in ("direct_upload_no_base", "direct_upload_base"):
-        return load_json(raw_path(ds, tag, seed))
+        return raw_path(ds, tag, seed)
     method = "dm_multi" if route in (
         "full", "frozen_encoder", "no_alignment", "current_only",
-        "m245", "m490", "m980") else route
-    return load_json(vae_path(ds, method, tag, seed))
+        "current_only_legacy", "m245", "m490", "m980") else route
+    return vae_path(ds, method, tag, seed)
+
+
+def load_run(ds, route, seed):
+    return load_json(run_path(ds, route, seed))
 
 
 def load_route(ds, route, seeds=SEEDS):

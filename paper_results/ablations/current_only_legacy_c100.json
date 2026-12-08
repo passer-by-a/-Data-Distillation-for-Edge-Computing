@@ -1,0 +1,38 @@
+[
+ {
+  "dataset": "cifar100",
+  "seed": 42,
+  "online_avg": 36.77962504327297,
+  "final_acc": 41.359999775886536,
+  "final_f1": 41.1269480761944,
+  "final_nll": 2.5987978637695313,
+  "source_tag": "ablate_current",
+  "experiment_version": "paper_run_2026-12-07_pre_qfix",
+  "path": "paper_results/raw_runs/cifar100/iid/dm_multi_ablate_current_seed42.json.gz",
+  "known_issue": "C100 current_only r79 used pre-fix q>n resampling; archived only; superseded by ablate_current_qfix"
+ },
+ {
+  "dataset": "cifar100",
+  "seed": 43,
+  "online_avg": 37.15512515977025,
+  "final_acc": 41.679999232292175,
+  "final_f1": 41.17769471622644,
+  "final_nll": 2.6240534118652343,
+  "source_tag": "ablate_current",
+  "experiment_version": "paper_run_2026-12-07_pre_qfix",
+  "path": "paper_results/raw_runs/cifar100/iid/dm_multi_ablate_current_seed43.json.gz",
+  "known_issue": "C100 current_only r79 used pre-fix q>n resampling; archived only; superseded by ablate_current_qfix"
+ },
+ {
+  "dataset": "cifar100",
+  "seed": 44,
+  "online_avg": 36.823499873280525,
+  "final_acc": 41.839998960494995,
+  "final_f1": 41.42009939942318,
+  "final_nll": 2.611322412109375,
+  "source_tag": "ablate_current",
+  "experiment_version": "paper_run_2026-12-07_pre_qfix",
+  "path": "paper_results/raw_runs/cifar100/iid/dm_multi_ablate_current_seed44.json.gz",
+  "known_issue": "C100 current_only r79 used pre-fix q>n resampling; archived only; superseded by ablate_current_qfix"
+ }
+]

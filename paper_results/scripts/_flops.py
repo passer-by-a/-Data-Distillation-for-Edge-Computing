@@ -241,6 +241,39 @@ def _exstream_events(ds, rounds):
     return events
 
 
+def _kip_fwd_covered(ns, nt, dim, ncls):
+    """FlopCounter 覆盖的 KIP forward 矩阵乘。"""
+    return (2.0 * ns * ns * dim + 2.0 * nt * ns * dim
+            + 2.0 * nt * ns * ncls)
+
+
+def _kip_bwd_covered(ns, nt, dim, ncls):
+    """FlopCounter 覆盖的 KIP backward 矩阵乘（不含 solve 反传）。
+
+    包含 dK_ts、dK_ss（正反两个参数）、K_ts^T dPred 与 solve 的
+    dA = -alpha dY^T 外层积；A^{-T} dalpha 的三角求解不被计数器覆盖，
+    放在 solve supplement 中。
+    """
+    return (4.0 * nt * ns * ncls + 2.0 * nt * ns * dim
+            + 4.0 * ns * ns * dim + 2.0 * ns * ns * ncls)
+
+
+def _kip_solve_supplement(ns, ncls):
+    """linalg.solve 的解析补项：LU 分解 + 前向三角求解 + 反传三角求解。"""
+    return ((2.0 / 3.0) * ns ** 3 + 2.0 * ns * ns * ncls
+            + 2.0 * ns * ns * ncls)
+
+
+def _stride_len(n, max_n):
+    """_stride_sample(x, max_n) 的实际输出行数。"""
+    if max_n <= 0:
+        raise ValueError("带宽采样上限必须为正")
+    if n <= max_n:
+        return int(n)
+    step = (int(n) + int(max_n) - 1) // int(max_n)
+    return int(min((int(n) + step - 1) // step, int(max_n)))
+
+
 def flops_vae(o, u, detail=None):
     cfg = o.get("config") or {}
     ds = (o.get("stream") or {}).get("dataset") or cfg["dataset"]
@@ -335,26 +368,46 @@ def flops_vae(o, u, detail=None):
                 detail.setdefault("dm_valid", []).append(valid)
                 detail.setdefault("dm_qmax", []).append(max(quotas))
     elif method == "kip":
+        bw_max = int(cfg["distillation"].get("kip_bandwidth_samples", 512))
         for r in rounds:
             di = r.get("distill") or {}
             ns = int(di.get("n_support", budget))
             nt = int(di.get("n_target", 0))
-            st = int(di.get("steps", 0))
             if nt <= 0:
                 raise ValueError(f"KIP round {r['round']} 缺少 n_target")
-            fwd = (2.0 * ns * ns * dim + 2.0 * nt * ns * dim
-                   + 2.0 * nt * ns * c)
-            solve = ((2.0 / 3.0) * ns ** 3 + 2.0 * ns * ns * c)
-            # 反传：K_ts^T dPred、K_ts 对 p、K_ss 对 p、solve 反传
-            bwd = (2.0 * nt * ns * c + 2.0 * nt * ns * dim
-                   + 4.0 * ns * ns * dim + 3.0 * ns * ns * c)
-            rep += st * (fwd + solve + bwd) + 2.0 * fwd
-            # 带宽估计：每次 update 在最多 512×512 子样本上算一次核矩阵
-            rep += 2.0 * min(ns, 512) * min(nt, 512) * dim
+            if "steps" not in di:
+                raise ValueError(f"KIP round {r['round']} 缺少实际 steps")
+            st = int(di["steps"])          # n_done，可能小于配置步数
+            fwd = _kip_fwd_covered(ns, nt, dim, c)
+            bwd = _kip_bwd_covered(ns, nt, dim, c)
+            sol = _kip_solve_supplement(ns, c)
+            # 优化前 _terms：kernel + solve + 预测，仅前向
+            pre = fwd + sol
+            # 优化后 _terms：仅当 n_done > 0 才再次调用
+            post = (fwd + sol) if st > 0 else 0.0
+            rep += pre + post + st * (fwd + bwd + sol)
+            # 带宽：按配置上限与 _stride_sample 实际输出行数计
+            na = _stride_len(ns, bw_max)
+            nb = _stride_len(nt, bw_max)
+            bw = 2.0 * na * nb * dim
+            rep += bw
             if detail is not None:
                 detail.setdefault("kip_support", []).append(ns)
                 detail.setdefault("kip_target", []).append(nt)
                 detail.setdefault("kip_steps", []).append(st)
+                detail["kip_pre_eval_flops"] = (
+                    detail.get("kip_pre_eval_flops", 0.0) + pre)
+                detail["kip_step_flops"] = (
+                    detail.get("kip_step_flops", 0.0) + st * (fwd + bwd + sol))
+                detail["kip_post_eval_flops"] = (
+                    detail.get("kip_post_eval_flops", 0.0) + post)
+                detail["kip_bandwidth_flops"] = (
+                    detail.get("kip_bandwidth_flops", 0.0) + bw)
+                detail["kip_solve_flops"] = (
+                    detail.get("kip_solve_flops", 0.0)
+                    + (1 + (1 if st > 0 else 0) + st) * sol)
+                detail.setdefault("kip_bw_rows_a", []).append(na)
+                detail.setdefault("kip_bw_rows_b", []).append(nb)
     elif method == "exstream":
         events = _exstream_events(ds, rounds)
         for ev, r in zip(events, rounds):
@@ -363,9 +416,23 @@ def flops_vae(o, u, detail=None):
             per_ins, per_mer, quotas = ev
             for c, qc in enumerate(quotas):
                 qc = float(qc)
-                # 插入：检查空槽 + 拷贝；合并：类内 cdist(q×q) + 加权平均
-                rep += per_ins[c] * (qc * dim + dim)
-                rep += per_mer[c] * (2.0 * qc * qc * dim + qc * dim)
+                # 插入只做索引/比较/内存拷贝，不计 FLOPs；合并的浮点部分：
+                # cdist(q×q) 矩阵乘、平方、以及加权平均的 4·dim 算术。
+                merge = per_mer[c] * (
+                    2.0 * qc * qc * dim + qc * qc + 4.0 * dim)
+                rep += merge
+                if detail is not None:
+                    detail["exstream_insert_copy_elems"] = (
+                        detail.get("exstream_insert_copy_elems", 0)
+                        + per_ins[c] * int(dim))
+                    detail["exstream_insert_index_ops"] = (
+                        detail.get("exstream_insert_index_ops", 0)
+                        + per_ins[c] * int(2 * qc + 1))
+                    detail["exstream_merge_compare_ops"] = (
+                        detail.get("exstream_merge_compare_ops", 0)
+                        + per_mer[c] * int(qc * qc - qc))
+                    detail["exstream_merge_flops"] = (
+                        detail.get("exstream_merge_flops", 0.0) + merge)
             if detail is not None:
                 detail.setdefault("exstream_inserted", []).append(
                     int(sum(per_ins)))
@@ -444,30 +511,18 @@ def flops_raw(o, u, detail=None):
 # ----------------------------------------------------------------------
 # 小规模解析 vs 算子计数
 # ----------------------------------------------------------------------
-def _analytic_kip(ns, nt, dim, ncls, steps, bw=True, extra_forwards=2):
-    fwd = (2.0 * ns * ns * dim + 2.0 * nt * ns * dim
-           + 2.0 * nt * ns * ncls)
-    solve = ((2.0 / 3.0) * ns ** 3 + 2.0 * ns * ns * ncls)
-    bwd = (2.0 * nt * ns * ncls + 2.0 * nt * ns * dim
-           + 4.0 * ns * ns * dim + 3.0 * ns * ns * ncls)
-    total = steps * (fwd + solve + bwd) + extra_forwards * fwd
-    if bw:
-        total += 2.0 * min(ns, 512) * min(nt, 512) * dim
-    return total
-
-
 def small_scale_validation():
     """用固定小形状比较解析式与 FlopCounterMode 实测。
 
-    不运行完整训练；KIP 的 solve 与 ExStream 的 cdist 被算子计数器
-    跳过，行内注明“analytic supplement”。
+    先只比较双方共同覆盖的矩阵乘；solve 等未被计数器覆盖的算子
+    单列为 supplement，不用覆盖范围不同的总值接近作为通过依据。
     """
     from vae_streaming.distillation.kip import _rbf
 
     rows = []
     torch.manual_seed(0)
 
-    # DM：一个优化步（forward + input grad）
+    # DM：一个优化步（forward + input grad）；无解析补项
     dm = RandomMLP(input_dim=64, hidden_dim=128, output_dim=64, seed=0)
     for p in dm.parameters():
         p.requires_grad_(False)
@@ -477,15 +532,20 @@ def small_scale_validation():
         xd.grad = None
         dm(xd).sum().backward()
     measured = _count(dm_step)
-    analytic = 2.0 * 12 * (2.0 * 64 * 128 + 2.0 * 128 * 64)
-    rows.append({"operator": "dm_input_grad_step",
-                 "shape": "rows=12,d=64,h=128",
-                 "measured_flops": measured,
-                 "analytic_flops": analytic,
-                 "relative_error": abs(analytic - measured) / max(measured, 1),
-                 "note": "analytic supplement: bias/ReLU not counted"})
+    covered = 2.0 * 12 * (2.0 * 64 * 128 + 2.0 * 128 * 64)
+    rows.append({
+        "operator": "dm_input_grad_step",
+        "shape": "rows=12,d=64,h=128",
+        "measured_flops": measured,
+        "analytic_covered_flops": covered,
+        "relative_error_covered": abs(covered - measured) / max(measured, 1),
+        "analytic_supplement_flops": 0.0,
+        "analytic_total_flops": covered,
+        "supplement_ops": "",
+        "note": "bias/ReLU not counted",
+    })
 
-    # KIP：一次 forward+backward（不含 solve 的算子计数）
+    # KIP：一次 forward+backward；solve 单列
     ns, nt, dim, ncls = 32, 64, 128, 10
     p = torch.randn(ns, dim, requires_grad=True)
     rf = torch.randn(nt, dim)
@@ -501,18 +561,23 @@ def small_scale_validation():
         torch.nn.functional.mse_loss(_rbf(rf, p, sig) @ alpha, yt).backward()
     p.grad = None
     measured = _count(kip_step)
-    analytic = _analytic_kip(ns, nt, dim, ncls, steps=1, bw=False,
-                             extra_forwards=0)
-    rows.append({"operator": "kip_step_fwd_bwd",
-                 "shape": "support=32,target=64,d=128,C=10",
-                 "measured_flops": measured,
-                 "analytic_flops": analytic,
-                 "relative_error": abs(analytic - measured) / max(measured, 1),
-                 "note": "analytic supplement: linalg.solve counted only "
-                         "in analytic; exp/median not counted"})
+    covered = (_kip_fwd_covered(ns, nt, dim, ncls)
+               + _kip_bwd_covered(ns, nt, dim, ncls))
+    supplement = _kip_solve_supplement(ns, ncls)
+    rows.append({
+        "operator": "kip_step_fwd_bwd",
+        "shape": "support=32,target=64,d=128,C=10",
+        "measured_flops": measured,
+        "analytic_covered_flops": covered,
+        "relative_error_covered": abs(covered - measured) / max(measured, 1),
+        "analytic_supplement_flops": supplement,
+        "analytic_total_flops": covered + supplement,
+        "supplement_ops": "linalg.solve LU + triangular solves "
+                          "(forward and backward)",
+        "note": "exp/median sort not counted",
+    })
 
-    # ExStream：一次类内合并。torch.cdist 不被算子计数器统计，
-    # 因此同时给出 cdist（0）与等价矩阵乘法（可核对）两行。
+    # ExStream：cdist 不被计数器统计；同时给出等价矩阵乘法行
     q, dim = 8, 64
     f = torch.randn(q, dim, requires_grad=True)
 
@@ -521,14 +586,18 @@ def small_scale_validation():
         d2.fill_diagonal_(float("inf"))
         d2.argmin()
     measured = _count(ex_merge_cdist)
-    analytic = 2.0 * q * q * dim
-    rows.append({"operator": "exstream_class_merge_cdist",
-                 "shape": "q=8,d=64",
-                 "measured_flops": measured,
-                 "analytic_flops": analytic,
-                 "relative_error": None,
-                 "note": "torch.cdist is not counted by FlopCounterMode; "
-                         "analytic supplement used for full-run accounting"})
+    supplement = 2.0 * q * q * dim
+    rows.append({
+        "operator": "exstream_class_merge_cdist",
+        "shape": "q=8,d=64",
+        "measured_flops": measured,
+        "analytic_covered_flops": 0.0,
+        "relative_error_covered": None,
+        "analytic_supplement_flops": supplement,
+        "analytic_total_flops": supplement,
+        "supplement_ops": "torch.cdist q^2*d MACs",
+        "note": "cdist is not counted by FlopCounterMode",
+    })
 
     def ex_merge_matmul():
         f2 = f.pow(2).sum(1, keepdim=True)
@@ -536,11 +605,16 @@ def small_scale_validation():
         d2.clamp_min_(0.0).fill_diagonal_(float("inf"))
         d2.argmin()
     measured = _count(ex_merge_matmul)
-    rows.append({"operator": "exstream_class_merge_matmul",
-                 "shape": "q=8,d=64",
-                 "measured_flops": measured,
-                 "analytic_flops": analytic,
-                 "relative_error": abs(analytic - measured) / max(measured, 1),
-                 "note": "matmul form is counted by FlopCounterMode; matches "
-                         "the analytic q^2*d MAC formula"})
+    covered = 2.0 * q * q * dim
+    rows.append({
+        "operator": "exstream_class_merge_matmul",
+        "shape": "q=8,d=64",
+        "measured_flops": measured,
+        "analytic_covered_flops": covered,
+        "relative_error_covered": abs(covered - measured) / max(measured, 1),
+        "analytic_supplement_flops": 0.0,
+        "analytic_total_flops": covered,
+        "supplement_ops": "",
+        "note": "matmul form is counted by FlopCounterMode",
+    })
     return rows

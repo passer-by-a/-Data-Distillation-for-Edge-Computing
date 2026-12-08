@@ -3,7 +3,7 @@
 范围：CIFAR-10 / CIFAR-100，IID，80 轮，3 seeds（42/43/44），
 均值 ± 样本标准差（ddof=1）。所有数字来自 `main/`、`ablations/`、
 `budgets/`、`resources/`、`alignment/` 与 `figures/` 的逐 seed 记录；
-`verify_consistency.py` 的 7,620 项严格核查全部通过（数据流唯一、
+`verify_consistency.py` 的 7,969 项严格核查全部通过（数据流唯一、
 seeds/轮次完整、编码器指纹全轮集合、ExStream 逐轮计数、Base/stream/
 val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
 绘图只读 `raw_runs`，不需要 checkpoint 或 GPU。
@@ -17,7 +17,7 @@ val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
    DM 37.27、KIP 34.00 低于 Direct + Base 的 38.82；只有 ExStream
    的 39.62 更高，且通信只有 40.72 MB（Direct + Base 为 151.25 MB）。
 4. **完整 DM 不优于 current-only 的结果必须保留**：C10 current_only
-   末轮 +1.63±0.67、C100 +4.36（C100 末轮受旧 q>n bug 影响，见 §2）。
+   末轮 +1.63±0.67、C100 +4.43±1.38（已用 qfix 重跑）。
 5. **未测量能耗**；不从 FLOPs 直接声称能耗降低。
 
 ## 1. 主结果：ExStream 末轮最好，KIP 只在 C10 online 最好
@@ -72,7 +72,7 @@ val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
 | C10 | current_only | **+1.23±0.16** | **+1.63±0.67** |
 | C100 | frozen_encoder | −3.02±0.64 | −4.63±0.91 |
 | C100 | no_alignment | −2.36±0.10 | −2.66±0.60 |
-| C100 | current_only | **+3.09±0.22** | **+4.36±1.29** |
+| C100 | current_only | **+3.09±0.22** | **+4.43±1.38** |
 
 - **冻结 VAE 显著变差**：C10 −3.66、C100 −4.63 末轮；在线 VAE 更新是
   两条数据集上的主要收益来源。
@@ -80,19 +80,20 @@ val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
   （一个 seed 为 −0.05），C100 低 2.66±0.60。对齐确实降低 held-out 误差
   （见下），但不能仅凭误差下降宣称准确率提升；C10 的下游收益很小且不稳。
 - **完整 DM 不优于 current_only，该负结果保留**：C10 current_only
-  末轮 80.95±0.71、C100 41.63±0.24（C100 末轮受 bug 影响，见下），
-  比 full DM-Multi 分别高 1.63 / 4.36 pp。在 IID、80 轮、云端保留权重
-  的设置下，**保留历史代表并压缩没有带来收益；每轮只用当前批次的代表
-  是更强、更简单的基线**。这是对“历史代表压缩”的负结果，不能反过来
-  宣称历史记忆有效。
-- **C100 current_only 的末轮已知问题**：旧 `ablate_current` 的 r79
-  （489 个样本）使用了修复前的“对全部 q=490 个位置重新有放回抽样”，
-  可能丢掉原始样本并重复另一个样本；r79 的 accuracy/F1/NLL 受影响。
-  旧结果保留，`manifest.csv` 与 `per_seed_metrics.csv` 的 `known_issue`
-  标记；检查点中只有 r79 后状态，没有精确 r78 状态，**必要重跑范围是
-  CIFAR-100 current_only 的 3 个 seed 各完整 80 轮**。本轮未自动启动。
-  作为初步证据，r78 的 current_only − full 配对差为 C10 +0.81±0.75、
-  C100 +4.23±0.79 pp；这不能替代末轮结论。
+  末轮 80.95±0.71、C100 41.70±0.33，比 full DM-Multi 分别高
+  1.63 / 4.43 pp。在 IID、80 轮、云端保留权重的设置下，
+  **保留历史代表并压缩没有带来收益；每轮只用当前批次的代表是更强、
+  更简单的基线**。这是对“历史代表压缩”的负结果，不能反过来宣称
+  历史记忆有效；也不能把 DM-Multi 的该负结果推广为所有历史摘要方法
+  都无效。
+- **C100 current_only 的 q>n 修复**：旧 `ablate_current` 的 r79
+  （489 个样本）使用了修复前的“对全部 q=490 个位置重新有放回抽样”。
+  本轮已用 `ablate_current_qfix` 重跑 CIFAR-100 的 3 个 seed × 80 轮；
+  每轮 `distill.selection` 验证 `n_unique_selected = n_available`，
+  r79 仅 `n_extra=1`，其他轮 `n_extra=0`。旧结果与问题记录保留在
+  `ablations/current_only_legacy_c100.csv` 和 manifest 的 `known_issue`，
+  但不进入修正后的消融表/Fig.2。新 run 与配对 Full 的 stream/base sha1
+  和逐轮 `encoder_sha1` 完全一致。
 - current_only 仍保留 VAE Replay；图中正式名称为
   **Current-batch representatives**。`alignment/current_only_quotas.csv`
   给出逐轮配额与 Full 固定配额的差异；C10 的 current_only 配额来自当前
@@ -147,8 +148,8 @@ val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
 `resources/resource_costs.*`、`resources/flops_audit.csv`、
 `figures/fig4/5.*`
 
-- 修正后 VAE 主路线总计算约 **1.82–1.92 PFLOPs**（ExStream 1.821，
-  KIP 1.849，DM 1.895–1.925）；其中 Base VAE 0.499、在线 VAE 更新
+- 修正后 VAE 主路线总计算约 **1.82–1.93 PFLOPs**（ExStream 1.821，
+  KIP 1.850，DM 1.895–1.925）；其中 Base VAE 0.499、在线 VAE 更新
   1.303、在线编码约 0.03、对齐 0.008、代表更新 0.0002–0.083、
   云端训练 <0.001 PFLOPs。主要成本在边缘的 VAE 训练与编码。
 - Direct 无 Base 约 0.989 PFLOPs，Direct + Base 约 1.731 PFLOPs。
@@ -170,7 +171,7 @@ val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
 ## 6. 不能声称的内容
 
 - 不能声称历史代表保留/历史压缩提高 accuracy：current_only 在两条数据集
-  都更好（C100 末轮需按 §2 的 known issue 读）。
+  都更好（C100 已用 qfix 重跑，旧结果仅归档）。
 - 不能声称全部潜空间方法在 CIFAR-100 优于 Direct + Base：DM/KIP 更低，
   只有 ExStream 更高。
 - 不能声称对齐误差下降直接导致 accuracy 提升：C10 下游差很小。

@@ -2021,6 +2021,86 @@
    "detail": "[42, 43, 44]"
   },
   {
+   "check": "exists_cifar100_current_only_legacy_42",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "n_rounds_cifar100_current_only_legacy_42",
+   "ok": true,
+   "detail": "n=80"
+  },
+  {
+   "check": "stream_sha_cifar100_current_only_legacy_42",
+   "ok": true,
+   "detail": "c6cf1f5a8d6026e5"
+  },
+  {
+   "check": "base_sha_cifar100_current_only_legacy_42",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "round_sizes_cifar100_current_only_legacy_42",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "exists_cifar100_current_only_legacy_43",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "n_rounds_cifar100_current_only_legacy_43",
+   "ok": true,
+   "detail": "n=80"
+  },
+  {
+   "check": "stream_sha_cifar100_current_only_legacy_43",
+   "ok": true,
+   "detail": "c6cf1f5a8d6026e5"
+  },
+  {
+   "check": "base_sha_cifar100_current_only_legacy_43",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "round_sizes_cifar100_current_only_legacy_43",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "exists_cifar100_current_only_legacy_44",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "n_rounds_cifar100_current_only_legacy_44",
+   "ok": true,
+   "detail": "n=80"
+  },
+  {
+   "check": "stream_sha_cifar100_current_only_legacy_44",
+   "ok": true,
+   "detail": "c6cf1f5a8d6026e5"
+  },
+  {
+   "check": "base_sha_cifar100_current_only_legacy_44",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "round_sizes_cifar100_current_only_legacy_44",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "seeds_cifar100_current_only_legacy",
+   "ok": true,
+   "detail": "[42, 43, 44]"
+  },
+  {
    "check": "encoder_keys_cifar10_dm_multi_42",
    "ok": true,
    "detail": "n=80"
@@ -2526,6 +2606,21 @@
    "detail": "mismatch=0"
   },
   {
+   "check": "encoder_keys_cifar100_current_only_legacy_42",
+   "ok": true,
+   "detail": "n=80"
+  },
+  {
+   "check": "encoder_nonempty_cifar100_current_only_legacy_42",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "shared_vae_cifar100_current_only_legacy_42",
+   "ok": true,
+   "detail": "mismatch=0"
+  },
+  {
    "check": "encoder_keys_cifar100_m245_42",
    "ok": true,
    "detail": "n=80"
@@ -2662,6 +2757,21 @@
   },
   {
    "check": "shared_vae_cifar100_current_only_43",
+   "ok": true,
+   "detail": "mismatch=0"
+  },
+  {
+   "check": "encoder_keys_cifar100_current_only_legacy_43",
+   "ok": true,
+   "detail": "n=80"
+  },
+  {
+   "check": "encoder_nonempty_cifar100_current_only_legacy_43",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "shared_vae_cifar100_current_only_legacy_43",
    "ok": true,
    "detail": "mismatch=0"
   },
@@ -2806,6 +2916,21 @@
    "detail": "mismatch=0"
   },
   {
+   "check": "encoder_keys_cifar100_current_only_legacy_44",
+   "ok": true,
+   "detail": "n=80"
+  },
+  {
+   "check": "encoder_nonempty_cifar100_current_only_legacy_44",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "shared_vae_cifar100_current_only_legacy_44",
+   "ok": true,
+   "detail": "mismatch=0"
+  },
+  {
    "check": "encoder_keys_cifar100_m245_44",
    "ok": true,
    "detail": "n=80"
@@ -2887,6 +3012,21 @@
   },
   {
    "check": "exstream_counts_each_round_cifar100_44",
+   "ok": true,
+   "detail": "bad=[]"
+  },
+  {
+   "check": "qfix_selection_each_round_42",
+   "ok": true,
+   "detail": "bad=[]"
+  },
+  {
+   "check": "qfix_selection_each_round_43",
+   "ok": true,
+   "detail": "bad=[]"
+  },
+  {
+   "check": "qfix_selection_each_round_44",
    "ok": true,
    "detail": "bad=[]"
   },
@@ -5051,6 +5191,96 @@
    "detail": "bad=[]"
   },
   {
+   "check": "comm_rounds_cifar100_current_only_legacy_42",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "features_le_theoretical_cifar100_current_only_legacy_42",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "file_ge_theoretical_cifar100_current_only_legacy_42",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "features_total_cifar100_current_only_legacy_42",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "file_total_cifar100_current_only_legacy_42",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_current_only_legacy_42",
+   "ok": true,
+   "detail": "bad=[]"
+  },
+  {
+   "check": "comm_rounds_cifar100_current_only_legacy_43",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "features_le_theoretical_cifar100_current_only_legacy_43",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "file_ge_theoretical_cifar100_current_only_legacy_43",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "features_total_cifar100_current_only_legacy_43",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "file_total_cifar100_current_only_legacy_43",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_current_only_legacy_43",
+   "ok": true,
+   "detail": "bad=[]"
+  },
+  {
+   "check": "comm_rounds_cifar100_current_only_legacy_44",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "features_le_theoretical_cifar100_current_only_legacy_44",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "file_ge_theoretical_cifar100_current_only_legacy_44",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "features_total_cifar100_current_only_legacy_44",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "file_total_cifar100_current_only_legacy_44",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "cloud_steps_tail_cifar100_current_only_legacy_44",
+   "ok": true,
+   "detail": "bad=[]"
+  },
+  {
    "check": "main_comm_endpoint_cifar10_dm_multi",
    "ok": true,
    "detail": "40.72238766666666 != 40.72238766666666"
@@ -5821,9 +6051,39 @@
    "detail": "select_best_on_val must be false"
   },
   {
+   "check": "no_base_cifar100_current_only_legacy_42",
+   "ok": true,
+   "detail": "init_fit=False"
+  },
+  {
+   "check": "no_val_selection_cifar100_current_only_legacy_42",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "no_base_cifar100_current_only_legacy_43",
+   "ok": true,
+   "detail": "init_fit=False"
+  },
+  {
+   "check": "no_val_selection_cifar100_current_only_legacy_43",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
+   "check": "no_base_cifar100_current_only_legacy_44",
+   "ok": true,
+   "detail": "init_fit=False"
+  },
+  {
+   "check": "no_val_selection_cifar100_current_only_legacy_44",
+   "ok": true,
+   "detail": "select_best_on_val must be false"
+  },
+  {
    "check": "manifest_rows",
    "ok": true,
-   "detail": "60"
+   "detail": "63"
   },
   {
    "check": "manifest_status",
@@ -5831,9 +6091,54 @@
    "detail": ""
   },
   {
-   "check": "manifest_raw_path_cifar100_current_only_seed42",
+   "check": "manifest_raw_path_cifar100_current_only_legacy_seed42",
    "ok": true,
    "detail": "paper_results/raw_runs/cifar100/iid/dm_multi_ablate_current_seed42.json.gz"
+  },
+  {
+   "check": "manifest_version_cifar100_current_only_legacy_seed42",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "legacy_issue_manifest_42",
+   "ok": true,
+   "detail": "C100 current_only r79 used pre-fix q>n resampling; archived only; superseded by ablate_current_qfix"
+  },
+  {
+   "check": "manifest_raw_path_cifar100_current_only_legacy_seed43",
+   "ok": true,
+   "detail": "paper_results/raw_runs/cifar100/iid/dm_multi_ablate_current_seed43.json.gz"
+  },
+  {
+   "check": "manifest_version_cifar100_current_only_legacy_seed43",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "legacy_issue_manifest_43",
+   "ok": true,
+   "detail": "C100 current_only r79 used pre-fix q>n resampling; archived only; superseded by ablate_current_qfix"
+  },
+  {
+   "check": "manifest_raw_path_cifar100_current_only_legacy_seed44",
+   "ok": true,
+   "detail": "paper_results/raw_runs/cifar100/iid/dm_multi_ablate_current_seed44.json.gz"
+  },
+  {
+   "check": "manifest_version_cifar100_current_only_legacy_seed44",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "legacy_issue_manifest_44",
+   "ok": true,
+   "detail": "C100 current_only r79 used pre-fix q>n resampling; archived only; superseded by ablate_current_qfix"
+  },
+  {
+   "check": "manifest_raw_path_cifar100_current_only_seed42",
+   "ok": true,
+   "detail": "paper_results/raw_runs/cifar100/iid/dm_multi_ablate_current_qfix_seed42.json.gz"
   },
   {
    "check": "manifest_version_cifar100_current_only_seed42",
@@ -5841,14 +6146,19 @@
    "detail": ""
   },
   {
-   "check": "known_issue_manifest_42",
+   "check": "qfix_tag_manifest_42",
    "ok": true,
-   "detail": "C100 current_only r79 used pre-fix q>n resampling; final-round metrics affected; no exact r78 state, full 80-round rerun required for seeds 42/43/44"
+   "detail": "paper_results/raw_runs/cifar100/iid/dm_multi_ablate_current_qfix_seed42.json.gz"
+  },
+  {
+   "check": "qfix_no_issue_manifest_42",
+   "ok": true,
+   "detail": ""
   },
   {
    "check": "manifest_raw_path_cifar100_current_only_seed43",
    "ok": true,
-   "detail": "paper_results/raw_runs/cifar100/iid/dm_multi_ablate_current_seed43.json.gz"
+   "detail": "paper_results/raw_runs/cifar100/iid/dm_multi_ablate_current_qfix_seed43.json.gz"
   },
   {
    "check": "manifest_version_cifar100_current_only_seed43",
@@ -5856,14 +6166,19 @@
    "detail": ""
   },
   {
-   "check": "known_issue_manifest_43",
+   "check": "qfix_tag_manifest_43",
    "ok": true,
-   "detail": "C100 current_only r79 used pre-fix q>n resampling; final-round metrics affected; no exact r78 state, full 80-round rerun required for seeds 42/43/44"
+   "detail": "paper_results/raw_runs/cifar100/iid/dm_multi_ablate_current_qfix_seed43.json.gz"
+  },
+  {
+   "check": "qfix_no_issue_manifest_43",
+   "ok": true,
+   "detail": ""
   },
   {
    "check": "manifest_raw_path_cifar100_current_only_seed44",
    "ok": true,
-   "detail": "paper_results/raw_runs/cifar100/iid/dm_multi_ablate_current_seed44.json.gz"
+   "detail": "paper_results/raw_runs/cifar100/iid/dm_multi_ablate_current_qfix_seed44.json.gz"
   },
   {
    "check": "manifest_version_cifar100_current_only_seed44",
@@ -5871,9 +6186,14 @@
    "detail": ""
   },
   {
-   "check": "known_issue_manifest_44",
+   "check": "qfix_tag_manifest_44",
    "ok": true,
-   "detail": "C100 current_only r79 used pre-fix q>n resampling; final-round metrics affected; no exact r78 state, full 80-round rerun required for seeds 42/43/44"
+   "detail": "paper_results/raw_runs/cifar100/iid/dm_multi_ablate_current_qfix_seed44.json.gz"
+  },
+  {
+   "check": "qfix_no_issue_manifest_44",
+   "ok": true,
+   "detail": ""
   },
   {
    "check": "manifest_raw_path_cifar100_direct_upload_base_seed42",
@@ -6448,7 +6768,7 @@
   {
    "check": "rounds_long_rows",
    "ok": true,
-   "detail": "5760 != 5760"
+   "detail": "6000 != 6000"
   },
   {
    "check": "rounds_long_fields",
@@ -6458,7 +6778,7 @@
   {
    "check": "rounds_long_groups",
    "ok": true,
-   "detail": "72"
+   "detail": "75"
   },
   {
    "check": "rounds_long_rounds_('cifar10', 'current_only', 42)",
@@ -22803,10 +23123,1270 @@
   {
    "check": "rounds_long_cum_('cifar100', 'current_only', 44)",
    "ok": true,
-   "detail": "40722376 != 40722376"
+   "detail": "40722377 != 40722377"
   },
   {
    "check": "rounds_long_sha_('cifar100', 'current_only', 44)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "rounds_long_rounds_('cifar100', 'current_only_legacy', 42)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "rounds_long_final_('cifar100', 'current_only_legacy', 42)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_1",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_2",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_3",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_4",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_5",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_6",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_7",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_8",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_9",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_10",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_11",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_12",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_13",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_14",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_15",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_16",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_17",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_18",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_19",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_20",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_21",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_22",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_23",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_24",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_25",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_26",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_27",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_28",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_29",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_30",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_31",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_32",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_33",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_34",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_35",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_36",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_37",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_38",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_39",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_40",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_41",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_42",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_43",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_44",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_45",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_46",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_47",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_48",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_49",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_50",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_51",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_52",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_53",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_54",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_55",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_56",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_57",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_58",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_59",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_60",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_61",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_62",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_63",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_64",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_65",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_66",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_67",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_68",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_69",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_70",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_71",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_72",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_73",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_74",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_75",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_76",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_77",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_78",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 42)_79",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "rounds_long_cum_('cifar100', 'current_only_legacy', 42)",
+   "ok": true,
+   "detail": "40722366 != 40722366"
+  },
+  {
+   "check": "rounds_long_sha_('cifar100', 'current_only_legacy', 42)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "rounds_long_rounds_('cifar100', 'current_only_legacy', 43)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "rounds_long_final_('cifar100', 'current_only_legacy', 43)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_1",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_2",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_3",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_4",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_5",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_6",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_7",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_8",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_9",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_10",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_11",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_12",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_13",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_14",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_15",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_16",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_17",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_18",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_19",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_20",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_21",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_22",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_23",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_24",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_25",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_26",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_27",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_28",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_29",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_30",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_31",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_32",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_33",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_34",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_35",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_36",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_37",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_38",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_39",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_40",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_41",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_42",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_43",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_44",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_45",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_46",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_47",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_48",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_49",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_50",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_51",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_52",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_53",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_54",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_55",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_56",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_57",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_58",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_59",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_60",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_61",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_62",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_63",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_64",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_65",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_66",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_67",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_68",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_69",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_70",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_71",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_72",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_73",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_74",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_75",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_76",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_77",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_78",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 43)_79",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "rounds_long_cum_('cifar100', 'current_only_legacy', 43)",
+   "ok": true,
+   "detail": "40722378 != 40722378"
+  },
+  {
+   "check": "rounds_long_sha_('cifar100', 'current_only_legacy', 43)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "rounds_long_rounds_('cifar100', 'current_only_legacy', 44)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "rounds_long_final_('cifar100', 'current_only_legacy', 44)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_1",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_2",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_3",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_4",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_5",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_6",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_7",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_8",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_9",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_10",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_11",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_12",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_13",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_14",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_15",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_16",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_17",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_18",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_19",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_20",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_21",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_22",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_23",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_24",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_25",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_26",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_27",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_28",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_29",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_30",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_31",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_32",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_33",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_34",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_35",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_36",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_37",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_38",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_39",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_40",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_41",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_42",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_43",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_44",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_45",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_46",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_47",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_48",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_49",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_50",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_51",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_52",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_53",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_54",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_55",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_56",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_57",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_58",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_59",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_60",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_61",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_62",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_63",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_64",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_65",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_66",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_67",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_68",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_69",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_70",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_71",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_72",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_73",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_74",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_75",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_76",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_77",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_78",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "encode_sum_('cifar100', 'current_only_legacy', 44)_79",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "rounds_long_cum_('cifar100', 'current_only_legacy', 44)",
+   "ok": true,
+   "detail": "40722376 != 40722376"
+  },
+  {
+   "check": "rounds_long_sha_('cifar100', 'current_only_legacy', 44)",
    "ok": true,
    "detail": ""
   },
@@ -36643,7 +38223,7 @@
   {
    "check": "raw_index_rows",
    "ok": true,
-   "detail": "60"
+   "detail": "63"
   },
   {
    "check": "raw_index_unique",
@@ -36652,6 +38232,51 @@
   },
   {
    "check": "raw_index_matches_manifest",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "raw_file_sha_cifar100_current_only_legacy_seed42",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "raw_json_sha_cifar100_current_only_legacy_seed42",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "raw_sizes_cifar100_current_only_legacy_seed42",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "raw_file_sha_cifar100_current_only_legacy_seed43",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "raw_json_sha_cifar100_current_only_legacy_seed43",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "raw_sizes_cifar100_current_only_legacy_seed43",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "raw_file_sha_cifar100_current_only_legacy_seed44",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "raw_json_sha_cifar100_current_only_legacy_seed44",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "raw_sizes_cifar100_current_only_legacy_seed44",
    "ok": true,
    "detail": ""
   },
@@ -38086,22 +39711,142 @@
    "detail": "4"
   },
   {
-   "check": "flops_validation_rel_dm_input_grad_step",
+   "check": "flops_validation_covered_dm_input_grad_step",
    "ok": true,
    "detail": "0.0"
   },
   {
-   "check": "flops_validation_rel_kip_step_fwd_bwd",
-   "ok": true,
-   "detail": "0.005866114561766814"
-  },
-  {
-   "check": "flops_validation_rel_exstream_class_merge_matmul",
+   "check": "flops_validation_covered_kip_step_fwd_bwd",
    "ok": true,
    "detail": "0.0"
+  },
+  {
+   "check": "flops_validation_covered_exstream_class_merge_matmul",
+   "ok": true,
+   "detail": "0.0"
+  },
+  {
+   "check": "flops_validation_kip_supplement",
+   "ok": true,
+   "detail": "[{'operator': 'kip_step_fwd_bwd', 'shape': 'support=32,target=64,d=128,C=10', 'measured_flops': '1978368.0', 'analytic_covered_flops': '1978368.0', 'relative_error_covered': '0.0', 'analytic_supplement_flops': '62805.33333333333', 'analytic_total_flops': '2041173.3333333333', 'supplement_ops': 'linalg.solve LU + triangular solves (forward and backward)', 'note': 'exp/median sort not counted'}]"
+  },
+  {
+   "check": "flops_validation_cdist_supplement",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "kip_breakdown_rows",
+   "ok": true,
+   "detail": "2"
+  },
+  {
+   "check": "kip_breakdown_cifar10_pre_eval",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "kip_breakdown_cifar10_step",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "kip_breakdown_cifar10_post_eval",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "kip_breakdown_cifar10_bandwidth",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "kip_breakdown_cifar10_solve",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "kip_breakdown_steps_cifar10",
+   "ok": true,
+   "detail": "1600.0"
+  },
+  {
+   "check": "kip_breakdown_cifar100_pre_eval",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "kip_breakdown_cifar100_step",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "kip_breakdown_cifar100_post_eval",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "kip_breakdown_cifar100_bandwidth",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "kip_breakdown_cifar100_solve",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "kip_breakdown_steps_cifar100",
+   "ok": true,
+   "detail": "1600.0"
+  },
+  {
+   "check": "exstream_memory_rows",
+   "ok": true,
+   "detail": "6"
+  },
+  {
+   "check": "exstream_memory_no_copy_flops",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "exstream_merge_flops_nonneg",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "flops_stages_rows",
+   "ok": true,
+   "detail": "100"
+  },
+  {
+   "check": "flops_stages_positive",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "figures_no_flops_import",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "figures_no_measure_units",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "figures_no_stream_facts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "figures_no_causalstream",
+   "ok": true,
+   "detail": ""
   }
  ],
  "failures": [],
- "n_checks": 7620,
+ "n_checks": 7969,
  "n_failures": 0
 }

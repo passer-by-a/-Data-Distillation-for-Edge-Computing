@@ -161,6 +161,7 @@ def round_rows(o, ds, route, seed, replay_before):
         cum_fi += ft
         ci = r.get("cloud") or {}
         dist = r.get("distill") or {}
+        sel = dist.get("selection") or {}
         n_current = (int(r["n_current"]) if not is_raw
                      else int((r.get("upload") or {}).get("n", 0)))
         rows.append({
@@ -203,8 +204,14 @@ def round_rows(o, ds, route, seed, replay_before):
             "exstream_counts_sum": dist.get("counts_sum"),
             "exstream_inserted": dist.get("n_inserted"),
             "exstream_merged": dist.get("n_merged"),
-            "known_issue": ("current_only_c100_r79_selection"
-                            if (ds == "cifar100" and route == "current_only"
+            "selection_n_available": sel.get("n_available"),
+            "selection_n_slots": sel.get("n_slots"),
+            "selection_n_extra": sel.get("n_extra"),
+            "selection_n_unique": sel.get("n_unique_selected"),
+            "selection_ok": sel.get("ok"),
+            "known_issue": ("legacy_current_only_c100_r79_pre_qfix"
+                            if (ds == "cifar100"
+                                and route == "current_only_legacy"
                                 and int(r["round"]) == 79) else ""),
         })
     return rows
@@ -237,7 +244,10 @@ def all_run_objects():
         variants.append(r)
     objs = {}
     for ds in C.DATASETS:
-        for route in variants:
+        ds_variants = list(variants)
+        if ds == "cifar100":
+            ds_variants.append("current_only_legacy")
+        for route in ds_variants:
             for seed in C.SEEDS:
                 o = C.load_run(ds, route, seed)
                 validate_run(o, ds, route, seed)

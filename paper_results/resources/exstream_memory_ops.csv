@@ -1,0 +1,7 @@
+dataset,seed,inserted_total,merged_total,insert_copy_elems,insert_index_ops,merge_compare_ops,insert_flops,merge_tflops,note
+cifar10,42,0,38710,0,0,93109306,0.0,0.194824827709,copy/index/compare are not FLOPs
+cifar10,43,0,38710,0,0,93109306,0.0,0.194824827709,copy/index/compare are not FLOPs
+cifar10,44,0,38710,0,0,93109306,0.0,0.194824827709,copy/index/compare are not FLOPs
+cifar100,42,1,38708,1024,3,887176,0.0,0.002364155087,copy/index/compare are not FLOPs
+cifar100,43,1,38708,1024,3,887176,0.0,0.002364155087,copy/index/compare are not FLOPs
+cifar100,44,1,38708,1024,3,887176,0.0,0.002364155087,copy/index/compare are not FLOPs

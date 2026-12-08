@@ -8,24 +8,28 @@
 
 | 问题 | 修正 | 是否影响 accuracy | 证据/产物 |
 |---|---|---|---|
-| manifest 指向的原始 JSON 未上传 | 60 个原始 run 以 `.json.gz` 放入 `raw_runs/`，保留原目录结构；`index.csv` 记录 sha256 与字节数 | 否 | `raw_runs/index.csv`、`manifest.csv` |
-| 只有逐 seed 汇总 | 新增逐轮长表（5760 行）：指标、编码器指纹、实际编码数、云端步数/样本数、三种通信字节 | 否 | `main/rounds_long.csv` |
-| 实验版本与导出版本混用当前提交 | manifest 分列 `experiment_*` 与 `export_*`；历史 run 标 `legacy_unknown`；dirty 实验附可恢复 patch | 否 | `manifest.csv`、`patches/*.patch` |
+| manifest 指向的原始 JSON 未上传 | 63 个原始 run 以 `.json.gz` 放入 `raw_runs/`，保留原目录结构；`index.csv` 记录压缩文件与解压 JSON 的 sha256/字节数 | 否 | `raw_runs/index.csv`、`manifest.csv` |
+| 只有逐 seed 汇总 | 新增逐轮长表（6000 行）：指标、编码器指纹、实际编码数、云端步数/样本数、三种通信字节、current_only 选样诊断 | 否 | `main/rounds_long.csv` |
+| 实验版本与导出版本混用当前提交 | manifest 分列 `experiment_*` 与 `export_*`；历史 run 标 `legacy_unknown`；dirty 实验附可恢复 patch；C100 qfix 单独标版本 | 否 | `manifest.csv`、`patches/*.patch` |
 | 缺 run/seed/轮次/字段时静默跳过 | load/validate/plot 全部改为缺一即抛错；曲线不再截断到最短长度 | 否 | `_audit.py`、`verify_consistency.py` |
 | DM FLOPs 重复加 `dm_fwd` | `dm_in_fb` 已含 forward + input backward，累计只用 `dm_in_fb` | 否（仅资源） | `resources/flops_audit.csv` |
 | DM 用 budget 代替执行行数 | 按每轮实际 `C × qmax` 填充形状统计，另存有效代表数 | 否（仅资源） | `flops_details.csv` |
 | Replay 编码用 `n_replay − n_current` | 用 `_audit.stream_facts` 重建的轮前 replay 长度 | 否（仅资源） | `rounds_long.csv`、`flops_audit.csv` |
 | C10/C100 VAE 混用 | 两数据集分别测量 VAE/云端单元 | 否（仅资源） | `flops_audit.csv` |
 | ExStream 首轮重复计数、类配额取分数 | r0 初始化不再计常规插入；按真实整数配额与 `n_inserted/n_merged` 统计；KMeans 构建单列 | ExStream r0 修复影响 accuracy（已用 `exfix` 批次重跑）；FLOPs 部分仅资源 | `flops_audit.csv`、`flops_details.csv` |
-| KIP solve/带宽未计 | 补闭式 solve、solve 反传、核矩阵、带宽估计；未覆盖算子标注 | 否（仅资源） | `flops_validation.csv` |
+| ExStream 插入把内存拷贝当 FLOPs | 插入的拷贝/索引/比较单列，不计 FLOPs；合并只计 cdist 矩阵乘、平方与加权平均算术 | 否（仅资源） | `flops_details.csv` |
+| KIP 只计 kernel forward、带宽用 min(n,512) | 按实际路径分列优化前评估、每步、优化后评估；pre/post 都含 solve；步数用实际 `n_done`；带宽用配置上限与 `_stride_sample` 实际行数 | 否（仅资源） | `flops_audit.csv`、`flops_validation.csv` |
 | 通信口径混用 features/theoretical/file | 主表/Fig.4/Fig.6 统一 `theoretical_bytes`（application-message content bytes）；features-only 与 NPZ `file_bytes` 分列；MB=10^6 | 否（仅资源） | `resource_costs.csv`、`captions.md` |
-| `current_only` q>n 时对全部 q 重抽样 | 先保留全部 n 个索引，再固定 RNG 有放回补 q−n；新增 489→490 测试 | **是**（CIFAR-100 末轮）；旧结果保留并标记 | `engine.py`、`test_streaming_protocol.py`、`current_only_quotas.csv` |
-| 六图版式/统计口径不一致 | 重画 PDF+300 dpi PNG，统一色盲配色/线型/稀疏 marker/(a)-(b)、样本标准差、真实 round 对齐 | 否（仅展示） | `figures/*.pdf|png`、`figures/captions.md` |
+| `current_only` q>n 时对全部 q 重抽样 | 先保留全部 n 个索引，再固定 RNG 有放回补 q−n；C100 用新 tag 重跑 3 seeds×80 轮；旧结果归档 | **是**（CIFAR-100）；新结果进入消融表/Fig.2 | `engine.py`、`test_streaming_protocol.py`、`current_only_quotas.csv`、`current_only_legacy_c100.csv` |
+| 六图版式/统计口径不一致 | 重画 PDF+300 dpi PNG，统一色盲配色/线型/稀疏 marker/(a)-(b)、样本标准差、真实 round 对齐；Fig.3 显示全部更新轮、Fig.4 用 completed rounds、Fig.5/6 统一 DM-Multi 命名 | 否（仅展示） | `figures/*.pdf|png`、`figures/captions.md` |
 
-**哪些修正会影响准确率：** 只有 `current_only` 的 q>n 选样修复（CIFAR-100
-末轮）会改变 accuracy；ExStream r0 重复计数修复在 v1 已通过 `exfix`
-批次重跑，并进入本轮主表。其余 FLOPs、通信字节、版本记录与绘图修正
-只影响资源统计或展示，不改变已有 run 的 accuracy/F1/NLL。
+**哪些修正会影响准确率：** 只有 `current_only` 的 q>n 选样修复
+（CIFAR-100）会改变 accuracy；本轮已用新 tag `ablate_current_qfix`
+重跑 3 seeds×80 轮并进入消融表/Fig.2，旧结果保留在
+`ablations/current_only_legacy_c100.csv` 与 manifest 的 `known_issue`。
+ExStream r0 重复计数修复在 v1 已通过 `exfix` 批次重跑，并进入主表。
+其余 FLOPs、通信字节、版本记录与绘图修正只影响资源统计或展示，
+不改变已有 run 的 accuracy/F1/NLL。
 
 ## 1. 代码、版本与环境
 
@@ -36,11 +40,15 @@
   - 历史批次（DM-Multi / KIP 主结果、full、M=490）：
     `experiment_version=legacy_unknown`，commit/patch 为空，并明确注明
     “精确工作区状态未记录”；**不用当前提交冒充**。
+  - CIFAR-100 current_only 修正批次：`experiment_version=paper_run_2026-12-08_qfix`，
+    commit `40ab2de`，补丁 `patches/current_only_selection_diagnostics.patch`
+    （仅选样诊断，不改变训练目标）；旧结果标 `paper_run_2026-12-07_pre_qfix`。
 - 结果导出版本：`export_version=paper_export_v2`，
   `export_commit` / `export_worktree_dirty` / `export_scripts_sha1`
   逐 run 记录导出时的提交、工作区状态与脚本指纹。
-- `patches/current_only_fix.patch` 是本次 q>n 选样修复的可恢复补丁；
-  它不用于旧 run，只用于复现修复后的 current_only 行为。恢复实验代码：
+- `patches/current_only_fix.patch` 是 q>n 选样修复的可恢复补丁；
+  `patches/current_only_selection_diagnostics.patch` 是 qfix run 使用的
+  只读选样诊断补丁。恢复实验代码：
 
   ```bash
   git checkout 6f622bf
@@ -51,11 +59,12 @@
 - 环境：Python 3.12，PyTorch（CUDA），单卡 RTX 4090 D 24 GB；
   数据与划分由 `vae_streaming/data/causal_stream.py` 固定。
 - 原始 run：`raw_runs/cifar10/iid/*.json.gz` 与
-  `raw_runs/cifar100/{iid,raw/iid}/*.json.gz`，共 60 个唯一 run
-  （约 15 MB）；`raw_runs/index.csv` 记录 run_id、seed、路径、压缩文件
+  `raw_runs/cifar100/{iid,raw/iid}/*.json.gz`，共 63 个唯一 run
+  （约 17 MB）；`raw_runs/index.csv` 记录 run_id、seed、路径、压缩文件
   `sha256/size_bytes` 与解压后 JSON 的 `json_sha256/json_size_bytes`。
-- 绘图只读 `raw_runs` 与 `_flops.measure_units()` 的 CPU 小规模测量，
-  **不需要 checkpoint，也不需要 GPU**。
+- 资源统计（`export_metrics.py`）读取 `raw_runs`，在 CPU 上做单元测量并
+  生成 `resources/*.csv`；绘图（`export_figures.py`）只读这些审计后的
+  CSV 与逐轮 run JSON，不重新测量 FLOPs、不加载 CIFAR、不读取 checkpoint。
 
 ## 2. 数据划分与协议
 
@@ -117,51 +126,60 @@ run JSON 不记录逐代表位移；`alignment/current_only_quotas.csv` 保存�
 位移<1e-7。真实 C100 r79 的 q=n+1 正是旧代码重抽样的触发点
 （`quota_l1_vs_current_counts=1`）。
 
-### CIFAR-100 current_only 末轮的已知问题与重跑范围
+### CIFAR-100 current_only 的 q>n 修复与重跑
 
 旧 `ablate_current` 的 C100 末轮（r79，489 个样本）使用了修复前的
-“对全部 q=490 个位置重新有放回抽样”，可能丢掉原始样本并重复另一个样本，
-因此 r79 的 accuracy/F1/NLL 受影响。旧结果保留，`manifest.csv` 与
-`per_seed_metrics.csv` 的 `known_issue` 明确标记；`current_only_quotas.csv`
-给出逐轮配额与 `q−n` 差异。
+“对全部 q=490 个位置重新有放回抽样”，可能丢掉原始样本并重复另一个样本。
+旧结果已归档到 `ablations/current_only_legacy_c100.csv`，并在
+`manifest.csv` / `per_seed_metrics.csv` 的 `known_issue` 中标记，不再进入
+修正后的消融表/Fig.2。
 
-- 检查点目录中只有 r79 训练后的 `stream_state.pt` 与 VAE 快照，没有
-  精确的 r78 stream/cloud 状态，无法只续跑 r79。
-- 必要重跑范围：**CIFAR-100、current_only、seeds 42/43/44，各完整
-  80 轮**（新 tag 即可，不覆盖旧结果）。本轮未自动启动该训练。
-- 作为初步证据，r78 的 current_only − full 配对差为
-  C10 +0.81±0.75、C100 +4.23±0.79 pp；这不能替代末轮结论。
+- 新 tag：`ablate_current_qfix`，仅 CIFAR-100，seeds 42/43/44，各完整
+  80 轮；使用修复后的 `_pick_current_indices()`，不覆盖旧 run。
+- 每轮 `distill.selection` 记录 `n_slots/n_available/n_extra/
+  n_unique_selected/ok`。r79 为 `n_slots=490, n_available=489,
+  n_extra=1, n_unique_selected=489, ok=True`，即全部原始索引保留，
+  只补 1 个重复位置；其他轮 `n_extra=0`。
+- 新 run 与配对 Full 使用同一 stream sha1/base sha1；逐轮
+  `encoder_sha1` 与 Full 完全一致，已在 `verification_report.json` 核查。
+- qfix 结果：online 36.92±0.20、末轮 41.70±0.33（旧 pre-fix 为
+  online 36.92±0.21、末轮 41.63±0.24）；配对 full 的末轮差为
+  +4.43±1.38 pp。
 
 ## 4. 输出与图表映射
 
 | 文件 | 内容 | 原始 run |
 |---|---|---|
-| `manifest.csv` / `.json` | 逐 run：实验/导出版本、配置哈希、stream id、起止轮、状态、known issue、raw 路径 | 全部 60 个 |
+| `manifest.csv` / `.json` | 逐 run：实验/导出版本、配置哈希、stream id、起止轮、状态、known issue、raw 路径 | 全部 63 个 |
 | `raw_runs/index.csv` | 原始 JSON.gz 的 sha256、字节数、路径 | 全部 |
 | `configs/main/*.yaml` | 主协议配置 | — |
 | `configs/effective/*.json` | 每个 run 的实际完整配置 | 全部 |
 | `main/main_results.*`, `tables/main.csv` | 主表：3 VAE 方法 + 两种 Direct upload；通信为 application-message content bytes | `hist490ep10_noinit`、`hist490ep10_noinit_exfix`、`direct_upload_no_base`、`direct_upload_base` |
 | `main/rounds_long.csv` | 逐轮长表（dataset/method/variant/seed/round/acc/f1/test_nll/val_acc/encoder_sha1/n_current/n_replay/实际编码数/云端 epoch/step/sample/三种通信字节） | 12 个角色 × 2 数据集 × 3 seeds × 80 轮 |
 | `main/per_seed_metrics.csv` | 逐 seed 指标（含曲线外全部字段、通信分列） | 全部 |
-| `ablations/ablation_results.*` | 4 组消融 + 相对 full 的配对差 | `ablate_*` + full |
+| `ablations/ablation_results.*` | 4 组消融 + 相对 full 的配对差（C100 current_only 用 qfix） | `ablate_*` + `ablate_current_qfix` + full |
+| `ablations/current_only_legacy_c100.*` | q>n 修复前 C100 current_only 的逐 seed 归档与 known issue | `ablate_current` |
 | `budgets/budget_results.*` | M=245/490/980 精度与资源 | `budget245/980` + M=490 |
 | `resources/resource_costs.*` | 初始化/在线分项 TFLOPs、通信三口径、耗时、峰值显存 | 主表 run |
 | `resources/flops_audit.csv` | old vs new 分阶段 FLOPs、counting method、coverage、correction reason、有效代表/填充行数 | 主表 run |
-| `resources/flops_details.csv` | 逐 run 的 DM 填充行数/有效代表、ExStream 插入/合并、KIP support/target | 全部 |
-| `resources/flops_validation.csv` | 小规模解析 vs 算子计数（DM/KIP/ExStream cdist+matmul） | 无 |
+| `resources/flops_stages.csv` | 审计后按 dataset/route/stage 聚合的 TFLOPs（Fig.5 的唯一数据源） | 主表 run |
+| `resources/flops_details.csv` | 逐 run：DM 填充/有效代表、ExStream 插入/合并/拷贝/索引/比较、KIP pre/step/post/带宽/solve 分项 | 全部 |
+| `resources/flops_validation.csv` | 小规模解析 vs 算子计数；共同覆盖项与 solve/cdist 补项分列 | 无 |
+| `resources/kip_flops_breakdown.csv` | KIP 优化前评估、每步、优化后评估、带宽、solve 分项 | KIP 主表 run |
+| `resources/exstream_memory_ops.csv` | ExStream 插入/合并、拷贝/索引/比较操作与合并 FLOPs 分列 | ExStream 主表 run |
 | `resources/resource_costs_v1.csv` | v1 资源表归档（old_flops 来源） | 主表 run |
 | `alignment/alignment_diagnostics.csv` | 每次 encoder 更新的锚点数、fit/heldout、前后误差、截断比例、类中心误差 | full DM-Multi 3 seeds |
 | `alignment/anchor_coverage*.csv` | 逐更新轮、逐类锚点覆盖（重放数据流与 replay 种子重建） | full DM-Multi 3 seeds |
 | `alignment/paired_accuracy_diff.csv` | 逐 seed、逐轮 full − no_alignment 准确率差 | full / no_alignment |
 | `alignment/current_only_quotas.csv` | current_only 逐轮配额、与 Full 固定配额/当前类计数的 L1 差、DM 损失项 | current_only / full |
-| `verification_report.json` | 严格核查：seeds/轮次、指纹全轮集合、ExStream 逐轮计数、索引隔离、字节守恒、长表/审计完整性（当前 7,620 项、0 失败） | 全部 |
+| `verification_report.json` | 严格核查：seeds/轮次、指纹全轮集合、ExStream 逐轮计数、索引隔离、字节守恒、长表/审计完整性（当前 7,969 项、0 失败） | 全部 |
 | `resources/normalization_stats.csv` + `normalization/*.npz` | 实际冻结归一化的 mean/std（由 Base VAE + r0 重建，未参与训练） | 主表 DM-Multi 3 seeds |
 | `figures/fig1_main_online_accuracy.*` | 主实验 round-end test accuracy（3 latent + Direct+Base） | 主表 tags |
-| `figures/fig2_ablation_curves.*` | full / frozen / no_alignment / Current-batch representatives | `ablate_*` + full |
+| `figures/fig2_ablation_curves.*` | full / frozen / no_alignment / Current-batch representatives（C100 用 qfix） | `ablate_*` + `ablate_current_qfix` + full |
 | `figures/fig3_alignment.*` | heldout 前后误差（线性轴）+ full−no_alignment 配对差 | full / no_alignment |
-| `figures/fig4_cumulative_communication.*` | 累计 application-message content bytes（含 Base 起点） | 主表 tags |
+| `figures/fig4_cumulative_communication.*` | 累计 application-message content bytes；x 轴为 completed streaming rounds，Direct+Base 在 0 轮已含 Base 上传 | 主表 tags |
 | `figures/fig5_staged_compute.*` | 修正后分阶段计算量（完整 / 排除 VAE 训练的在线分解） | 主表 tags |
-| `figures/fig6_budget_tradeoff.*` | M=245/490/980 通信—online acc 权衡（逐 seed 散点） | `budget245/980` + M=490 |
+| `figures/fig6_budget_tradeoff.*` | DM-Multi 的 M=245/490/980 通信—online acc 权衡（逐 seed 散点） | `budget245/980` + M=490 |
 | `figures/captions.md` | 六张图的完整图注 | — |
 | `tables/*.tex` | 可直接复制的 LaTeX（booktabs） | 以上聚合 |
 
@@ -187,13 +205,24 @@ run JSON 不记录逐代表位移；`alignment/current_only_quotas.csv` 保存�
 - **ExStream**：按真实整数类配额重建逐类插入/合并事件，并与日志
   `n_inserted/n_merged` 逐轮对账；r0 已用于初始化，不再计一次常规插入；
   KMeans 初始代表构建单列为 `init_rep_build`，实际迭代次数未记录时按
-  `max_iter=100` 给上界。
-- **KIP**：计入核矩阵、闭式 solve、solve/核矩阵反传、带宽估计；
-  `torch.flop_counter` 不统计 `linalg.solve`，解析补项在 `coverage` 中标注；
-  exp/median sort 等未覆盖算子明确列出。小规模对比见
-  `resources/flops_validation.csv`。
+  `max_iter=100` 给上界。插入的数据拷贝、索引/gather 与比较操作在
+  `flops_details.csv` 单列，**不计为 FLOPs**；合并只计 cdist 矩阵乘、
+  平方与加权平均算术。
+- **KIP**：按实际执行路径分列优化前 `_terms`、每个优化步和优化后
+  `_terms`；pre/post 都包含 `linalg.solve`，步数使用日志中的实际
+  `n_done`（零步/提前退出按实际调用次数处理）。带宽估计使用配置
+  `kip_bandwidth_samples` 与 `_stride_sample` 的实际输出行数（例如
+  target=1490、cap=512 时为 497 行，而不是 512）。`torch.flop_counter`
+  不统计 `linalg.solve`，该部分单列为 analytic supplement；
+  exp/median sort 等未覆盖算子明确列出。小规模校验先比较双方共同覆盖
+  的矩阵乘，再单列 solve/cdist 补项，见 `resources/flops_validation.csv`。
 - **Raw**：原图直传没有编码器；只计云端小 ResNet 训练。像素量化/打包
   不计入模型 FLOPs。
+- 本轮定点修正的资源差异：KIP `rep_update` C10 10.024→7.671 TFLOPs、
+  C100 10.661→8.531 TFLOPs（pre/step/post/solve/带宽分项见
+  `resources/kip_flops_breakdown.csv`）；ExStream `rep_update`
+  C10 0.19472→0.19482、C100 0.002124→0.002364 TFLOPs（拷贝/索引/比较
+  与浮点算术分列见 `resources/exstream_memory_ops.csv`）。
 - 缺阶段数据直接报错，不画成零；raw 路线的结构性零在 `flops_details.csv`
   与图注中明确说明。
 
@@ -232,10 +261,13 @@ run JSON 不记录逐代表位移；`alignment/current_only_quotas.csv` 保存�
 bash paper_results/scripts/run_paper_experiments.sh
 
 # 导出（只读原始 JSON，不训练）
+# 资源统计：读取 raw_runs，做 CPU 单元测量，生成 resources/*.csv
 python paper_results/scripts/export_metrics.py
 python paper_results/scripts/export_anchor_coverage.py
 python paper_results/scripts/export_normalization.py   # 仅此步需要 Base checkpoint
-python paper_results/scripts/export_figures.py         # 不需要 checkpoint/GPU
+
+# 绘图：只读 resources/*.csv 与逐轮 run JSON；不测 FLOPs/不加载 CIFAR
+python paper_results/scripts/export_figures.py
 python paper_results/scripts/verify_consistency.py   # 失败时非零退出
 
 # 反例测试
@@ -257,10 +289,11 @@ python -m pytest -q vae_streaming/tests/test_streaming_protocol.py \
   CIFAR-100 优于 Direct + Base**：DM 37.27、KIP 34.00 均低于 38.82，
   只有 ExStream 更高。
 - 机制消融（表 `ablation`、图 2/3）：frozen 末轮 −3.66/−4.63；
-  no_alignment −0.64±0.59 / −2.66±0.60；current_only **+1.63/+4.36**。
+  no_alignment −0.64±0.59 / −2.66±0.60；current_only **+1.63/+4.43**。
   在 IID 80 轮下，历史代表压缩没有收益；current_only 是最强基线。
-  **完整 DM 不优于 current_only 的结果必须保留**。C100 current_only 的
-  末轮受 q>n 旧选样 bug 影响（见 §3），需要完整重跑；r78 配对差仍为正。
+  **完整 DM 不优于 current_only 的结果必须保留**。C100 current_only 已用
+  修复后的 `ablate_current_qfix` 重跑（3 seeds×80 轮），旧 q>n 结果归档在
+  `current_only_legacy_c100.csv`，不进入主消融表/Fig.2。
 - 对齐（`alignment/*`、图 3）：held-out 相对误差 C10 0.213→0.174、
   C100 0.274→0.227；下游收益 C10 很弱、C100 明显，不能把误差下降
   直接当作 accuracy 提升。
@@ -268,7 +301,7 @@ python -m pytest -q vae_streaming/tests/test_streaming_protocol.py \
   C100 M=245 低 1.32 pp，M=980 无收益。固定 10 epoch 下各预算更新步数
   不同（800/1600/3200），不是固定计算量对比；不能只凭测试均值宣称
   最优预算。M=980 在 2× 通信/步数下不推荐。
-- 资源（表 `resource`、图 5）：修正后 VAE 总计算 1.82–1.92 PFLOPs，
+- 资源（表 `resource`、图 5）：修正后 VAE 总计算 1.82–1.93 PFLOPs，
   仍高于 Direct + Base 的 1.731 PFLOPs；可以声称通信降低
   （40.72 vs 151.25 MB），不能声称总计算或能耗降低。峰值显存未做
   边缘/云拆分。

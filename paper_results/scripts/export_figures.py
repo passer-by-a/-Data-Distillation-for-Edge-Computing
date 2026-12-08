@@ -6,6 +6,7 @@ checkpoint，也不需要 GPU。缺少 run/seed/轮次时直接抛错；不截�
 （ddof=1）。
 """
 import os
+import csv
 
 import matplotlib
 matplotlib.use("Agg")
@@ -14,7 +15,6 @@ import numpy as np
 
 import _common as C
 import _audit
-import _flops as F
 
 plt.rcParams.update({
     "font.size": 9,
@@ -255,8 +255,7 @@ def fig_alignment():
         ax.fill_between(xr, md - sd, md + sd, color="#0072B2", alpha=0.15,
                         linewidth=0, label="±1 sample std")
         upd = sorted(up)
-        mark = upd[::max(1, len(upd) // 5)]
-        ax.plot(mark, [md[int(t)] for t in mark], linestyle="none",
+        ax.plot(upd, [md[int(t)] for t in upd], linestyle="none",
                 marker="|", color="#D55E00", ms=8, mew=1.2,
                 label="Encoder update round")
         _ylim(ax, min(0.0, (md - sd).min()), max(0.0, (md + sd).max()),
@@ -310,7 +309,7 @@ def fig_comm():
             y = np.asarray([c[1] for c in curves])
             ax.plot(x, y.mean(0), color="#0072B2",
                     ls=STYLE[route]["ls"], lw=1.25,
-                    label=("VAE latent (DM / ExStream / KIP)"
+                    label=("VAE latent (DM-Multi / ExStream / KIP)"
                            if first else None))
             if first:
                 ax.annotate(f"{y.mean(0)[-1]:.1f} MB",
@@ -331,7 +330,7 @@ def fig_comm():
                         ha="right", fontsize=8)
         ax.set_xlim(0, C.NUM_ROUNDS)
         ax.set_xticks([0, 20, 40, 60, 80])
-        ax.set_xlabel("Streaming round (0 = Base upload)")
+        ax.set_xlabel("Completed streaming rounds")
         ax.set_ylabel("Cumulative application-message\ncontent (MB)")
         ax.set_title(f"({chr(97 + j)}) {ds.replace('cifar', 'CIFAR-')}")
     h, l = axes[0].get_legend_handles_labels()
@@ -369,22 +368,18 @@ STAGE_COLOR = {
 ONLINE_STAGES = ["online_encode", "alignment", "rep_update", "online_cloud"]
 
 
-def _flops_stage_means(ds, route, units):
-    vals = []
-    for _, o in _runs(ds, route):
-        f = (F.flops_raw(o, units)
-             if route in ("direct_upload_no_base", "direct_upload_base")
-             else F.flops_vae(o, units))
-        vals.append(f)
-    out = {}
-    for k in F.STAGES + ("total",):
-        arr = [v.get(k) for v in vals]
-        if any(a is None for a in arr):
-            raise ValueError(f"{ds}/{route}: FLOPs 缺少阶段 {k}")
-        out[k] = float(np.mean(arr)) / 1e12
-    if out["total"] <= 0:
-        raise ValueError(f"{ds}/{route}: total FLOPs 非正")
-    return out
+def _load_flops_stages():
+    """读取资源统计脚本生成的审计后 CSV；绘图不重新测量 FLOPs。"""
+    path = os.path.join(C.OUT, "resources", "flops_stages.csv")
+    if not os.path.exists(path):
+        raise FileNotFoundError(
+            f"缺少 {path}；请先运行 export_metrics.py")
+    data = {}
+    with open(path, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            key = (r["dataset"], r["route"])
+            data.setdefault(key, {})[r["stage"]] = float(r["tflops_mean"])
+    return data
 
 
 def _stacked(ax, x, data, routes, stages, annotate=True):
@@ -399,7 +394,7 @@ def _stacked(ax, x, data, routes, stages, annotate=True):
             txt = f"{v:.1f}" if v < 100 else f"{v:.0f}"
             ax.text(x[i], v, txt, ha="center", va="bottom", fontsize=8)
     ax.set_xticks(x)
-    ax.set_xticklabels([{ "dm_multi": "DM", "exstream": "ExStream",
+    ax.set_xticklabels([{"dm_multi": "DM-Multi", "exstream": "ExStream",
                          "kip": "KIP", "direct_upload_no_base": "Direct",
                          "direct_upload_base": "Direct+Base"}[r]
                         for r in routes], rotation=18, ha="right")
@@ -408,14 +403,23 @@ def _stacked(ax, x, data, routes, stages, annotate=True):
     return bottom
 
 
-def fig_compute(units):
+def fig_compute():
     routes = ["dm_multi", "exstream", "kip",
               "direct_upload_no_base", "direct_upload_base"]
+    all_flops = _load_flops_stages()
     fig, axes = plt.subplots(2, 2, figsize=(7.2, 5.6),
                              gridspec_kw={"height_ratios": [1.3, 1]})
     x = np.arange(len(routes))
     for j, ds in enumerate(C.DATASETS):
-        data = {r: _flops_stage_means(ds, r, units) for r in routes}
+        data = {}
+        for route in routes:
+            vals = all_flops.get((ds, route))
+            if vals is None:
+                raise KeyError(f"flops_stages.csv 缺少 {ds}/{route}")
+            for k in STAGE_ORDER + ["total"]:
+                if k not in vals:
+                    raise KeyError(f"flops_stages.csv 缺少 {ds}/{route}/{k}")
+            data[route] = vals
         ax = axes[0, j]
         tot = _stacked(ax, x, data, routes, STAGE_ORDER)
         ax.set_ylabel("Cumulative compute (TFLOPs)")
@@ -424,10 +428,11 @@ def fig_compute(units):
         ax.set_ylim(0, float(tot.max()) * 1.16)
         ax = axes[1, j]
         tot2 = _stacked(ax, x, data, routes, ONLINE_STAGES)
-        ax.set_ylabel("Online compute excl. VAE (TFLOPs)")
+        ax.set_ylabel("Online compute excluding\nVAE training (TFLOPs)",
+                      fontsize=8.5)
         ax.set_title(f"({chr(99 + j)}) "
-                     f"{ds.replace('cifar', 'CIFAR-')} — online stages "
-                     "excl. VAE", fontsize=9)
+                     f"{ds.replace('cifar', 'CIFAR-')} — online stages",
+                     fontsize=9)
         ax.set_ylim(0, float(tot2.max()) * 1.18)
     h, l = axes[0, 0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=3, frameon=False,
@@ -437,8 +442,10 @@ def fig_compute(units):
 
 
 def fig_budget():
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.1))
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.2))
     markers = {"245": "o", "490": "s", "980": "^"}
+    offsets = {"245": (7, 8), "490": (7, -14), "980": (8, 9)}
+    halign = {"245": "left", "490": "left", "980": "left"}
     for j, ds in enumerate(C.DATASETS):
         ax = axes[j]
         for label, route in (("245", "m245"), ("490", "m490"),
@@ -451,11 +458,12 @@ def fig_budget():
             ym, ysd = C.mean_std(ys)
             ax.errorbar(xm, ym, xerr=xsd, yerr=ysd, fmt=markers[label],
                         color="#0072B2", ms=5, capsize=2, lw=1,
-                        label=f"M={label} (VAE + MLP)")
+                        label=f"M={label} (DM-Multi + MLP)")
             ax.scatter(xs, ys, s=11, color="#0072B2", alpha=0.65,
                        edgecolors="white", linewidths=0.4, zorder=3)
             ax.annotate(f"M={label}", (xm, ym), textcoords="offset points",
-                        xytext=(5, 5), fontsize=8)
+                        xytext=offsets[label], fontsize=8,
+                        ha=halign[label])
         runs = _runs(ds, "direct_upload_base")
         xs = [C.run_metrics(o)["comm_total_bytes"] / 1e6 for _, o in runs]
         ys = [C.run_metrics(o)["online_avg"] for _, o in runs]
@@ -470,22 +478,22 @@ def fig_budget():
                     ha="right", fontsize=8)
         ax.set_xlabel("Cumulative application-message content (MB)")
         ax.set_ylabel("Online average accuracy (%)")
-        ax.set_title(f"({chr(97 + j)}) {ds.replace('cifar', 'CIFAR-')}")
+        ax.set_title(f"({chr(97 + j)}) "
+                     f"{ds.replace('cifar', 'CIFAR-')} — DM-Multi budget")
         ax.grid(alpha=0.22)
     h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=4, frameon=False,
-               bbox_to_anchor=(0.5, -0.02))
-    fig.tight_layout(rect=(0, 0.11, 1, 1))
+    fig.legend(h, l, loc="lower center", ncol=2, frameon=False,
+               bbox_to_anchor=(0.5, -0.04))
+    fig.tight_layout(rect=(0, 0.18, 1, 1))
     _save(fig, "fig6_budget_tradeoff")
 
 
 def main():
-    units = F.measure_units()
     fig_main()
     fig_ablation()
     fig_alignment()
     fig_comm()
-    fig_compute(units)
+    fig_compute()
     fig_budget()
 
 

@@ -87,5 +87,5 @@
  "checkpoints_dir": "/root/autodl-tmp/diffusion distillation/vae_streaming/checkpoints",
  "figures_dir": "/root/autodl-tmp/diffusion distillation/vae_streaming/figures",
  "_path": "/root/autodl-tmp/diffusion distillation/vae_streaming/configs/cifar100_supervised_multi80_u2.yaml",
- "_run_tag": "ablate_current"
+ "_run_tag": "ablate_current_qfix"
 }

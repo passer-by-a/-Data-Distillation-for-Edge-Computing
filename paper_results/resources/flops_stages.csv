@@ -39,16 +39,16 @@ cifar10,direct_upload_no_base,Direct,alignment,3,0.0,0.0
 cifar10,direct_upload_no_base,Direct,rep_update,3,0.0,0.0
 cifar10,direct_upload_no_base,Direct,online_cloud,3,989.280854016,0.0
 cifar10,direct_upload_no_base,Direct,total,3,989.280854016,0.0
-cifar10,direct_upload_base,Direct + Base,base_model,3,741.960640512,1.3923737144427707e-13
-cifar10,direct_upload_base,Direct + Base,init_encode,3,0.0,0.0
-cifar10,direct_upload_base,Direct + Base,init_rep_build,3,0.0,0.0
-cifar10,direct_upload_base,Direct + Base,cloud_init_fit,3,0.0,0.0
-cifar10,direct_upload_base,Direct + Base,online_vae_train,3,0.0,0.0
-cifar10,direct_upload_base,Direct + Base,online_encode,3,0.0,0.0
-cifar10,direct_upload_base,Direct + Base,alignment,3,0.0,0.0
-cifar10,direct_upload_base,Direct + Base,rep_update,3,0.0,0.0
-cifar10,direct_upload_base,Direct + Base,online_cloud,3,989.280854016,0.0
-cifar10,direct_upload_base,Direct + Base,total,3,1731.241494528,0.0
+cifar10,direct_upload_base,Image upload,base_model,3,741.960640512,1.3923737144427707e-13
+cifar10,direct_upload_base,Image upload,init_encode,3,0.0,0.0
+cifar10,direct_upload_base,Image upload,init_rep_build,3,0.0,0.0
+cifar10,direct_upload_base,Image upload,cloud_init_fit,3,0.0,0.0
+cifar10,direct_upload_base,Image upload,online_vae_train,3,0.0,0.0
+cifar10,direct_upload_base,Image upload,online_encode,3,0.0,0.0
+cifar10,direct_upload_base,Image upload,alignment,3,0.0,0.0
+cifar10,direct_upload_base,Image upload,rep_update,3,0.0,0.0
+cifar10,direct_upload_base,Image upload,online_cloud,3,989.280854016,0.0
+cifar10,direct_upload_base,Image upload,total,3,1731.241494528,0.0
 cifar100,dm_multi,DM-Multi,base_model,3,498.95775097344,0.0
 cifar100,dm_multi,DM-Multi,init_encode,3,0.12414746624,0.0
 cifar100,dm_multi,DM-Multi,init_rep_build,3,6.144e-07,0.0
@@ -89,13 +89,13 @@ cifar100,direct_upload_no_base,Direct,alignment,3,0.0,0.0
 cifar100,direct_upload_no_base,Direct,rep_update,3,0.0,0.0
 cifar100,direct_upload_no_base,Direct,online_cloud,3,989.30980595712,1.3923737144427707e-13
 cifar100,direct_upload_no_base,Direct,total,3,989.30980595712,1.3923737144427707e-13
-cifar100,direct_upload_base,Direct + Base,base_model,3,742.07699748864,1.3923737144427707e-13
-cifar100,direct_upload_base,Direct + Base,init_encode,3,0.0,0.0
-cifar100,direct_upload_base,Direct + Base,init_rep_build,3,0.0,0.0
-cifar100,direct_upload_base,Direct + Base,cloud_init_fit,3,0.0,0.0
-cifar100,direct_upload_base,Direct + Base,online_vae_train,3,0.0,0.0
-cifar100,direct_upload_base,Direct + Base,online_encode,3,0.0,0.0
-cifar100,direct_upload_base,Direct + Base,alignment,3,0.0,0.0
-cifar100,direct_upload_base,Direct + Base,rep_update,3,0.0,0.0
-cifar100,direct_upload_base,Direct + Base,online_cloud,3,989.30980595712,1.3923737144427707e-13
-cifar100,direct_upload_base,Direct + Base,total,3,1731.38680344576,0.0
+cifar100,direct_upload_base,Image upload,base_model,3,742.07699748864,1.3923737144427707e-13
+cifar100,direct_upload_base,Image upload,init_encode,3,0.0,0.0
+cifar100,direct_upload_base,Image upload,init_rep_build,3,0.0,0.0
+cifar100,direct_upload_base,Image upload,cloud_init_fit,3,0.0,0.0
+cifar100,direct_upload_base,Image upload,online_vae_train,3,0.0,0.0
+cifar100,direct_upload_base,Image upload,online_encode,3,0.0,0.0
+cifar100,direct_upload_base,Image upload,alignment,3,0.0,0.0
+cifar100,direct_upload_base,Image upload,rep_update,3,0.0,0.0
+cifar100,direct_upload_base,Image upload,online_cloud,3,989.30980595712,1.3923737144427707e-13
+cifar100,direct_upload_base,Image upload,total,3,1731.38680344576,0.0

@@ -13,7 +13,7 @@ import _audit
 
 MAIN_ROUTES = ["dm_multi", "exstream", "kip",
                "direct_upload_no_base", "direct_upload_base"]
-# 论文主表/主文图只展示 Direct + Base；无 Base 直传仅保留在历史资源中。
+# 论文主表/主文图只展示 Image upload；无 Base 直传仅保留在历史资源中。
 DISPLAY_ROUTES = ["dm_multi", "exstream", "kip", "direct_upload_base"]
 ABLATIONS = ["full", "frozen_encoder", "no_alignment", "current_only"]
 BUDGETS = [("245", "m245"), ("490", "m490"), ("980", "m980")]
@@ -829,7 +829,7 @@ GROUPS_ONLINE_EXCL = [
 SHORT_LABEL = {
     "dm_multi": "DM-Multi", "exstream": "ExStream", "kip": "KIP",
     "direct_upload_no_base": "Direct",
-    "direct_upload_base": "Direct + Base",
+    "direct_upload_base": "Image upload",
 }
 
 

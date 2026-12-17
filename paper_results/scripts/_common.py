@@ -40,7 +40,7 @@ LABELS = {
     "exstream": "ExStream",
     "kip": "KIP",
     "direct_upload_no_base": "Direct",
-    "direct_upload_base": "Direct + Base",
+    "direct_upload_base": "Image upload",
     "full": "full",
     "frozen_encoder": "frozen_encoder",
     "no_alignment": "no_alignment",

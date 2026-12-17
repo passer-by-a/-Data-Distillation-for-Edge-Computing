@@ -29,8 +29,8 @@ VARIANTS = ["dm_multi", "exstream", "kip",
 SHARED_VAE = ["dm_multi", "exstream", "kip", "full", "no_alignment",
               "current_only", "current_only_legacy", "m245", "m490", "m980"]
 MAIN4 = ["dm_multi", "exstream", "kip", "direct_upload_base"]
-NAME = {"dm_multi": "DM-Multi", "exstream": "ExStream", "kip": "KIP",
-        "direct_upload_base": "Direct + Base"}
+NAME = {"dm_multi": "DM", "exstream": "ExStream", "kip": "KIP",
+        "direct_upload_base": "Image upload"}
 
 
 def _hashes(o):
@@ -491,6 +491,7 @@ def main():
     check("figures_no_measure_units", "measure_units" not in fig_src)
     check("figures_no_stream_facts", "stream_facts" not in fig_src)
     check("figures_no_causalstream", "CausalStream" not in fig_src)
+    check("fig5_no_inset", "inset_axes" not in fig_src)
 
     # 11) Fig.5 分组守恒：9 项 -> 4 组 -> Total
     gc_path = os.path.join(C.OUT, "resources", "grouped_compute.csv")
@@ -521,6 +522,37 @@ def main():
                           (ds, route, "online_excl_vae", "T")]) < 1e-9)
     else:
         check("grouped_compute_exists", False)
+
+    # 11b) Fig.5 绘图数据：C10 两面板逐组求和 = 组内 Total；C100 行保留
+    fig5_path = os.path.join(C.OUT, "figures", "data",
+                             "fig5_staged_compute.csv")
+    if os.path.exists(fig5_path):
+        with open(fig5_path, newline="", encoding="utf-8") as f:
+            f5 = list(csv.DictReader(f))
+        check("fig5_rows", len(f5) == 2 * (4 * 5 + 3 * 4), str(len(f5)))
+        check("fig5_c100_retained",
+              any(r["dataset"] == "cifar100" for r in f5))
+        f5map = {}
+        for r in f5:
+            key = (r["dataset"], r["method"], r["scope"], r["group_key"])
+            f5map[key] = float(r["mean_tflops"])
+        for route in MAIN4:
+            keys = ("A", "B", "C", "D")
+            got = sum(f5map[("cifar10", NAME[route], "full", k)]
+                      for k in keys)
+            total = f5map[("cifar10", NAME[route], "full", "T")]
+            check(f"fig5_sum_{route}_full", abs(got - total) < 1e-9,
+                  f"{got} != {total}")
+        for route in ("dm_multi", "exstream", "kip"):
+            keys = ("B", "C", "D")
+            got = sum(f5map[("cifar10", NAME[route],
+                             "online_excl_vae", k)] for k in keys)
+            total = f5map[("cifar10", NAME[route],
+                           "online_excl_vae", "T")]
+            check(f"fig5_sum_{route}_online", abs(got - total) < 1e-9,
+                  f"{got} != {total}")
+    else:
+        check("fig5_data_exists", False)
 
     # 12) Fig.7 逐点对应原始日志：80 轮、10 epoch、loss 有限
     fig7_path = os.path.join(C.OUT, "figures", "data",
@@ -585,7 +617,8 @@ def main():
     else:
         check("fig4_data_exists", False)
 
-    # 14) 图 PDF：固定 7.16 in 宽，字体已嵌入且为实际安装的 Arial
+    # 14) 图 PDF：Fig.3 为 7.14 in 双栏宽，其余单栏图 3.5 in；
+    #     字体已嵌入且为 Times New Roman 或 STIXGeneral
     fig_names = ["fig1_main_online_accuracy", "fig2_ablation_curves",
                  "fig3_alignment", "fig4_cumulative_communication",
                  "fig5_staged_compute", "fig6_budget_tradeoff",
@@ -603,8 +636,9 @@ def main():
                 continue
             reader = PdfReader(path)
             width_in = float(reader.pages[0].mediabox.width) / 72.0
-            check(f"pdf_width_{nm}", abs(width_in - 7.16) < 0.02,
-                  f"{width_in:.3f} in")
+            width_expect = 7.14 if nm == "fig3_alignment" else 3.5
+            check(f"pdf_width_{nm}", abs(width_in - width_expect) < 0.02,
+                  f"{width_in:.3f} in (expect {width_expect})")
             fonts = []
             for page in reader.pages:
                 res = page.get("/Resources")
@@ -637,8 +671,13 @@ def main():
                         embedded = False
             check(f"pdf_fonts_embedded_{nm}",
                   has_desc and embedded and not type3, f"{sorted(base_names)}")
-            check(f"pdf_fonts_arial_{nm}",
-                  bool(base_names) and all("Arial" in x for x in base_names),
+            families = {("Times" if "Times" in x else "STIX")
+                        for x in base_names
+                        if ("Times" in x or "STIX" in x)}
+            check(f"pdf_fonts_expected_{nm}",
+                  bool(base_names)
+                  and all(("Times" in x or "STIX" in x) for x in base_names)
+                  and len(families) == 1,
                   f"{sorted(base_names)}")
 
     report["n_checks"] = len(report["checks"])

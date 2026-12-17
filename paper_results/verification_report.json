@@ -39836,6 +39836,11 @@
    "detail": ""
   },
   {
+   "check": "fig5_no_inset",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "check": "grouped_compute_rows",
    "ok": true,
    "detail": "90"
@@ -39989,6 +39994,51 @@
    "check": "grouped_online_sum_cifar100_direct_upload_base",
    "ok": true,
    "detail": ""
+  },
+  {
+   "check": "fig5_rows",
+   "ok": true,
+   "detail": "64"
+  },
+  {
+   "check": "fig5_c100_retained",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "fig5_sum_dm_multi_full",
+   "ok": true,
+   "detail": "1894.70212532224 != 1894.70212532224"
+  },
+  {
+   "check": "fig5_sum_exstream_full",
+   "ok": true,
+   "detail": "1821.329804985149 != 1821.329804985149"
+  },
+  {
+   "check": "fig5_sum_kip_full",
+   "ok": true,
+   "detail": "1848.6784292002933 != 1848.6784292002933"
+  },
+  {
+   "check": "fig5_sum_direct_upload_base_full",
+   "ok": true,
+   "detail": "1731.2414945280002 != 1731.2414945280002"
+  },
+  {
+   "check": "fig5_sum_dm_multi_online",
+   "ok": true,
+   "detail": "92.4409856 != 92.4409856"
+  },
+  {
+   "check": "fig5_sum_exstream_online",
+   "ok": true,
+   "detail": "19.068665262908997 != 19.068665262908997"
+  },
+  {
+   "check": "fig5_sum_kip_online",
+   "ok": true,
+   "detail": "46.41728947805334 != 46.41728947805334"
   },
   {
    "check": "fig7_rows",
@@ -59483,17 +59533,17 @@
   {
    "check": "pdf_width_fig1_main_online_accuracy",
    "ok": true,
-   "detail": "7.160 in"
+   "detail": "3.500 in (expect 3.5)"
   },
   {
    "check": "pdf_fonts_embedded_fig1_main_online_accuracy",
    "ok": true,
-   "detail": "['/GOFYPY+ArialMT']"
+   "detail": "['/CNAJXZ+TimesNewRomanPSMT']"
   },
   {
-   "check": "pdf_fonts_arial_fig1_main_online_accuracy",
+   "check": "pdf_fonts_expected_fig1_main_online_accuracy",
    "ok": true,
-   "detail": "['/GOFYPY+ArialMT']"
+   "detail": "['/CNAJXZ+TimesNewRomanPSMT']"
   },
   {
    "check": "pdf_exists_fig2_ablation_curves",
@@ -59503,17 +59553,17 @@
   {
    "check": "pdf_width_fig2_ablation_curves",
    "ok": true,
-   "detail": "7.160 in"
+   "detail": "3.500 in (expect 3.5)"
   },
   {
    "check": "pdf_fonts_embedded_fig2_ablation_curves",
    "ok": true,
-   "detail": "['/GOFYPY+ArialMT']"
+   "detail": "['/CNAJXZ+TimesNewRomanPSMT']"
   },
   {
-   "check": "pdf_fonts_arial_fig2_ablation_curves",
+   "check": "pdf_fonts_expected_fig2_ablation_curves",
    "ok": true,
-   "detail": "['/GOFYPY+ArialMT']"
+   "detail": "['/CNAJXZ+TimesNewRomanPSMT']"
   },
   {
    "check": "pdf_exists_fig3_alignment",
@@ -59523,17 +59573,17 @@
   {
    "check": "pdf_width_fig3_alignment",
    "ok": true,
-   "detail": "7.160 in"
+   "detail": "7.141 in (expect 7.14)"
   },
   {
    "check": "pdf_fonts_embedded_fig3_alignment",
    "ok": true,
-   "detail": "['/GOFYPY+ArialMT']"
+   "detail": "['/CNAJXZ+TimesNewRomanPSMT']"
   },
   {
-   "check": "pdf_fonts_arial_fig3_alignment",
+   "check": "pdf_fonts_expected_fig3_alignment",
    "ok": true,
-   "detail": "['/GOFYPY+ArialMT']"
+   "detail": "['/CNAJXZ+TimesNewRomanPSMT']"
   },
   {
    "check": "pdf_exists_fig4_cumulative_communication",
@@ -59543,17 +59593,17 @@
   {
    "check": "pdf_width_fig4_cumulative_communication",
    "ok": true,
-   "detail": "7.160 in"
+   "detail": "3.500 in (expect 3.5)"
   },
   {
    "check": "pdf_fonts_embedded_fig4_cumulative_communication",
    "ok": true,
-   "detail": "['/GOFYPY+ArialMT']"
+   "detail": "['/CNAJXZ+TimesNewRomanPSMT']"
   },
   {
-   "check": "pdf_fonts_arial_fig4_cumulative_communication",
+   "check": "pdf_fonts_expected_fig4_cumulative_communication",
    "ok": true,
-   "detail": "['/GOFYPY+ArialMT']"
+   "detail": "['/CNAJXZ+TimesNewRomanPSMT']"
   },
   {
    "check": "pdf_exists_fig5_staged_compute",
@@ -59563,17 +59613,17 @@
   {
    "check": "pdf_width_fig5_staged_compute",
    "ok": true,
-   "detail": "7.160 in"
+   "detail": "3.500 in (expect 3.5)"
   },
   {
    "check": "pdf_fonts_embedded_fig5_staged_compute",
    "ok": true,
-   "detail": "['/GOFYPY+ArialMT']"
+   "detail": "['/CNAJXZ+TimesNewRomanPSMT']"
   },
   {
-   "check": "pdf_fonts_arial_fig5_staged_compute",
+   "check": "pdf_fonts_expected_fig5_staged_compute",
    "ok": true,
-   "detail": "['/GOFYPY+ArialMT']"
+   "detail": "['/CNAJXZ+TimesNewRomanPSMT']"
   },
   {
    "check": "pdf_exists_fig6_budget_tradeoff",
@@ -59583,17 +59633,17 @@
   {
    "check": "pdf_width_fig6_budget_tradeoff",
    "ok": true,
-   "detail": "7.160 in"
+   "detail": "3.500 in (expect 3.5)"
   },
   {
    "check": "pdf_fonts_embedded_fig6_budget_tradeoff",
    "ok": true,
-   "detail": "['/GOFYPY+ArialMT']"
+   "detail": "['/CNAJXZ+TimesNewRomanPSMT']"
   },
   {
-   "check": "pdf_fonts_arial_fig6_budget_tradeoff",
+   "check": "pdf_fonts_expected_fig6_budget_tradeoff",
    "ok": true,
-   "detail": "['/GOFYPY+ArialMT']"
+   "detail": "['/CNAJXZ+TimesNewRomanPSMT']"
   },
   {
    "check": "pdf_exists_fig7_training_generalization",
@@ -59603,20 +59653,20 @@
   {
    "check": "pdf_width_fig7_training_generalization",
    "ok": true,
-   "detail": "7.160 in"
+   "detail": "3.500 in (expect 3.5)"
   },
   {
    "check": "pdf_fonts_embedded_fig7_training_generalization",
    "ok": true,
-   "detail": "['/GOFYPY+ArialMT']"
+   "detail": "['/CNAJXZ+TimesNewRomanPSMT']"
   },
   {
-   "check": "pdf_fonts_arial_fig7_training_generalization",
+   "check": "pdf_fonts_expected_fig7_training_generalization",
    "ok": true,
-   "detail": "['/GOFYPY+ArialMT']"
+   "detail": "['/CNAJXZ+TimesNewRomanPSMT']"
   }
  ],
  "failures": [],
- "n_checks": 11923,
+ "n_checks": 11933,
  "n_failures": 0
 }

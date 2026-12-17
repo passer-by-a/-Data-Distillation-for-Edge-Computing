@@ -20,12 +20,12 @@
 | ExStream 插入把内存拷贝当 FLOPs | 插入的拷贝/索引/比较单列，不计 FLOPs；合并只计 cdist 矩阵乘、平方与加权平均算术 | 否（仅资源） | `flops_details.csv` |
 | KIP 只计 kernel forward、带宽用 min(n,512) | 按实际路径分列优化前评估、每步、优化后评估；pre/post 都含 solve；步数用实际 `n_done`；带宽用配置上限与 `_stride_sample` 实际行数 | 否（仅资源） | `flops_audit.csv`、`flops_validation.csv` |
 | 通信口径混用 features/theoretical/file | 主表/Fig.4/Fig.6 统一 `theoretical_bytes`（application-message content bytes）；features-only 与 NPZ `file_bytes` 分列；MB=10^6 | 否（仅资源） | `resource_costs.csv`、`captions.md` |
-| `current_only` q>n 时对全部 q 重抽样 | 先保留全部 n 个索引，再固定 RNG 有放回补 q−n；C100 用新 tag 重跑 3 seeds×80 轮；旧结果归档 | **是**（CIFAR-100）；新结果进入消融表/Fig.2 | `engine.py`、`test_streaming_protocol.py`、`current_only_quotas.csv`、`current_only_legacy_c100.csv` |
+| `current_only` q>n 时对全部 q 重抽样 | 先保留全部 n 个索引，再固定 RNG 有放回补 q−n；C100 用新 tag 重跑 3 seeds×80 轮；旧结果归档 | **是**（CIFAR-100）；新结果进入消融表 | `engine.py`、`test_streaming_protocol.py`、`current_only_quotas.csv`、`current_only_legacy_c100.csv` |
 | 图表版式/统计口径不一致 | 重画 PDF+300 dpi PNG，统一方法名称/色盲配色/线型/稀疏 marker/(a)-(d)、样本标准差、真实 round 对齐；Fig.3 短刻度、Fig.4 合并单面板、Fig.5 四组计算、Fig.7 新增训练/测试 loss | 否（仅展示） | `figures/*.pdf|png`、`figures/data/*.csv`、`figures/captions.md` |
 
 **哪些修正会影响准确率：** 只有 `current_only` 的 q>n 选样修复
 （CIFAR-100）会改变 accuracy；本轮已用新 tag `ablate_current_qfix`
-重跑 3 seeds×80 轮并进入消融表/Fig.2，旧结果保留在
+重跑 3 seeds×80 轮并进入消融表，旧结果保留在
 `ablations/current_only_legacy_c100.csv` 与 manifest 的 `known_issue`。
 ExStream r0 重复计数修复在 v1 已通过 `exfix` 批次重跑，并进入主表。
 其余 FLOPs、通信字节、版本记录与绘图修正只影响资源统计或展示，
@@ -34,7 +34,7 @@ ExStream r0 重复计数修复在 v1 已通过 `exfix` 批次重跑，并进入�
 ## 1. 代码、版本与环境
 
 - 实验执行版本按 run 分列记录在 `manifest.csv`：
-  - 新批次（ExStream `exfix`、消融、预算、Direct + Base 直传；
+  - 新批次（ExStream `exfix`、消融、预算、Image upload 直传；
     无 Base 直传仅作历史归档）：
     `experiment_version=paper_run_2026-12-07`，基准 commit `6f622bf`，
     dirty 补丁 `patches/experiment_code_6f622bf_to_e696d96.patch`。
@@ -101,7 +101,7 @@ ExStream r0 重复计数修复在 v1 已通过 `exfix` 批次重跑，并进入�
 | DM-Multi / KIP 主结果（`hist490ep10_noinit`） | 复用已有 3-seed 结果；标记 `legacy_unknown` |
 | ExStream 主结果 | 重跑为 `hist490ep10_noinit_exfix`：修复空初始化 r0 批次被初始化与常规插入重复计数（旧结果 counts_sum 首轮 980、末轮 39690） |
 | Direct upload 无 Base（旧 `raw_resnet_ep10_noinit`） | 保留为历史资源；数据仍在 `raw_runs/` 与逐 seed 指标中，但不进入主表/主文图 |
-| Direct + Base | 新增 `direct_upload_base`：与 VAE 相同 Base 图像、Base 训练 30 epoch、小 ResNet、随后同一 80 轮增量协议；Base 像素上传单独计入初始化通信 |
+| Image upload | 新增 `direct_upload_base`：与 VAE 相同 Base 图像、Base 训练 30 epoch、小 ResNet、随后同一 80 轮增量协议；Base 像素上传单独计入初始化通信 |
 | 机制消融 | 新增 `ablate_frozen` / `ablate_noalign` / `ablate_current`；full 复用 DM-Multi 主结果 |
 | 预算 M=245 / 980 | 新增 `budget245` / `budget980`；M=490 复用主结果 |
 | 旧 tag（`hist490ep10`、`raw_resnet_ep10`、`raw_resnet_ep10_noinit`） | 保留在磁盘，不进入论文表 |
@@ -117,7 +117,7 @@ ExStream r0 重复计数修复在 v1 已通过 `exfix` 批次重跑，并进入�
 DM-Multi 的真实目标仅当前批次，不读取 Replay；VAE 的 Replay 与在线更新轨迹与
 full 完全相同。
 
-**current_only 仍保留 VAE Replay**；图中正式名称为
+**current_only 仍保留 VAE Replay**；消融表中的正式名称为
 “Current-batch representatives”（不是 “no replay”）。
 
 run JSON 不记录逐代表位移；`alignment/current_only_quotas.csv` 保存逐轮
@@ -155,7 +155,7 @@ run JSON 不记录逐代表位移；`alignment/current_only_quotas.csv` 保存�
 | `raw_runs/index.csv` | 原始 JSON.gz 的 sha256、字节数、路径 | 全部 |
 | `configs/main/*.yaml` | 主协议配置 | — |
 | `configs/effective/*.json` | 每个 run 的实际完整配置 | 全部 |
-| `main/main_results.*`, `tables/main.csv` | 主表：3 个潜空间方法 + Direct + Base；通信为 application-message content bytes。无 Base 直传仅保留为历史资源，不进入主表 | `hist490ep10_noinit`、`hist490ep10_noinit_exfix`、`direct_upload_base` |
+| `main/main_results.*`, `tables/main.csv` | 主表：3 个潜空间方法 + Image upload；通信为 application-message content bytes。无 Base 直传仅保留为历史资源，不进入主表 | `hist490ep10_noinit`、`hist490ep10_noinit_exfix`、`direct_upload_base` |
 | `main/rounds_long.csv` | 逐轮长表（dataset/method/variant/seed/round/acc/f1/test_nll/val_acc/encoder_sha1/n_current/n_replay/实际编码数/云端 epoch/step/sample/三种通信字节） | 12 个角色 × 2 数据集 × 3 seeds × 80 轮 |
 | `main/per_seed_metrics.csv` | 逐 seed 指标（含曲线外全部字段、通信分列） | 全部 |
 | `ablations/ablation_results.*` | 4 组消融 + 相对 full 的配对差（C100 current_only 用 qfix） | `ablate_*` + `ablate_current_qfix` + full |
@@ -174,23 +174,25 @@ run JSON 不记录逐代表位移；`alignment/current_only_quotas.csv` 保存�
 | `alignment/anchor_coverage*.csv` | 逐更新轮、逐类锚点覆盖（重放数据流与 replay 种子重建） | full DM-Multi 3 seeds |
 | `alignment/paired_accuracy_diff.csv` | 逐 seed、逐轮 full − no_alignment 准确率差 | full / no_alignment |
 | `alignment/current_only_quotas.csv` | current_only 逐轮配额、与 Full 固定配额/当前类计数的 L1 差、DM-Multi 损失项 | current_only / full |
-| `verification_report.json` | 严格核查：seeds/轮次、指纹全轮集合、ExStream 逐轮计数、索引隔离、字节守恒、长表/审计完整性、PDF 宽度/字体嵌入（当前 11,923 项、0 失败） | 全部 |
+| `verification_report.json` | 严格核查：seeds/轮次、指纹全轮集合、ExStream 逐轮计数、索引隔离、字节守恒、长表/审计完整性、PDF 宽度/字体嵌入（当前 11,933 项、0 失败） | 全部 |
 | `resources/normalization_stats.csv` + `normalization/*.npz` | 实际冻结归一化的 mean/std（由 Base VAE + r0 重建，未参与训练） | 主表 DM-Multi 3 seeds |
-| `figures/fig1_main_online_accuracy.*` | 主实验 round-end test accuracy（DM-Multi / ExStream / KIP / Direct + Base） | 主表 tags |
-| `figures/fig2_ablation_curves.*` | full / frozen / no_alignment / Current-batch representatives（C100 用 qfix） | `ablate_*` + `ablate_current_qfix` + full |
-| `figures/fig3_alignment.*` | held-out feature MSE（Before/After）+ 逐 seed 配对 Accuracy gain；短刻度为 encoder 更新 |
-| `figures/fig4_cumulative_communication.*` | 单面板累计 upload（Latent upload + Direct + Base）；C10/C100 在显示精度内重合，Direct + Base 在 0 轮含一次 Base 上传 |
-| `figures/fig5_staged_compute.*` | 4 组 estimated compute（完整 / Online stages excluding VAE training）；下排含潜空间三方法零起点放大插图 | 主表 tags |
-| `figures/fig6_budget_tradeoff.*` | DM-Multi 的 M=245/490/980 通信—online acc 权衡（逐 seed 散点） | `budget245/980` + M=490 |
-| `figures/fig7_training_generalization.*` | 每轮最后 epoch 训练 CE + 轮末 test NLL | 主表 tags |
+| `figures/fig1_main_online_accuracy.*` | 主实验 round-end test accuracy（DM / ExStream / KIP / Image upload） | 主表 tags |
+| `figures/fig2_ablation_curves.*` | full / frozen / no_alignment（Fig.2 仅展示三条曲线；current_only 结果保留在消融表与资源中） | `ablate_*` + `ablate_current_qfix` + full |
+| `figures/fig3_alignment.*` | 双栏 1×3 横向布局：CIFAR-10/CIFAR-100 held-out feature MSE（Before/After，共用图例）+ 合并的两个数据集逐 seed 配对 Accuracy gain；短刻度为 encoder 更新，逐轮阴影为配对差样本标准差 |
+| `figures/fig4_cumulative_communication.*` | 单栏 3.5 in 正方形面板：Latent upload + Image upload 两条累计曲线；C10/C100 在显示精度内重合，Image upload 在 0 轮含一次 Base 上传 |
+| `figures/fig5_staged_compute.*` | 单栏 1×2、仅 CIFAR-10：左 Complete pipeline（4 方法），右 Other online stages（3 个潜空间方法，排除初始化与在线 VAE 训练）；C100 数值保留在数据 CSV/资源表 | 主表 tags |
+| `figures/fig6_budget_tradeoff.*` | DM 的 M=245/490/980 通信—online acc 权衡（逐 seed 散点） | `budget245/980` + M=490 |
+| `figures/fig7_training_generalization.*` | 单栏 1×2：每轮最后 epoch 训练 CE（主文不再展示 test NLL；NLL 日志与数据 CSV 保留） | 主表 tags |
 | `figures/data/*.csv` | 每张图对应的绘图数据（mean/std、逐 seed 点、逐轮值） | 主表 tags |
 | `figures/captions.md` | 七张图的英文图注 | — |
-| `figures/fig7_ieeetran.tex` | Fig.7 的 IEEEtran `figure*` 插入片段（`width=\textwidth`；PDF 7.16 in，不缩放字体） | — |
+| `figures/fig7_ieeetran.tex` | Fig.7 的 IEEEtran 单栏插入片段（`width=\columnwidth`；PDF 3.5 in，不缩放字体） | — |
 | `tables/*.tex` | 可直接复制的 LaTeX（booktabs） | 以上聚合 |
 
-所有图按 7.16 in 双栏宽导出矢量 PDF（300 dpi PNG 仅用于预览），
-统一使用实际安装的 Arial、刻度/图例约 9 pt、坐标与子图标题约 9–10 pt；
-`verify_consistency.py` 检查 PDF 页面宽度、字体嵌入与 Arial 名称，
+全部图按单栏 3.5 in、每个子图 1:1 导出矢量 PDF（300 dpi PNG 仅用于预览），
+数值轴约 8 个主刻度；统一使用实际安装的 Times New Roman（缺失时
+STIXGeneral）；刻度 8 pt、图例 6.8 pt（图内，默认右上角，放不进则换角落）、
+坐标与子图标题 9 pt。
+`verify_consistency.py` 检查 PDF 页面宽度、字体嵌入与 Times/STIX 名称，
 缺少字体时绘图脚本直接报错，不回退到其他字体。
 
 ## 5. 成本统计口径
@@ -250,7 +252,7 @@ run JSON 不记录逐代表位移；`alignment/current_only_quotas.csv` 保存�
   在 `resource_costs.csv` / `rounds_long.csv` 中分列保存；
   `theoretical_bytes` 不是实际序列化文件大小。
 - MB = 10^6 bytes。主表与 Fig.4 的累计量包含 Base 初始化上传
-  （Direct + Base 在 0 轮已含一次 30.2 MB 的 Base 上传）；Latent upload
+  （Image upload 在 0 轮已含一次 30.2 MB 的 Base 上传）；Latent upload
   从 (0,0) 开始。
 - 每条曲线的末端都断言等于对应 run 的 `cumulative_upload_bytes`；
   `verify_consistency.py` 进一步断言主表 `comm_mb` 与逐 seed 累计完全一致。
@@ -303,10 +305,10 @@ python -m pytest -q vae_streaming/tests/test_streaming_protocol.py \
 - 主结果（表 `main`、图 1）：**ExStream 是三个潜空间方法中末轮均值最高**
   （C10 80.22±0.15，C100 39.62±0.82）；**CIFAR-10 online 均值最高的是 KIP**
   （77.34±0.35）。三者通信相同（40.72 MB）。
-- Direct + Base（表 `main`、图 4/6）：Base 30 epoch 提升 online
+- Image upload（表 `main`、图 4/6）：Base 30 epoch 提升 online
   +8.91/+10.00 pp（C10/C100）与末轮 +3.96/+6.45 pp，但上传 151.25 MB；
   ExStream 在 27% 通信下末轮高 5.97/0.80 pp。**不能声称全部潜空间方法在
-  CIFAR-100 优于 Direct + Base**：DM-Multi 37.27、KIP 34.00 均低于 38.82，
+  CIFAR-100 优于 Image upload**：DM-Multi 37.27、KIP 34.00 均低于 38.82，
   只有 ExStream 更高。
 - 机制消融（表 `ablation`、图 2/3）：frozen 末轮 −3.66/−4.63；
   no_alignment −0.64±0.59 / −2.66±0.60；current_only **+1.63/+4.43**。
@@ -322,6 +324,6 @@ python -m pytest -q vae_streaming/tests/test_streaming_protocol.py \
   不同（800/1600/3200），不是固定计算量对比；不能只凭测试均值宣称
   最优预算。M=980 在 2× 通信/步数下不推荐。
 - 资源（表 `resource`、图 5）：修正后 VAE 总计算 1.82–1.93 PFLOPs，
-  仍高于 Direct + Base 的 1.731 PFLOPs；可以声称通信降低
+  仍高于 Image upload 的 1.731 PFLOPs；可以声称通信降低
   （40.72 vs 151.25 MB），不能声称总计算或能耗降低。峰值显存未做
   边缘/云拆分。

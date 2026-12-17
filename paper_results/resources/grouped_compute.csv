@@ -35,15 +35,15 @@ cifar10,direct_upload_no_base,Direct,online_excl_vae,B,Online representation,3,0
 cifar10,direct_upload_no_base,Direct,online_excl_vae,C,Representative update,3,0.0,0.0
 cifar10,direct_upload_no_base,Direct,online_excl_vae,D,Cloud training,3,989.280854016,0.0
 cifar10,direct_upload_no_base,Direct,online_excl_vae,T,Total,3,989.280854016,0.0
-cifar10,direct_upload_base,Direct + Base,full,A,Initialization,3,741.960640512,1.3923737144427707e-13
-cifar10,direct_upload_base,Direct + Base,full,B,Online representation,3,0.0,0.0
-cifar10,direct_upload_base,Direct + Base,full,C,Representative update,3,0.0,0.0
-cifar10,direct_upload_base,Direct + Base,full,D,Cloud training,3,989.280854016,0.0
-cifar10,direct_upload_base,Direct + Base,full,T,Total,3,1731.2414945280002,2.7847474288855413e-13
-cifar10,direct_upload_base,Direct + Base,online_excl_vae,B,Online representation,3,0.0,0.0
-cifar10,direct_upload_base,Direct + Base,online_excl_vae,C,Representative update,3,0.0,0.0
-cifar10,direct_upload_base,Direct + Base,online_excl_vae,D,Cloud training,3,989.280854016,0.0
-cifar10,direct_upload_base,Direct + Base,online_excl_vae,T,Total,3,989.280854016,0.0
+cifar10,direct_upload_base,Image upload,full,A,Initialization,3,741.960640512,1.3923737144427707e-13
+cifar10,direct_upload_base,Image upload,full,B,Online representation,3,0.0,0.0
+cifar10,direct_upload_base,Image upload,full,C,Representative update,3,0.0,0.0
+cifar10,direct_upload_base,Image upload,full,D,Cloud training,3,989.280854016,0.0
+cifar10,direct_upload_base,Image upload,full,T,Total,3,1731.2414945280002,2.7847474288855413e-13
+cifar10,direct_upload_base,Image upload,online_excl_vae,B,Online representation,3,0.0,0.0
+cifar10,direct_upload_base,Image upload,online_excl_vae,C,Representative update,3,0.0,0.0
+cifar10,direct_upload_base,Image upload,online_excl_vae,D,Cloud training,3,989.280854016,0.0
+cifar10,direct_upload_base,Image upload,online_excl_vae,T,Total,3,989.280854016,0.0
 cifar100,dm_multi,DM-Multi,full,A,Initialization,3,499.08189905408,0.0
 cifar100,dm_multi,DM-Multi,full,B,Online representation,3,1341.156733878272,0.0
 cifar100,dm_multi,DM-Multi,full,C,Representative update,3,83.488803913728,0.0
@@ -80,12 +80,12 @@ cifar100,direct_upload_no_base,Direct,online_excl_vae,B,Online representation,3,
 cifar100,direct_upload_no_base,Direct,online_excl_vae,C,Representative update,3,0.0,0.0
 cifar100,direct_upload_no_base,Direct,online_excl_vae,D,Cloud training,3,989.30980595712,1.3923737144427707e-13
 cifar100,direct_upload_no_base,Direct,online_excl_vae,T,Total,3,989.30980595712,1.3923737144427707e-13
-cifar100,direct_upload_base,Direct + Base,full,A,Initialization,3,742.07699748864,1.3923737144427707e-13
-cifar100,direct_upload_base,Direct + Base,full,B,Online representation,3,0.0,0.0
-cifar100,direct_upload_base,Direct + Base,full,C,Representative update,3,0.0,0.0
-cifar100,direct_upload_base,Direct + Base,full,D,Cloud training,3,989.30980595712,1.3923737144427707e-13
-cifar100,direct_upload_base,Direct + Base,full,T,Total,3,1731.38680344576,0.0
-cifar100,direct_upload_base,Direct + Base,online_excl_vae,B,Online representation,3,0.0,0.0
-cifar100,direct_upload_base,Direct + Base,online_excl_vae,C,Representative update,3,0.0,0.0
-cifar100,direct_upload_base,Direct + Base,online_excl_vae,D,Cloud training,3,989.30980595712,1.3923737144427707e-13
-cifar100,direct_upload_base,Direct + Base,online_excl_vae,T,Total,3,989.30980595712,1.3923737144427707e-13
+cifar100,direct_upload_base,Image upload,full,A,Initialization,3,742.07699748864,1.3923737144427707e-13
+cifar100,direct_upload_base,Image upload,full,B,Online representation,3,0.0,0.0
+cifar100,direct_upload_base,Image upload,full,C,Representative update,3,0.0,0.0
+cifar100,direct_upload_base,Image upload,full,D,Cloud training,3,989.30980595712,1.3923737144427707e-13
+cifar100,direct_upload_base,Image upload,full,T,Total,3,1731.38680344576,0.0
+cifar100,direct_upload_base,Image upload,online_excl_vae,B,Online representation,3,0.0,0.0
+cifar100,direct_upload_base,Image upload,online_excl_vae,C,Representative update,3,0.0,0.0
+cifar100,direct_upload_base,Image upload,online_excl_vae,D,Cloud training,3,989.30980595712,1.3923737144427707e-13
+cifar100,direct_upload_base,Image upload,online_excl_vae,T,Total,3,989.30980595712,1.3923737144427707e-13

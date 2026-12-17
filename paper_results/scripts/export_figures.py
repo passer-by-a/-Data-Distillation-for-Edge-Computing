@@ -1,9 +1,13 @@
-"""生成论文 Figure 1–6：矢量 PDF + 300 dpi PNG。
+"""生成论文 Figure 1–7：矢量 PDF + 300 dpi PNG。
 
 所有曲线只从 ``paper_results/raw_runs`` 的原始 run JSON 重建，不读取
 checkpoint，也不需要 GPU。缺少 run/seed/轮次时直接抛错；不截断曲线、
 不挑选 seed、不删除不利结果。阴影与误差条均为 3 个 seed 的样本标准差
 （ddof=1）。
+
+绘图样式：Times New Roman（缺失时 STIXGeneral）、白色背景、四边细边框、
+浅灰主网格、细线、小标记、图内图例。全部图为单栏 3.5 in、子图 1:1；
+不做 bbox_inches 裁剪，保证 PDF 页面宽度固定。
 """
 import os
 import csv
@@ -13,63 +17,128 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import font_manager as fm
-from matplotlib.patches import Rectangle
+from matplotlib.ticker import MaxNLocator
 
 import _common as C
 import _audit
 
-# 论文图统一使用实际安装的 Arial；找不到时直接报错，禁止静默回退。
-FONT_FAMILY = "Arial"
-FONT_PATH = fm.findfont(
-    fm.FontProperties(family=FONT_FAMILY), fallback_to_default=False)
-if fm.FontProperties(fname=FONT_PATH).get_name() != FONT_FAMILY:
+
+def _resolve_font():
+    """优先实际安装的 Times New Roman，缺失时使用 STIXGeneral。"""
+    last = None
+    for family in ("Times New Roman", "STIXGeneral"):
+        try:
+            path = fm.findfont(
+                fm.FontProperties(family=family), fallback_to_default=False)
+        except ValueError as exc:
+            last = exc
+            continue
+        actual = fm.FontProperties(fname=path).get_name()
+        if actual == family:
+            return family, path
     raise RuntimeError(
-        f"未找到实际安装的 {FONT_FAMILY}，当前解析到 {FONT_PATH}")
-FIG_WIDTH = 7.16
+        "未找到 Times New Roman 或 STIXGeneral；"
+        f"最后错误: {last}")
+
+
+FONT_FAMILY, FONT_PATH = _resolve_font()
+FIG_WIDTH = 3.5
+FIG_SINGLE = 3.5
 
 plt.rcParams.update({
-    "font.family": "sans-serif",
-    "font.sans-serif": [FONT_FAMILY],
+    "font.family": "serif",
+    "font.serif": [FONT_FAMILY],
     "font.size": 9,
-    "axes.titlesize": 9.5,
-    "axes.labelsize": 9.5,
-    "legend.fontsize": 9,
-    "xtick.labelsize": 9,
-    "ytick.labelsize": 9,
+    "axes.labelsize": 9,
+    "axes.titlesize": 9,
+    "legend.fontsize": 7.5,
+    "xtick.labelsize": 8,
+    "ytick.labelsize": 8,
+    "mathtext.fontset": "stix",
+    "axes.linewidth": 0.65,
+    "axes.edgecolor": "#444444",
+    "axes.labelcolor": "#222222",
+    "text.color": "#222222",
+    "axes.spines.top": True,
+    "axes.spines.right": True,
     "axes.grid": True,
-    "grid.alpha": 0.22,
+    "grid.color": "#D0D0D0",
     "grid.linewidth": 0.5,
-    "axes.spines.top": False,
-    "axes.spines.right": False,
+    "grid.alpha": 1.0,
+    "axes.axisbelow": True,
+    "xtick.direction": "out",
+    "ytick.direction": "out",
+    "xtick.major.width": 0.6,
+    "ytick.major.width": 0.6,
+    "xtick.major.size": 3,
+    "ytick.major.size": 3,
+    "xtick.color": "#444444",
+    "ytick.color": "#444444",
+    "xtick.labelcolor": "#222222",
+    "ytick.labelcolor": "#222222",
     "figure.facecolor": "white",
     "axes.facecolor": "white",
     "savefig.facecolor": "white",
     "pdf.fonttype": 42,
     "ps.fonttype": 42,
+    "legend.frameon": True,
+    "legend.facecolor": "white",
+    "legend.edgecolor": "#D0D0D0",
+    "legend.framealpha": 1.0,
 })
 
-# 色盲友好配色 + 线型 + 稀疏 marker；同一路线在所有图中保持一致。
+# 主方法统一配色/线型/标记；同一路线在所有图中保持一致。
 STYLE = {
-    "dm_multi": dict(color="#0072B2", ls="-", marker="o"),
-    "exstream": dict(color="#009E73", ls="--", marker="s"),
-    "kip": dict(color="#D55E00", ls="-.", marker="^"),
-    "direct_upload_base": dict(color="#000000", ls=(0, (5, 1)), marker="D"),
-    "full": dict(color="#0072B2", ls="-", marker="o"),
-    "frozen_encoder": dict(color="#E69F00", ls="--", marker="s"),
-    "no_alignment": dict(color="#009E73", ls="-.", marker="^"),
-    "current_only": dict(color="#CC79A7", ls=":", marker="v"),
+    "dm_multi": dict(color="#1F77B4", ls="-", marker="o"),
+    "exstream": dict(color="#2CA02C", ls="--", marker="s"),
+    "kip": dict(color="#FF7F0E", ls="-.", marker="^"),
+    "direct_upload_base": dict(color="#333333", ls=":", marker="D"),
+    "full": dict(color="#1F77B4", ls="-", marker="o"),
+    "frozen_encoder": dict(color="#D62728", ls="--", marker="s"),
+    "no_alignment": dict(color="#8C564B", ls="-.", marker="^"),
+    "current_only": dict(color="#9467BD", ls=":", marker="D"),
 }
 LABEL = {
-    "dm_multi": "DM-Multi",
+    "dm_multi": "DM",
     "exstream": "ExStream",
     "kip": "KIP",
-    "direct_upload_base": "Direct + Base",
-    "full": "Full (DM-Multi)",
+    "direct_upload_base": "Image upload",
+    "full": "Full (DM)",
     "frozen_encoder": "Frozen encoder",
     "no_alignment": "Without alignment",
     "current_only": "Current-batch representatives",
 }
-MARK_EVERY = 10
+MARK_EVERY = 9
+
+
+def _style_axes(ax, grid_axis="both"):
+    """四边细边框、向外短刻度、浅灰主网格。"""
+    for spine in ax.spines.values():
+        spine.set_visible(True)
+        spine.set_color("#444444")
+        spine.set_linewidth(0.65)
+    ax.tick_params(axis="both", which="major", direction="out",
+                   length=3, width=0.6, color="#444444",
+                   labelcolor="#222222", labelsize=8)
+    if grid_axis == "y":
+        ax.grid(False, axis="x")
+        ax.grid(True, axis="y", color="#D0D0D0", linewidth=0.5, alpha=1.0)
+    else:
+        ax.grid(True, axis="both", color="#D0D0D0", linewidth=0.5, alpha=1.0)
+    ax.set_axisbelow(True)
+
+
+def _ax_legend(ax, loc, ncol=1, handles=None, labels=None):
+    """图内紧凑图例；放不进时由调用方换角落。"""
+    if handles is None:
+        handles, labels = ax.get_legend_handles_labels()
+    leg = ax.legend(handles, labels, loc=loc, ncol=ncol, frameon=True,
+                    facecolor="white", edgecolor="#D0D0D0",
+                    framealpha=1.0, fontsize=6.8, borderpad=0.2,
+                    labelspacing=0.15, handlelength=1.2,
+                    handletextpad=0.3, borderaxespad=0.3)
+    leg.get_frame().set_linewidth(0.6)
+    return leg
 
 
 def _runs(ds, route):
@@ -96,12 +165,23 @@ def _curves(ds, route, key="acc"):
     return a.mean(0), a.std(0, ddof=1), a
 
 
-def _save(fig, name):
+def _save(fig, name, pad=0.03):
+    """固定 3.5 in 宽度不变，仅纵向裁掉多余白边后保存。
+
+    横向保留完整 figsize（避免缩放字体）；纵向按实际内容 bbox 裁剪，
+    只留 pad 英寸边距。图内坐标轴、字体与数据均不受影响。
+    """
+    from matplotlib.transforms import Bbox
     os.makedirs(os.path.join(C.OUT, "figures"), exist_ok=True)
     base = os.path.join(C.OUT, "figures", name)
-    # 不做 tight bbox 裁剪：输出宽度固定为 FIG_WIDTH，插入 \textwidth 时不缩放字体。
-    fig.savefig(base + ".pdf")
-    fig.savefig(base + ".png", dpi=300)
+    fig.canvas.draw()
+    bb = fig.get_tightbbox(fig.canvas.get_renderer())
+    fw, fh = fig.get_size_inches()
+    y0 = max(0.0, bb.y0 - pad)
+    y1 = min(fh, bb.y1 + pad)
+    crop = Bbox.from_extents(0.0, y0, fw, y1)
+    fig.savefig(base + ".pdf", bbox_inches=crop)
+    fig.savefig(base + ".png", dpi=300, bbox_inches=crop)
     plt.close(fig)
     print("figure", base)
 
@@ -130,21 +210,31 @@ def _ylim(ax, lo, hi, floor_zero=False):
     pad = max(1e-6, 0.05 * (hi - lo))
     lo, hi = lo - pad, hi + pad
     if floor_zero:
-        lo = min(0.0, lo)
+        lo = 0.0
     ax.set_ylim(lo, hi)
 
 
-def _plot_curve(ax, x, m, s, route, label=None, lw=1.35):
+def _dense_ticks(ax, x=True, y=True, nbins=8):
+    """约 8 个主刻度；由 MaxNLocator 选择易读的整齐数值。"""
+    if x:
+        ax.xaxis.set_major_locator(MaxNLocator(nbins=nbins))
+    if y:
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=nbins))
+
+
+def _plot_curve(ax, x, m, s, route, label=None, lw=1.25, ms=2.5):
     st = STYLE[route]
+    # 误差带先画，曲线后画，保证曲线在带上方。
+    ax.fill_between(x, m - s, m + s, color=st["color"], alpha=0.12,
+                    linewidth=0, zorder=2)
     ax.plot(x, m, color=st["color"], ls=st["ls"], lw=lw,
-            marker=st["marker"], markevery=MARK_EVERY, ms=3.0,
-            label=label or LABEL[route])
-    ax.fill_between(x, m - s, m + s, color=st["color"], alpha=0.15,
-                    linewidth=0)
+            marker=st["marker"], markevery=MARK_EVERY, ms=ms,
+            label=label or LABEL[route], zorder=3)
 
 
 def fig_main():
-    fig, axes = plt.subplots(1, 2, figsize=(FIG_WIDTH, 3.0), sharey=False)
+    fig, axes = plt.subplots(1, 2, figsize=(FIG_WIDTH, 2.45),
+                             sharey=False)
     routes = ["dm_multi", "exstream", "kip", "direct_upload_base"]
     data_rows = []
     for j, ds in enumerate(C.DATASETS):
@@ -162,22 +252,22 @@ def fig_main():
                     "std": float(s[t]), "n_seeds": len(C.SEEDS)})
         _ylim(ax, min(vals), max(vals))
         ax.set_xlim(0, C.NUM_ROUNDS - 1)
-        ax.set_xticks([0, 20, 40, 60, 79])
         ax.set_xlabel("Streaming round")
+        ax.set_ylabel("Test accuracy (%)")
         ax.set_title(f"({chr(97 + j)}) {ds.replace('cifar', 'CIFAR-')}")
-        ax.grid(axis="both", alpha=0.22)
-    axes[0].set_ylabel("Round-end test accuracy (%)")
-    h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=4, frameon=False,
-               bbox_to_anchor=(0.5, 0.01))
-    fig.tight_layout(rect=(0, 0.15, 1, 1))
+        _style_axes(ax, "both")
+        _dense_ticks(ax)
+        ax.set_box_aspect(1)
+    _ax_legend(axes[1], "lower right", ncol=1)
+    fig.tight_layout(pad=0.2)
     _write_fig_data("fig1_main_online_accuracy", data_rows)
     _save(fig, "fig1_main_online_accuracy")
 
 
 def fig_ablation():
-    fig, axes = plt.subplots(1, 2, figsize=(FIG_WIDTH, 3.0), sharey=False)
-    routes = ["full", "frozen_encoder", "no_alignment", "current_only"]
+    fig, axes = plt.subplots(1, 2, figsize=(FIG_WIDTH, 2.45),
+                             sharey=False)
+    routes = ["full", "frozen_encoder", "no_alignment"]
     data_rows = []
     for j, ds in enumerate(C.DATASETS):
         ax = axes[j]
@@ -194,14 +284,14 @@ def fig_ablation():
                     "std": float(s[t]), "n_seeds": len(C.SEEDS)})
         _ylim(ax, min(vals), max(vals))
         ax.set_xlim(0, C.NUM_ROUNDS - 1)
-        ax.set_xticks([0, 20, 40, 60, 79])
         ax.set_xlabel("Streaming round")
+        ax.set_ylabel("Test accuracy (%)")
         ax.set_title(f"({chr(97 + j)}) {ds.replace('cifar', 'CIFAR-')}")
-    axes[0].set_ylabel("Round-end test accuracy (%)")
-    h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=2, frameon=False,
-               bbox_to_anchor=(0.5, 0.01))
-    fig.tight_layout(rect=(0, 0.21, 1, 1))
+        _style_axes(ax, "both")
+        _dense_ticks(ax)
+        ax.set_box_aspect(1)
+    _ax_legend(axes[1], "lower right", ncol=1)
+    fig.tight_layout(pad=0.2)
     _write_fig_data("fig2_ablation_curves", data_rows)
     _save(fig, "fig2_ablation_curves")
 
@@ -267,67 +357,9 @@ def _paired_curve(ds):
 
 
 def fig_alignment():
-    fig, axes = plt.subplots(2, 2, figsize=(FIG_WIDTH, 4.8), sharex="col")
-    data_rows = []
-    for j, ds in enumerate(C.DATASETS):
-        rounds, b, a = _align_series(ds)
-        x = rounds
-        ax = axes[0, j]
-        mb, sb = b.mean(0), b.std(0, ddof=1)
-        ma, sa = a.mean(0), a.std(0, ddof=1)
-        ax.plot(x, mb, color="#D55E00", ls="--", marker="o",
-                markevery=MARK_EVERY, ms=2.8, lw=1.2,
-                label="Before alignment")
-        ax.fill_between(x, mb - sb, mb + sb, color="#D55E00", alpha=0.13,
-                        linewidth=0)
-        ax.plot(x, ma, color="#0072B2", ls="-", marker="s",
-                markevery=MARK_EVERY, ms=2.8, lw=1.2,
-                label="After alignment")
-        ax.fill_between(x, ma - sa, ma + sa, color="#0072B2", alpha=0.15,
-                        linewidth=0)
-        _ylim(ax, min((mb - sb).min(), (ma - sa).min()),
-              max((mb + sb).max(), (ma + sa).max()), floor_zero=True)
-        ax.set_title(f"({chr(97 + j)}) {ds.replace('cifar', 'CIFAR-')}")
-        ax.set_ylabel("Held-out feature MSE")
-        ax.tick_params(axis="x", labelbottom=False)
-        if j == 0:
-            ax.legend(frameon=False, loc="upper right", fontsize=9)
-        for k, t in enumerate(x):
-            data_rows.append({
-                "dataset": ds, "panel": "heldout_mse", "round": int(t),
-                "before_mean": float(mb[k]), "before_std": float(sb[k]),
-                "after_mean": float(ma[k]), "after_std": float(sa[k]),
-                "n_seeds": len(C.SEEDS)})
-        ax = axes[1, j]
-        xr, md, sd, up = _paired_curve(ds)
-        ax.axhline(0, color="0.45", lw=0.8)
-        ax.plot(xr, md, color="#0072B2", ls="-", lw=1.1,
-                marker="o", markevery=MARK_EVERY, ms=2.6)
-        ax.fill_between(xr, md - sd, md + sd, color="#0072B2", alpha=0.15,
-                        linewidth=0)
-        _ylim(ax, min(0.0, (md - sd).min()), max(0.0, (md + sd).max()),
-              floor_zero=False)
-        ymin, ymax = ax.get_ylim()
-        tick_y = ymin + 0.035 * (ymax - ymin)
-        upd = sorted(up)
-        # 只画靠近横轴的短刻度，避免与准确率曲线/误差条混淆
-        ax.plot(upd, [tick_y] * len(upd), linestyle="none",
-                marker="|", color="#D55E00", ms=5, mew=1.0)
-        ax.set_xlim(0, C.NUM_ROUNDS - 1)
-        ax.set_xticks([0, 20, 40, 60, 79])
-        ax.tick_params(axis="x", labelbottom=True)
-        ax.set_xlabel("Streaming round")
-        ax.set_ylabel("Accuracy gain (pp)", fontsize=9.5)
-        ax.set_title(f"({chr(99 + j)}) {ds.replace('cifar', 'CIFAR-')}")
-        for t in xr:
-            data_rows.append({
-                "dataset": ds, "panel": "paired_gain", "round": int(t),
-                "diff_mean": float(md[int(t)]),
-                "diff_std": float(sd[int(t)]),
-                "n_seeds": len(C.SEEDS)})
-    fig.tight_layout()
-    _write_fig_data("fig3_alignment", data_rows)
-    _save(fig, "fig3_alignment")
+    """Fig.3 由独立脚本生成（1x3 横向布局，600 dpi 预览）。"""
+    import plot_fig3_alignment
+    plot_fig3_alignment.main()
 
 
 def _cum_comm(o):
@@ -360,12 +392,12 @@ def _comm_series(ds, route):
 
 
 def fig_comm():
-    """合并两个数据集：在当前显示精度下通信曲线重合。"""
+    """单栏：合并两个数据集，只保留 Latent upload 与 Image upload。"""
     categories = [
         ("Latent upload", ["dm_multi", "exstream", "kip"],
-         "Latent upload", "#0072B2", "-", "o"),
-        ("Direct + Base", ["direct_upload_base"],
-         "Direct + Base", "#000000", (0, (5, 1)), "D"),
+         "Latent upload", "#1F77B4", "-", "o"),
+        ("Image upload", ["direct_upload_base"],
+         "Image upload", "#333333", "--", "D"),
     ]
     data_rows = []
     category_curves = {}
@@ -400,16 +432,15 @@ def fig_comm():
                 f"{name}: C10/C100 通信差 {diff} MB 超过显示精度，不能合并")
         category_curves[name] = per_ds
 
-    fig, ax = plt.subplots(figsize=(FIG_WIDTH, 3.0))
+    fig, ax = plt.subplots(figsize=(FIG_SINGLE, FIG_SINGLE))
     for name, routes, label, color, ls, marker in categories:
         first = True
         for ds in C.DATASETS:
             xs, ys = category_curves[name][ds]
-            ax.plot(xs, ys.mean(0), color=color, ls=ls, lw=1.35,
-                    marker=marker, markevery=MARK_EVERY, ms=3.0,
-                    label=label if first else None)
+            ax.plot(xs, ys.mean(0), color=color, ls=ls, lw=1.3,
+                    marker=marker, markevery=MARK_EVERY, ms=2.6,
+                    label=label if first else None, zorder=3)
             first = False
-        # 末端标注：类别内所有 dataset/seed 端点四舍五入到 0.1 MB 一致
         ends = []
         for ds in C.DATASETS:
             _, ys = category_curves[name][ds]
@@ -418,17 +449,17 @@ def fig_comm():
         if len({round(float(v), 1) for v in vals}) != 1:
             raise ValueError(f"{name}: 末端 MB 在 0.1 MB 精度下不一致")
         ax.annotate(f"{vals.mean():.1f} MB", xy=(80, vals.mean()),
-                    xytext=(-4, 6), textcoords="offset points",
-                    ha="right", fontsize=9)
+                    xytext=(-3, 5), textcoords="offset points",
+                    ha="right", fontsize=8)
     ax.set_xlim(0, 80)
-    ax.set_xticks([0, 20, 40, 60, 80])
     ax.set_xlabel("Completed streaming rounds")
     ax.set_ylabel("Cumulative upload (MB)")
-    ax.set_ylim(0, 170)
-    h, l = ax.get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=2, frameon=False,
-               bbox_to_anchor=(0.5, 0.01))
-    fig.tight_layout(rect=(0, 0.15, 1, 1))
+    ax.set_ylim(0, 165)
+    _style_axes(ax, "both")
+    _dense_ticks(ax)
+    ax.set_box_aspect(1)
+    _ax_legend(ax, "lower right", ncol=2)
+    fig.tight_layout(pad=0.2)
     _write_fig_data("fig4_cumulative_communication", data_rows)
     _save(fig, "fig4_cumulative_communication")
 
@@ -442,13 +473,9 @@ GROUP_LABEL = {
 }
 GROUP_COLOR = {
     "A": "#BDBDBD",
-    "B": "#0072B2",
-    "C": "#009E73",
-    "D": "#E69F00",
-}
-ROUTE_SHORT = {
-    "dm_multi": "DM-Multi", "exstream": "ExStream", "kip": "KIP",
-    "direct_upload_base": "Direct + Base",
+    "B": "#1F77B4",
+    "C": "#2CA02C",
+    "D": "#FF7F0E",
 }
 
 
@@ -469,66 +496,40 @@ def _load_grouped_compute():
     return data
 
 
-def _stacked_groups(ax, x, data, routes, keys, scope):
+def _stacked_groups(ax, x, data, routes, keys, scope, label_fmt,
+                    rotation=15):
     bottom = np.zeros(len(routes))
     for k in keys:
         vals = np.asarray([data[(r, scope)][k]["mean"] for r in routes])
-        ax.bar(x, vals, 0.62, bottom=bottom, color=GROUP_COLOR[k],
-               label=GROUP_LABEL[k], edgecolor="white", linewidth=0.4)
+        ax.bar(x, vals, 0.6, bottom=bottom, color=GROUP_COLOR[k],
+               label=GROUP_LABEL[k], edgecolor="white", linewidth=0.5,
+               zorder=2)
         bottom += vals
     for i, v in enumerate(bottom):
-        txt = f"{v:.1f}" if v < 100 else f"{v:.0f}"
-        ax.text(x[i], v, txt, ha="center", va="bottom", fontsize=9)
+        txt = f"{v:.0f}" if label_fmt == "int" else f"{v:.1f}"
+        ax.text(x[i], v, txt, ha="center", va="bottom", fontsize=8,
+                color="#222222")
     ax.set_xticks(x)
-    ax.set_xticklabels([ROUTE_SHORT[r] for r in routes],
-                       rotation=18, ha="right")
-    ax.grid(axis="y", alpha=0.22)
-    ax.set_axisbelow(True)
+    ax.set_xticklabels([LABEL[r] for r in routes], rotation=rotation,
+                       ha="right")
+    ax.set_ylim(0, float(bottom.max()) * 1.16)
+    _style_axes(ax, "y")
     return bottom
-
-
-def _latent_zoom(ax, data, routes):
-    """下排插图中放大三个潜空间方法的非 VAE 在线成本。"""
-    x = np.arange(len(routes))
-    # 灰色卡片把刻度标签一起框住，避免插图标签落在主图中显得悬空。
-    card = Rectangle((0.17, 0.455), 0.59, 0.475, transform=ax.transAxes,
-                     facecolor="#F2F2F2", edgecolor="0.45", linewidth=0.8,
-                     zorder=4)
-    ax.add_patch(card)
-    ins = ax.inset_axes([0.22, 0.47, 0.47, 0.40], zorder=5)
-    ins.set_facecolor("none")
-    ins.set_zorder(5)
-    bottom = np.zeros(len(routes))
-    for k in ("B", "C", "D"):
-        vals = np.asarray([
-            data[(r, "online_excl_vae")][k]["mean"] for r in routes])
-        ins.bar(x, vals, 0.62, bottom=bottom, color=GROUP_COLOR[k],
-                edgecolor="white", linewidth=0.4)
-        bottom += vals
-    for i, v in enumerate(bottom):
-        ins.text(x[i], v, f"{v:.1f}", ha="center", va="bottom",
-                 fontsize=9)
-    ins.set_xticks([])
-    ins.tick_params(axis="y", labelsize=9)
-    ins.set_ylim(0, float(bottom.max()) * 1.22)
-    ins.set_title("Latent methods (zoom)", fontsize=9, pad=1)
-    ins.grid(axis="y", alpha=0.22)
-    ins.set_axisbelow(True)
-    for name, s in ins.spines.items():
-        s.set_color("0.65")
-        s.set_linewidth(0.5)
-        if name in ("top", "right"):
-            s.set_visible(False)
 
 
 def fig_compute():
     routes = ["dm_multi", "exstream", "kip", "direct_upload_base"]
+    latent = ["dm_multi", "exstream", "kip"]
     grouped = _load_grouped_compute()
     data_rows = []
+    # CIFAR-100 数值继续写入绘图数据 CSV 与资源表，只是不进入本图。
     for ds in C.DATASETS:
         for route in routes:
             for scope, keys in (("full", GROUP_ORDER),
                                 ("online_excl_vae", ["B", "C", "D"])):
+                # 右图只展示三个潜空间方法；C100 数值仍写入 CSV。
+                if scope == "online_excl_vae" and route not in latent:
+                    continue
                 got = grouped.get((ds, route, scope))
                 if got is None:
                     raise KeyError(f"grouped_compute 缺少 {ds}/{route}/{scope}")
@@ -539,7 +540,7 @@ def fig_compute():
                     if k != "T":
                         data_rows.append({
                             "dataset": ds, "scope": scope,
-                            "method": ROUTE_SHORT[route],
+                            "method": LABEL[route],
                             "group_key": k, "group": got[k]["group"],
                             "mean_tflops": got[k]["mean"],
                             "std_tflops": got[k]["std"],
@@ -547,12 +548,11 @@ def fig_compute():
                     else:
                         data_rows.append({
                             "dataset": ds, "scope": scope,
-                            "method": ROUTE_SHORT[route],
+                            "method": LABEL[route],
                             "group_key": "T", "group": "Total",
                             "mean_tflops": got["T"]["mean"],
                             "std_tflops": got["T"]["std"],
                             "n_seeds": 3})
-                # 逐组和 = Total
                 ssum = sum(got[k]["mean"] for k in keys)
                 if not np.isclose(ssum, got["T"]["mean"],
                                   rtol=1e-9, atol=1e-9):
@@ -560,43 +560,44 @@ def fig_compute():
                         f"Fig.5 {ds}/{route}/{scope}: {ssum} != "
                         f"{got['T']['mean']}")
 
-    fig, axes = plt.subplots(2, 2, figsize=(FIG_WIDTH, 5.6),
-                             gridspec_kw={"height_ratios": [1.3, 1]})
-    x = np.arange(len(routes))
-    for j, ds in enumerate(C.DATASETS):
-        data = {(r, scope): grouped[(ds, r, scope)]
-                for r in routes
-                for scope in ("full", "online_excl_vae")}
-        ax = axes[0, j]
-        tot = _stacked_groups(ax, x, data, routes, GROUP_ORDER, "full")
-        ax.set_ylabel("Estimated compute (TFLOPs)")
-        ax.set_title(f"({chr(97 + j)}) {ds.replace('cifar', 'CIFAR-')}",
-                     fontsize=9.5)
-        ax.set_ylim(0, float(tot.max()) * 1.16)
-        ax = axes[1, j]
-        tot2 = _stacked_groups(ax, x, data, routes, ["B", "C", "D"],
-                               "online_excl_vae")
-        _latent_zoom(ax, data, ["dm_multi", "exstream", "kip"])
-        ax.set_ylabel("Estimated compute (TFLOPs)")
-        ax.set_title(f"({chr(99 + j)}) {ds.replace('cifar', 'CIFAR-')}\n"
-                     "Online stages excluding VAE training", fontsize=9.5)
-        ax.set_ylim(0, float(tot2.max()) * 1.18)
-    h, l = axes[0, 0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=4, frameon=False,
-               bbox_to_anchor=(0.5, 0.012))
-    fig.tight_layout(rect=(0, 0.10, 1, 1))
+    fig, axes = plt.subplots(1, 2, figsize=(FIG_WIDTH, 3.1))
+    ds = "cifar10"
+    x4 = np.arange(len(routes))
+    data = {(r, scope): grouped[(ds, r, scope)]
+            for r in routes
+            for scope in ("full", "online_excl_vae")}
+    ax = axes[0]
+    _stacked_groups(ax, x4, data, routes, GROUP_ORDER, "full", "int",
+                    rotation=40)
+    ax.set_ylabel("Estimated compute (TFLOPs)")
+    ax.set_title("(a) Complete pipeline")
+    _dense_ticks(ax, x=False)
+    ax.set_box_aspect(1)
+
+    x3 = np.arange(len(latent))
+    ax = axes[1]
+    _stacked_groups(ax, x3, data, latent, ["B", "C", "D"],
+                    "online_excl_vae", "one", rotation=40)
+    ax.set_ylim(0, 160)
+    ax.set_ylabel("Estimated compute (TFLOPs)")
+    ax.set_title("(b) Other online stages")
+    _dense_ticks(ax, x=False)
+    ax.set_box_aspect(1)
+
+    h, l = axes[0].get_legend_handles_labels()
+    _ax_legend(axes[1], "upper right", ncol=1, handles=h, labels=l)
+    fig.tight_layout(pad=0.2)
     _write_fig_data("fig5_staged_compute", data_rows)
     _save(fig, "fig5_staged_compute")
 
 
 def fig_budget():
-    fig, axes = plt.subplots(1, 2, figsize=(FIG_WIDTH, 3.2))
+    fig, axes = plt.subplots(1, 2, figsize=(FIG_WIDTH, 2.6))
     markers = {"245": "o", "490": "s", "980": "^"}
-    offsets = {"245": (7, 8), "490": (7, -14), "980": (8, 9)}
-    halign = {"245": "left", "490": "left", "980": "left"}
     data_rows = []
     for j, ds in enumerate(C.DATASETS):
         ax = axes[j]
+        yvals = []
         for label, route in (("245", "m245"), ("490", "m490"),
                              ("980", "m980")):
             runs = _runs(ds, route)
@@ -605,17 +606,16 @@ def fig_budget():
             ys = [C.run_metrics(o)["online_avg"] for _, o in runs]
             xm, xsd = C.mean_std(xs)
             ym, ysd = C.mean_std(ys)
+            yvals += [ym - ysd, ym + ysd]
             ax.errorbar(xm, ym, xerr=xsd, yerr=ysd, fmt=markers[label],
-                        color="#0072B2", ms=5, capsize=2, lw=1,
-                        label=f"M={label} (DM-Multi + MLP)")
-            ax.scatter(xs, ys, s=11, color="#0072B2", alpha=0.65,
-                       edgecolors="white", linewidths=0.4, zorder=3)
-            ax.annotate(f"M={label}", (xm, ym), textcoords="offset points",
-                        xytext=offsets[label], fontsize=8.5,
-                        ha=halign[label])
+                        color="#1F77B4", ms=3.5, capsize=2, lw=0.9,
+                        elinewidth=0.8, capthick=0.8,
+                        label=f"M={label} (DM)", zorder=2)
+            ax.scatter(xs, ys, s=5, color="#1F77B4", alpha=0.5,
+                       edgecolors="none", zorder=3)
             for seed, x, y in zip(C.SEEDS, xs, ys):
                 data_rows.append({
-                    "dataset": ds, "method": "DM-Multi",
+                    "dataset": ds, "method": "DM",
                     "budget": int(label), "seed": seed,
                     "comm_mb": float(x), "online_acc": float(y),
                     "mean_comm_mb": float(xm), "std_comm_mb": float(xsd),
@@ -626,16 +626,16 @@ def fig_budget():
         ys = [C.run_metrics(o)["online_avg"] for _, o in runs]
         xm, xsd = C.mean_std(xs)
         ym, ysd = C.mean_std(ys)
-        ax.errorbar(xm, ym, xerr=xsd, yerr=ysd, fmt="*", color="#4D4D4D",
-                    ms=10, capsize=2, lw=1, label="Direct + Base")
-        ax.scatter(xs, ys, s=14, color="#4D4D4D", alpha=0.7,
-                   edgecolors="white", linewidths=0.4, zorder=3)
-        ax.annotate("Direct + Base\n(small ResNet)", (xm, ym),
-                    textcoords="offset points", xytext=(-8, 10),
-                    ha="right", fontsize=8.5)
+        yvals += [ym - ysd, ym + ysd]
+        ax.errorbar(xm, ym, xerr=xsd, yerr=ysd, fmt="D",
+                    color="#333333", ms=4.0, capsize=2, lw=0.9,
+                    elinewidth=0.8, capthick=0.8,
+                    label="Image upload", zorder=2)
+        ax.scatter(xs, ys, s=6, color="#333333", alpha=0.55,
+                   edgecolors="none", zorder=3)
         for seed, x, y in zip(C.SEEDS, xs, ys):
             data_rows.append({
-                "dataset": ds, "method": "Direct + Base",
+                "dataset": ds, "method": "Image upload",
                 "budget": None, "seed": seed,
                 "comm_mb": float(x), "online_acc": float(y),
                 "mean_comm_mb": float(xm), "std_comm_mb": float(xsd),
@@ -643,13 +643,14 @@ def fig_budget():
                 "std_online_acc": float(ysd), "n_seeds": len(C.SEEDS)})
         ax.set_xlabel("Cumulative upload (MB)")
         ax.set_ylabel("Online average accuracy (%)")
-        ax.set_title(f"({chr(97 + j)}) "
-                     f"{ds.replace('cifar', 'CIFAR-')} — DM-Multi budget")
-        ax.grid(alpha=0.22)
-    h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=2, frameon=False,
-               bbox_to_anchor=(0.5, 0.01))
-    fig.tight_layout(rect=(0, 0.20, 1, 1))
+        ax.set_title(f"({chr(97 + j)}) {ds.replace('cifar', 'CIFAR-')}")
+        ax.set_xlim(0, 168)
+        _ylim(ax, min(yvals), max(yvals), floor_zero=False)
+        _style_axes(ax, "both")
+        _dense_ticks(ax)
+        ax.set_box_aspect(1)
+    _ax_legend(axes[0], "lower left", ncol=1)
+    fig.tight_layout(pad=0.2)
     _write_fig_data("fig6_budget_tradeoff", data_rows)
     _save(fig, "fig6_budget_tradeoff")
 
@@ -685,42 +686,37 @@ def _loss_curves(ds, route):
 
 
 def fig_training():
+    """主文只展示每轮最后 epoch 的训练 CE；test NLL 仍写入数据 CSV。"""
     routes = ["dm_multi", "exstream", "kip", "direct_upload_base"]
-    fig, axes = plt.subplots(2, 2, figsize=(FIG_WIDTH, 4.8), sharex="col")
+    fig, axes = plt.subplots(1, 2, figsize=(FIG_WIDTH, 2.45))
     data_rows = []
     x = np.arange(C.NUM_ROUNDS)
     for j, ds in enumerate(C.DATASETS):
-        for row, key in ((0, "train"), (1, "test")):
-            ax = axes[row, j]
-            vals = []
-            for route in routes:
-                trm, trs, tem, tes = _loss_curves(ds, route)
-                m, s = (trm, trs) if key == "train" else (tem, tes)
-                _plot_curve(ax, x, m, s, route)
-                vals += [float((m - s).min()), float((m + s).max())]
-                if key == "train":
-                    for t in x:
-                        data_rows.append({
-                            "dataset": ds, "method": LABEL[route],
-                            "round": int(t),
-                            "train_ce_mean": float(trm[t]),
-                            "train_ce_std": float(trs[t]),
-                            "test_nll_mean": float(tem[t]),
-                            "test_nll_std": float(tes[t]),
-                            "n_seeds": len(C.SEEDS)})
-            _ylim(ax, min(vals), max(vals), floor_zero=True)
-            ax.set_xlim(0, C.NUM_ROUNDS - 1)
-            ax.set_xticks([0, 20, 40, 60, 79])
-            if row == 1:
-                ax.set_xlabel("Streaming round")
-            ax.set_ylabel("Training CE" if key == "train"
-                          else "Test NLL")
-            ax.set_title(f"({chr(97 + row * 2 + j)}) "
-                         f"{ds.replace('cifar', 'CIFAR-')}")
-    h, l = axes[0, 0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=4, frameon=False,
-               bbox_to_anchor=(0.5, 0.01))
-    fig.tight_layout(rect=(0.02, 0.09, 1, 1))
+        ax = axes[j]
+        vals = []
+        for route in routes:
+            trm, trs, tem, tes = _loss_curves(ds, route)
+            _plot_curve(ax, x, trm, trs, route)
+            vals += [float((trm - trs).min()), float((trm + trs).max())]
+            for t in x:
+                data_rows.append({
+                    "dataset": ds, "method": LABEL[route],
+                    "round": int(t),
+                    "train_ce_mean": float(trm[t]),
+                    "train_ce_std": float(trs[t]),
+                    "test_nll_mean": float(tem[t]),
+                    "test_nll_std": float(tes[t]),
+                    "n_seeds": len(C.SEEDS)})
+        _ylim(ax, min(vals), max(vals), floor_zero=True)
+        ax.set_xlim(0, C.NUM_ROUNDS - 1)
+        ax.set_xlabel("Streaming round")
+        ax.set_ylabel("Training CE")
+        ax.set_title(f"({chr(97 + j)}) {ds.replace('cifar', 'CIFAR-')}")
+        _style_axes(ax, "both")
+        _dense_ticks(ax)
+        ax.set_box_aspect(1)
+    _ax_legend(axes[1], "upper right", ncol=1)
+    fig.tight_layout(pad=0.2)
     _write_fig_data("fig7_training_generalization", data_rows)
     _save(fig, "fig7_training_generalization")
 

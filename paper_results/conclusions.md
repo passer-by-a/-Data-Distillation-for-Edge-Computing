@@ -3,7 +3,7 @@
 范围：CIFAR-10 / CIFAR-100，IID，80 轮，3 seeds（42/43/44），
 均值 ± 样本标准差（ddof=1）。所有数字来自 `main/`、`ablations/`、
 `budgets/`、`resources/`、`alignment/` 与 `figures/` 的逐 seed 记录；
-`verify_consistency.py` 的 11,923 项严格核查全部通过（数据流唯一、
+`verify_consistency.py` 的 11,933 项严格核查全部通过（数据流唯一、
 seeds/轮次完整、编码器指纹全轮集合、ExStream 逐轮计数、Base/stream/
 val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
 绘图只读 `raw_runs`，不需要 checkpoint 或 GPU。
@@ -13,9 +13,9 @@ val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
 1. **ExStream 是三个潜空间方法中末轮均值最高**（C10 80.22±0.15，
    C100 39.62±0.82）。
 2. **CIFAR-10 在线均值最高的是 KIP**（77.34±0.35），不是 ExStream。
-3. **不能声称全部潜空间方法在 CIFAR-100 优于 Direct + Base**：
-   DM-Multi 37.27、KIP 34.00 低于 Direct + Base 的 38.82；只有 ExStream
-   的 39.62 更高，且通信只有 40.72 MB（Direct + Base 为 151.25 MB）。
+3. **不能声称全部潜空间方法在 CIFAR-100 优于 Image upload**：
+   DM-Multi 37.27、KIP 34.00 低于 Image upload 的 38.82；只有 ExStream
+   的 39.62 更高，且通信只有 40.72 MB（Image upload 为 151.25 MB）。
 4. **完整 DM-Multi 不优于 current-only 的结果必须保留**：C10 current_only
    末轮 +1.63±0.67、C100 +4.43±1.38（已用 qfix 重跑）。
 5. **未测量能耗**；不从 FLOPs 直接声称能耗降低。
@@ -29,11 +29,11 @@ val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
 | C10 | DM-Multi | 77.03±0.42 | 79.31±1.34 | 79.34±1.37 | 1.42±0.18 | 40.72 MB |
 | C10 | ExStream | 76.86±0.29 | **80.22±0.15** | **80.25±0.12** | **1.03±0.04** | 40.72 MB |
 | C10 | KIP | **77.34±0.35** | 79.56±0.53 | 79.40±0.55 | 2.33±0.20 | 40.72 MB |
-| C10 | Direct + Base | 70.38±0.11 | 74.25±1.59 | 74.26±1.60 | 0.92±0.07 | 151.25 MB |
+| C10 | Image upload | 70.38±0.11 | 74.25±1.59 | 74.26±1.60 | 0.92±0.07 | 151.25 MB |
 | C100 | DM-Multi | 33.83±0.36 | 37.27±1.05 | 37.01±1.13 | 5.48±0.19 | 40.72 MB |
 | C100 | ExStream | **35.22±0.28** | **39.62±0.82** | **39.07±0.87** | 4.37±0.12 | 40.72 MB |
 | C100 | KIP | 31.48±0.04 | 34.00±0.55 | 32.79±0.74 | 7.37±0.25 | 40.72 MB |
-| C100 | Direct + Base | 33.60±0.19 | 38.82±0.77 | 38.22±0.62 | **2.54±0.07** | 151.25 MB |
+| C100 | Image upload | 33.60±0.19 | 38.82±0.77 | 38.22±0.62 | **2.54±0.07** | 151.25 MB |
 
 支持的结论：
 
@@ -43,16 +43,16 @@ val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
   KIP 在 C100 明显最弱（31.48 online / 34.00 末轮）。
 - 三条 latent 路线的上传量相同（40.72 MB），因此上述差异不是通信预算
   造成的。
-- Direct + Base 仍低于 ExStream：C10 末轮低 5.97 pp、C100 低 0.80 pp，
+- Image upload 仍低于 ExStream：C10 末轮低 5.97 pp、C100 低 0.80 pp，
   同时上传量高 3.71 倍（151.25 vs 40.72 MB）。
-- **Direct + Base 在 C100 末轮高于 DM-Multi（38.82 vs 37.27），也高于
+- **Image upload 在 C100 末轮高于 DM-Multi（38.82 vs 37.27），也高于
   KIP（34.00）**；因此不能笼统声称“latent 路线在所有设置都优于直传”。
   能支持的是：**ExStream 在更低通信下优于直传；DM-Multi/KIP 在 C100 不优于
   直传。**
-- NLL 与 accuracy 不一致：Direct + Base 的 NLL 更低（尤其 C100 2.54），
+- NLL 与 accuracy 不一致：Image upload 的 NLL 更低（尤其 C100 2.54），
   但 accuracy 更低。NLL 说明校准差异，不能替代 accuracy 结论。
 - 通信口径：表中上传量是 application-message content bytes
-  （`theoretical_bytes`，MB=10^6），包含 Base 初始化上传（Direct + Base
+  （`theoretical_bytes`，MB=10^6），包含 Base 初始化上传（Image upload
   的 30.2 MB 计入）。features-only 与 NPZ `file_bytes` 见
   `resources/resource_costs.csv`；不能把 theoretical 当作真实文件大小。
 
@@ -90,7 +90,7 @@ val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
   `ablations/current_only_legacy_c100.csv` 和 manifest 的 `known_issue`，
   但不进入修正后的消融表/Fig.2。新 run 与配对 Full 的 stream/base sha1
   和逐轮 `encoder_sha1` 完全一致。
-- current_only 仍保留 VAE Replay；图中正式名称为
+- current_only 仍保留 VAE Replay；消融表中的正式名称为
   **Current-batch representatives**。`alignment/current_only_quotas.csv`
   给出逐轮配额与 Full 固定配额的差异；C10 的 current_only 配额来自当前
   类计数（如 r1 max=59、r2 max=58），Full 固定为 max=63。受控测试
@@ -148,17 +148,19 @@ val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
   KIP 1.850，DM-Multi 1.895–1.925）；其中 Base VAE 0.499、在线 VAE 更新
   1.303、在线编码约 0.03、对齐 0.008、代表更新 0.0002–0.083、
   云端训练 <0.001 PFLOPs。主要成本在边缘的 VAE 训练与编码。
-- Direct + Base 约 1.731 PFLOPs；ExStream 总计算比 Direct + Base 高约 5%
+- Image upload 约 1.731 PFLOPs；ExStream 总计算比 Image upload 高约 5%
   （1.821 vs 1.731），
   并不更省计算；不能声称总计算降低。
 - 上传量（application-message content bytes，MB=10^6，含 Base 初始化）：
-  latent 40.72 MB；Direct + Base 151.25 MB
+  latent 40.72 MB；Image upload 151.25 MB
   （含 30.2 MB Base 像素）。latent 约为直传的 27%。
   features-only 为 40.14 / 150.53 MB；NPZ `file_bytes` 为
   40.94 / 151.47 MB，分列保存，不把 theoretical 当文件大小。
-- Fig.5 上排是含 Base 与在线阶段的完整计算；下排是
-  **online stages excluding VAE training** 的分解，明确排除在线 VAE
-  训练，不称作在线总成本。阶段颜色统一、柱顶标总量；缺数据不画成零。
+- Fig.5 左图是含 Base 与在线阶段的完整计算；右图是
+  **Other online stages** 的分解，明确排除初始化与在线 VAE 训练，
+  仅保留编码/对齐、代表更新与云端训练，不称作总计算或在线总成本。
+  Fig.5 只画 CIFAR-10；CIFAR-100 数值仍保留在数据 CSV 与资源表。
+  阶段颜色统一、柱顶标总量；缺数据不画成零。
 - 可以支持的结论：**在更低上行通信下获得更高 accuracy（ExStream）**；
   不能支持“总计算更少”或“能耗更低”。
 - 峰值显存约 1.15–1.41 GB（整进程），当前没有边缘/云端分相读数。
@@ -168,13 +170,13 @@ val/test 索引隔离、通信字节守恒、长表/FLOPs 审计完整性）。
 
 - 不能声称历史代表保留/历史压缩提高 accuracy：current_only 在两条数据集
   都更好（C100 已用 qfix 重跑，旧结果仅归档）。
-- 不能声称全部潜空间方法在 CIFAR-100 优于 Direct + Base：DM-Multi/KIP 更低，
+- 不能声称全部潜空间方法在 CIFAR-100 优于 Image upload：DM-Multi/KIP 更低，
   只有 ExStream 更高。
 - 不能声称对齐误差下降直接导致 accuracy 提升：C10 下游差很小。
-- 不能声称总计算或能耗降低：VAE 总计算高于 Direct + Base，且未测能耗。
+- 不能声称总计算或能耗降低：VAE 总计算高于 Image upload，且未测能耗。
 - 不能外推到 label shift / covariate shift：本轮只保留 IID。
 - 只有 3 个种子；<1 pp 的差异不应作为定论。
 - 训练 CE 是最后 epoch 参数更新过程中的样本加权平均，不是固定轮末
   模型对训练集的重评；各方法训练数据不同，不能单独用于方法排名
-  （Fig.7 仅描述拟合与测试表现）。
+  （Fig.7 仅展示训练 CE；test NLL 保留在日志与数据 CSV，不进入主文图）。
 - 未测量推理阶段通信、模型部署/下行通信与能耗。

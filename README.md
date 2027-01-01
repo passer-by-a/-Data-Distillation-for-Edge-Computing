@@ -1,4 +1,4 @@
-#Feature-Aligned Streaming Data Distillation for Edge--Cloud Learning
+# Feature-Aligned Streaming Data Distillation for Edge--Cloud Learning
 
 严格因果数据流下的在线 VAE、双层记忆、跨版本特征对齐与代表集蒸馏实验代码。
 

@@ -31,3 +31,10 @@ Thumbs.db
 # ===== 论文导出图需要入库（其余 figures/ 仍忽略）=====
 !paper_results/figures/
 !paper_results/figures/**
+# 旧版探索图与运行期实验图归档（不入库）
+paper_results/figures/legacy/
+paper_results/figures/experiments/
+paper_results/archive/
+
+# 本地论文结果归档（不纳入版本控制）
+/paper_results/

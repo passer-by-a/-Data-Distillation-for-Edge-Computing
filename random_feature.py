@@ -1,15 +1,7 @@
-"""固定随机 MLP 特征映射：原版 DM 的均值匹配特征空间
+"""固定随机 MLP 特征映射：分布匹配（DM）的随机特征空间。
 
-用法与用户给出的原版写法一致：
-    feature_net = RandomMLP(input_dim=1024)
-    feature_net.eval()
-    for p in feature_net.parameters():
-        p.requires_grad_(False)
-    real_feat = feature_net(real_z).detach()
-    syn_feat = feature_net(synthetic_z)
-    loss = (real_feat.mean(0) - syn_feat.mean(0)).pow(2).mean()
-
-网络参数随机初始化后完全冻结；梯度只穿过 synthetic_z。
+随机网络参数初始化后完全冻结，梯度只穿过合成特征；不同映射由独立种子
+生成，避免影响调用方的全局随机数状态。
 """
 import torch
 import torch.nn as nn
@@ -75,12 +67,3 @@ class MultiRandomMLP(nn.Module):
 
     def forward(self, x):
         return torch.stack([net(x) for net in self.nets], dim=0)
-
-
-def random_feature_mean_loss(feature_net, real_z, syn_z):
-    """原版 DM 的线性核均值匹配（在固定随机特征空间中）"""
-    real_feat = feature_net(real_z).detach()
-    syn_feat = feature_net(syn_z)
-    if real_feat.dim() == 3:            # MultiRandomMLP: [K,N,D]
-        return (real_feat.mean(1) - syn_feat.mean(1)).pow(2).mean()
-    return (real_feat.mean(0) - syn_feat.mean(0)).pow(2).mean()

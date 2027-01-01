@@ -1,22 +1,14 @@
-"""共享工具: 路径、随机种子、指标"""
+"""共享工具: 指标计算"""
 
 import os
 import sys
 
-import numpy as np
-import torch
+# cuBLAS 可复现性（必须早于首次 CUDA 矩阵乘）
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
-
-DEV = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
-
-def seed_all(seed):
-    np.random.seed(seed)
-    torch.manual_seed(seed)
-    torch.cuda.manual_seed_all(seed)
 
 
 def macro_f1(pred, y, num_classes):
